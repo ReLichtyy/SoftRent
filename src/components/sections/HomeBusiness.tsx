@@ -86,13 +86,25 @@ const setupSteps = [
   { title: 'Te acompañamos.', description: 'Tu equipo aprende a usar el sistema y revisamos los ajustes de la operación.' },
 ]
 
+/* Categoría de cada solución de la home, para enlazar directo a su
+ * página sin cargar todo content/soluciones en el bundle inicial. El
+ * prerender falla si un enlace apunta a una página que no existe. */
+const categoriaDe: Record<string, string> = {
+  'mensajes-fuera-de-horario': 'agenda',
+  'recordatorios-sin-salida': 'agenda',
+  'clientes-que-no-vuelven': 'clientes-que-vuelven',
+  'pedidos-por-chat': 'chat-y-web',
+  'herramientas-sueltas': 'cobros-y-caja',
+  'cierre-de-caja': 'cobros-y-caja',
+}
+
 function FeatureRow({ feature }: { feature: HomeFeature }) {
   return (
     <div className="hb-task-row" data-solution={feature.id}>
       <div className="hb-function-copy">
         <h3>{feature.title}</h3>
         <p>{feature.description}</p>
-        <Link className="hb-text-link" to={`/soluciones/${feature.id}`} aria-label={`Ver solución: ${feature.title}`}>
+        <Link className="hb-text-link" to={`/soluciones/${categoriaDe[feature.id]}#${feature.id}`} aria-label={`Ver solución: ${feature.title}`}>
           Ver este flujo <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       </div>
@@ -192,6 +204,7 @@ export default function HomeBusiness() {
       </section>
 
       <section
+        id="como-funciona"
         className="hb-section hb-photo hb-photo-fill"
         aria-labelledby="home-setup-title"
         style={{ '--hb-photo': `url(${setupBackdrop})`, '--hb-photo-next': '#0f0e0d' } as CSSProperties}

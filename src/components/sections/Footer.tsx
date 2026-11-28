@@ -38,12 +38,12 @@ const columnas: Columna[] = [
     ],
   },
   {
-    titulo: 'Demos',
+    titulo: 'Sistemas',
     enlaces: [
-      { texto: 'Ver todas', href: '/demos' },
-      { texto: 'SoftRent Citas', href: '/demos' },
-      { texto: 'SoftRent Pedidos', href: '/demos' },
-      { texto: 'SoftRent Servicios', href: '/demos' },
+      { texto: 'Demos en vivo', href: '/demos' },
+      { texto: 'SoftRent Citas', href: '/industrias/citas' },
+      { texto: 'SoftRent Pedidos', href: '/industrias/pedidos' },
+      { texto: 'SoftRent Servicios', href: '/industrias/servicios' },
     ],
   },
   {
@@ -51,7 +51,8 @@ const columnas: Columna[] = [
     enlaces: [
       { texto: 'Nosotros', href: '/nosotros' },
       { texto: 'Casos y resultados', href: '/casos' },
-      { texto: 'Cómo funciona', href: '/#top' },
+      { texto: 'Blog', href: '/blog' },
+      { texto: 'Cómo funciona', href: '/#como-funciona' },
     ],
   },
   {

@@ -17,9 +17,12 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <Home /> },
       { path: 'soluciones', lazy: () => import('./pages/public/Soluciones').then((m) => ({ Component: m.Soluciones })) },
-      /* Una ruta por solución: abre la página en su fila. */
-      { path: 'soluciones/:id', lazy: () => import('./pages/public/Soluciones').then((m) => ({ Component: m.Soluciones })) },
+      /* Una página por categoría; una solución suelta lleva a su categoría. */
+      { path: 'soluciones/:id', lazy: () => import('./pages/public/SolucionCategoria').then((m) => ({ Component: m.SolucionCategoria })) },
       { path: 'industrias', lazy: () => import('./pages/public/Industrias').then((m) => ({ Component: m.Industrias })) },
+      { path: 'industrias/:slug', lazy: () => import('./pages/public/Industria').then((m) => ({ Component: m.Industria })) },
+      { path: 'blog', lazy: () => import('./pages/public/Blog').then((m) => ({ Component: m.Blog })) },
+      { path: 'blog/:slug', lazy: () => import('./pages/public/BlogArticulo').then((m) => ({ Component: m.BlogArticulo })) },
       { path: 'precios', lazy: () => import('./pages/public/Precios').then((m) => ({ Component: m.Precios })) },
       { path: 'comenzar', lazy: () => import('./pages/public/Comenzar').then((m) => ({ Component: m.Comenzar })) },
       { path: 'casos', lazy: () => import('./pages/public/Casos').then((m) => ({ Component: m.Casos })) },

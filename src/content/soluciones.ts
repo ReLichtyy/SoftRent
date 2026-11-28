@@ -905,3 +905,4 @@ export const numeroCategoria = new Map(categorias.map((c, i) => [c.id, i + 1]))
 
 /** Número de cada solución en ese orden (01 a N). */
 export const numeroSolucion = new Map(solucionesOrdenadas.map((s, i) => [s.id, i + 1]))
+

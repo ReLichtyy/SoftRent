@@ -3,37 +3,56 @@
  *
  * La usan tres consumidores y ninguno escribe etiquetas por su cuenta:
  *  - scripts/prerender.mjs, que escribe el HTML estático de cada página
- *    pública, el sitemap.xml y el robots.txt;
+ *    pública, su tarjeta para redes, el sitemap.xml, el robots.txt y el
+ *    llms.txt;
  *  - main.tsx, que actualiza el <head> en cada navegación del lado del
- *    cliente;
+ *    cliente (carga este módulo aparte, después de hidratar);
  *  - el shell de /app y /admin (noindex).
  *
  * Reglas (adaptadas del playbook de SEO de deska.dev):
- *  - Toda página declara canonical propio: sin él, una URL con ?utm= o
- *    /soluciones/:id compite como página aparte.
- *  - Toda página emite su bloque OpenGraph y Twitter completo. Si no, al
- *    compartirla en WhatsApp se ve el título del inicio.
+ *  - Toda página declara canonical propio: sin él, una URL con ?utm=
+ *    compite como página aparte.
+ *  - Toda página emite su bloque OpenGraph y Twitter completo, con su
+ *    propia tarjeta. Si no, al compartirla en WhatsApp se ve la del inicio.
  *  - El sufijo " | SoftRent" se escribe a mano también en og:title.
  *  - Las superficies que no son para buscadores llevan noindex, follow.
- *  - El JSON-LD describe solo lo que la página muestra.
+ *  - El JSON-LD describe solo lo que la página muestra: un FAQPage solo
+ *    donde las preguntas están a la vista.
+ *  - Las páginas de categoría, industria y blog salen del contenido
+ *    (content/): agregar una entrada ahí crea su página, su tarjeta y
+ *    su lugar en el sitemap.
  */
 
+import { articulosOrdenados, palabras, type Articulo } from '../content/blog'
 import { contacto } from '../content/contacto'
+import { faq } from '../content/faq'
+import { industrias, type Industria } from '../content/industrias'
+import { categorias, soluciones } from '../content/soluciones'
+import { categoriasDetalle } from '../content/solucionesCategorias'
+import type { PreguntaFrecuente, SolucionCategoria } from '../content/types'
 
 export const SITE_URL = 'https://www.softrent.dev'
 export const SITE_NAME = 'SoftRent'
 export const SITE_LOCALE = 'es_LA'
 export const THEME_COLOR = '#0f0e0d'
 
-/** Tarjeta para redes: JPEG bajo 300 KB, que es el límite en que
- * WhatsApp deja de mostrar la imagen sin avisar. Subir CARD_VERSION
- * cuando cambie el dibujo, para que las redes no sirvan la vieja. */
-const CARD_VERSION = 1
-export const SOCIAL_CARD = {
-  url: `/og/softrent.jpg?v=${CARD_VERSION}`,
-  width: 1200,
-  height: 630,
-  alt: 'SoftRent: tu negocio, potenciado por IA',
+/** Subir cuando cambie el dibujo de las tarjetas, para que WhatsApp,
+ * Facebook y X no sirvan la versión vieja que tienen en caché. */
+export const CARD_VERSION = 2
+
+/** Las tarjetas se generan en el build (scripts/og-cards.mjs) como PNG
+ * de 1200×630 bajo 300 KB, el límite en que WhatsApp deja de mostrarlas
+ * sin avisar. */
+export const CARD_SIZE = { width: 1200, height: 630 }
+
+/** Lo que dibuja la tarjeta de una página (scripts/og-cards.mjs). */
+export type CardSpec = {
+  /** Línea chica sobre el título: la sección. */
+  etiqueta: string
+  /** Título grande de la tarjeta. */
+  titulo: string
+  /** Final del título que se pinta en rojo. */
+  acento?: string
 }
 
 export type PageSeo = {
@@ -45,48 +64,243 @@ export type PageSeo = {
   noindex?: boolean
   /** Bloques JSON-LD propios de la página. */
   jsonLd?: Record<string, unknown>[]
+  /** Módulo de la página, para que el prerender enlace su CSS y sus
+   * chunks (manifest de Vite). El inicio va en el chunk de entrada. */
+  source?: string
+  /** Tarjeta propia. Sin ella, la página usa la del inicio. */
+  card?: CardSpec
+  /** AAAA-MM-DD de la última edición real del contenido. Solo lo llevan
+   * las páginas con fecha propia (el blog): una fecha que no refleja un
+   * cambio real hace que Google ignore el campo en todo el sitemap. */
+  lastmod?: string
+  /** og:type article y sus fechas, para los artículos. */
+  article?: { published: string; modified: string; section: string }
 }
 
-const organizacion = {
+/* ------------------------------------------------------------------ */
+/* JSON-LD compartido                                                  */
+/* ------------------------------------------------------------------ */
+
+const ORG_ID = `${SITE_URL}/#organization`
+const WEBSITE_ID = `${SITE_URL}/#website`
+
+function absolute(path: string): string {
+  return path.startsWith('http') ? path : `${SITE_URL}${path === '/' ? '/' : path}`
+}
+
+/** Archivo de la tarjeta de una ruta: /soluciones/agenda → soluciones-agenda.png */
+export function cardFile(path: string): string {
+  return path === '/' ? 'inicio.png' : `${path.slice(1).replace(/\//g, '-')}.png`
+}
+
+function cardUrl(path: string): string {
+  return `/og/${cardFile(path)}?v=${CARD_VERSION}`
+}
+
+const organizacion: Record<string, unknown> = {
   '@type': 'Organization',
-  '@id': `${SITE_URL}/#organization`,
+  '@id': ORG_ID,
   name: SITE_NAME,
-  url: SITE_URL,
-  logo: `${SITE_URL}/softrent-symbol.png`,
+  url: `${SITE_URL}/`,
+  logo: {
+    '@type': 'ImageObject',
+    url: `${SITE_URL}/icon-512.png`,
+    width: 512,
+    height: 512,
+  },
+  image: absolute(cardUrl('/')),
   email: contacto.correo,
-  areaServed: { '@type': 'Country', name: 'Costa Rica' },
+  slogan: 'Tu negocio, potenciado por IA.',
   description:
-    'Software a la medida con IA integrada para pymes de servicios: reservas, pedidos, cobros y atención por WhatsApp y web.',
+    'Software a la medida con IA integrada para pymes de servicios en Costa Rica: reservas, pedidos, cobros y atención por WhatsApp y web.',
+  areaServed: { '@type': 'Country', name: 'Costa Rica' },
+  knowsLanguage: 'es',
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      email: contacto.correo,
+      areaServed: 'CR',
+      availableLanguage: 'es',
+    },
+    {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: contacto.correoSoporte,
+      areaServed: 'CR',
+      availableLanguage: 'es',
+    },
+  ],
+  // Los perfiles oficiales: con ellos Google une la marca con sus redes
+  // y arma el panel de "SoftRent" en las búsquedas por nombre.
+  ...(contacto.redes.length ? { sameAs: [...contacto.redes] } : {}),
 }
 
 const sitioWeb = {
   '@type': 'WebSite',
-  '@id': `${SITE_URL}/#website`,
-  url: SITE_URL,
+  '@id': WEBSITE_ID,
+  url: `${SITE_URL}/`,
   name: SITE_NAME,
+  alternateName: ['SoftRent CR', 'softrent.dev'],
   inLanguage: 'es',
-  publisher: { '@id': `${SITE_URL}/#organization` },
+  publisher: { '@id': ORG_ID },
 }
 
-function migas(path: string, nombre: string) {
+/** Migas de pan: Inicio → ...niveles. */
+function migas(...niveles: { nombre: string; path: string }[]) {
   return {
     '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE_URL}/` },
-      { '@type': 'ListItem', position: 2, name: nombre, item: `${SITE_URL}${path}` },
+    itemListElement: [{ nombre: 'Inicio', path: '/' }, ...niveles].map((n, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: n.nombre,
+      item: absolute(n.path),
+    })),
+  }
+}
+
+function preguntasFrecuentes(path: string, preguntas: PreguntaFrecuente[]) {
+  return {
+    '@type': 'FAQPage',
+    '@id': `${absolute(path)}#preguntas`,
+    mainEntity: preguntas.map((p) => ({
+      '@type': 'Question',
+      name: p.pregunta,
+      acceptedAnswer: { '@type': 'Answer', text: p.respuesta },
+    })),
+  }
+}
+
+function servicio(path: string, nombre: string, descripcion: string, extra: Record<string, unknown> = {}) {
+  return {
+    '@type': 'Service',
+    '@id': `${absolute(path)}#servicio`,
+    name: nombre,
+    description: descripcion,
+    url: absolute(path),
+    provider: { '@id': ORG_ID },
+    areaServed: { '@type': 'Country', name: 'Costa Rica' },
+    availableLanguage: 'es',
+    ...extra,
+  }
+}
+
+function lista(path: string, items: { nombre: string; path: string }[]) {
+  return {
+    '@type': 'ItemList',
+    '@id': `${absolute(path)}#lista`,
+    itemListElement: items.map((it, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: it.nombre,
+      url: absolute(it.path),
+    })),
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Páginas                                                             */
+/* ------------------------------------------------------------------ */
+
+const pub = (name: string) => `src/pages/public/${name}.tsx`
+
+export const categoriaPath = (id: SolucionCategoria) => `/soluciones/${id}`
+export const industriaPath = (slug: string) => `/industrias/${slug}`
+export const articuloPath = (slug: string) => `/blog/${slug}`
+
+const paginasCategoria: PageSeo[] = categorias.map((c) => {
+  const d = categoriasDetalle[c.id]
+  const path = categoriaPath(c.id)
+  const items = soluciones.filter((s) => s.categoria === c.id)
+  return {
+    path,
+    title: d.seoTitulo,
+    description: d.seoDescripcion,
+    source: pub('SolucionCategoria'),
+    card: { etiqueta: `Soluciones · ${c.titulo}`, titulo: d.h1 },
+    jsonLd: [
+      servicio(path, d.seoTitulo, d.seoDescripcion, {
+        serviceType: c.titulo,
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: c.titulo,
+          itemListElement: items.map((s) => ({
+            '@type': 'Offer',
+            itemOffered: { '@type': 'Service', name: s.beneficio, description: s.respuesta },
+          })),
+        },
+      }),
+      preguntasFrecuentes(path, d.preguntas),
+      migas({ nombre: 'Soluciones', path: '/soluciones' }, { nombre: c.titulo, path }),
+    ],
+  }
+})
+
+function paginaIndustria(i: Industria): PageSeo {
+  const path = industriaPath(i.slug)
+  return {
+    path,
+    title: i.seoTitulo,
+    description: i.seoDescripcion,
+    source: pub('Industria'),
+    card: { etiqueta: `Industrias · ${i.nombre}`, titulo: i.h1 },
+    jsonLd: [
+      servicio(path, `SoftRent ${i.nombre}`, i.seoDescripcion, {
+        serviceType: `Software de ${i.nombre.toLowerCase()} con IA`,
+        audience: { '@type': 'BusinessAudience', audienceType: i.negocios.join(', ') },
+      }),
+      preguntasFrecuentes(path, i.preguntas),
+      migas({ nombre: 'Industrias', path: '/industrias' }, { nombre: i.nombre, path }),
+    ],
+  }
+}
+
+function paginaArticulo(a: Articulo): PageSeo {
+  const path = articuloPath(a.slug)
+  return {
+    path,
+    title: a.seoTitulo,
+    description: a.descripcion,
+    source: pub('BlogArticulo'),
+    card: { etiqueta: `Blog · ${a.categoria}`, titulo: a.titulo },
+    lastmod: a.actualizado,
+    article: { published: a.publicado, modified: a.actualizado, section: a.categoria },
+    jsonLd: [
+      {
+        '@type': 'BlogPosting',
+        '@id': `${absolute(path)}#articulo`,
+        headline: a.titulo,
+        description: a.descripcion,
+        url: absolute(path),
+        mainEntityOfPage: absolute(path),
+        // Con hora y zona de Costa Rica: una fecha sola Google la toma
+        // como UTC y puede mostrar el día anterior.
+        datePublished: `${a.publicado}T08:00:00-06:00`,
+        dateModified: `${a.actualizado}T08:00:00-06:00`,
+        articleSection: a.categoria,
+        wordCount: palabras(a),
+        inLanguage: 'es',
+        image: absolute(cardUrl(path)),
+        author: { '@id': ORG_ID },
+        publisher: { '@id': ORG_ID },
+        isPartOf: { '@id': `${SITE_URL}/blog#blog` },
+      },
+      migas({ nombre: 'Blog', path: '/blog' }, { nombre: a.titulo, path }),
     ],
   }
 }
 
 /** Páginas públicas indexables, en el orden del sitemap. Al agregar una
  * ruta pública en routes.tsx, agregarla aquí también o queda sin título
- * propio, sin prerender y fuera del sitemap. */
+ * propio, sin prerender y fuera del sitemap (el prerender falla si una
+ * página enlaza una ruta que no está aquí). */
 export const PUBLIC_PAGES: PageSeo[] = [
   {
     path: '/',
-    title: 'SoftRent: software a la medida con IA para su negocio',
+    title: 'SoftRent: software con IA para pymes de servicios en Costa Rica',
     description:
-      'Sistemas de reservas, pedidos, cobros y atención por WhatsApp con IA integrada, hechos a la medida de pymes de servicios en Costa Rica. Pregúntele a su negocio y deje que avance solo.',
+      'Sistemas de reservas, pedidos, cobros y atención por WhatsApp con IA integrada, hechos a la medida de pymes de servicios en Costa Rica. Lo dejamos funcionando en días.',
+    card: { etiqueta: 'Software con IA · Costa Rica', titulo: 'Tu negocio, potenciado por IA.', acento: 'por IA.' },
     jsonLd: [organizacion, sitioWeb],
   },
   {
@@ -94,67 +308,133 @@ export const PUBLIC_PAGES: PageSeo[] = [
     title: 'Soluciones: lo que hace a mano, resuelto con un mensaje',
     description:
       'Agenda, chat y web, cobros y caja, inventario y precios, clientes nuevos y clientes que vuelven: cómo SoftRent resuelve con IA las tareas que su negocio repite cada día.',
+    source: pub('Soluciones'),
+    card: { etiqueta: 'Soluciones', titulo: 'Lo que haces a mano, resuelto con un mensaje.' },
+    jsonLd: [
+      lista(
+        '/soluciones',
+        categorias.map((c) => ({ nombre: c.titulo, path: categoriaPath(c.id) })),
+      ),
+    ],
   },
+  ...paginasCategoria,
   {
     path: '/industrias',
-    title: 'Industrias',
+    title: 'Industrias: citas, pedidos y servicios',
     description:
-      'Citas, pedidos y servicios: tres industrias, cada una con su plantilla lista para ajustar a su negocio.',
+      'Sistemas con IA para negocios con citas, comercios que venden por WhatsApp y servicios técnicos en Costa Rica, cada uno con su plantilla lista para ajustar.',
+    source: pub('Industrias'),
+    card: { etiqueta: 'Industrias', titulo: 'Citas, pedidos y servicios: una plantilla para cada negocio.' },
+    jsonLd: [
+      lista(
+        '/industrias',
+        industrias.map((i) => ({ nombre: i.nombre, path: industriaPath(i.slug) })),
+      ),
+    ],
   },
+  ...industrias.map(paginaIndustria),
   {
     path: '/precios',
     title: 'Precios y planes',
     description:
       'Planes mensuales en colones y dólares para cada etapa de su negocio. Implementación de pago único, prorrateable en 3 meses.',
+    source: pub('Precios'),
+    card: { etiqueta: 'Precios', titulo: 'Un plan para cada etapa de su negocio.' },
+    jsonLd: [preguntasFrecuentes('/precios', faq)],
   },
   {
     path: '/demos',
     title: 'Demos en vivo',
     description:
       'Pruebe SoftRent antes de decidir: demos públicas de SoftRent Citas, Pedidos y Servicios, con el asistente de IA funcionando.',
+    source: pub('Demos'),
+    card: { etiqueta: 'Demos', titulo: 'Pruébelo antes de decidir.' },
   },
   {
     path: '/casos',
     title: 'Casos y resultados',
     description:
       'Ejemplos de lo que logra un negocio de servicios cuando responde, agenda y cobra solo con SoftRent.',
+    source: pub('Casos'),
+    card: { etiqueta: 'Casos', titulo: 'Lo que cambia cuando el negocio responde, agenda y cobra solo.' },
   },
+  {
+    path: '/blog',
+    title: 'Blog: guías para negocios de servicios',
+    description:
+      'Guías prácticas para dueños de negocios de servicios en Costa Rica: reservas por WhatsApp, citas perdidas, cobros con SINPE Móvil y más.',
+    source: pub('Blog'),
+    card: { etiqueta: 'Blog', titulo: 'Guías para negocios de servicios en Costa Rica.' },
+    lastmod: articulosOrdenados[0]?.actualizado,
+    jsonLd: [
+      {
+        '@type': 'Blog',
+        '@id': `${SITE_URL}/blog#blog`,
+        name: `Blog de ${SITE_NAME}`,
+        url: absolute('/blog'),
+        inLanguage: 'es',
+        publisher: { '@id': ORG_ID },
+        blogPost: articulosOrdenados.map((a) => ({ '@id': `${absolute(articuloPath(a.slug))}#articulo` })),
+      },
+      migas({ nombre: 'Blog', path: '/blog' }),
+    ],
+  },
+  ...articulosOrdenados.map(paginaArticulo),
   {
     path: '/nosotros',
     title: 'Nosotros',
     description:
-      'Hacemos software para las pymes de servicios de Costa Rica: simple, en su idioma y a la medida.',
+      'Hacemos software para las pymes de servicios de Costa Rica: simple, en su idioma y a la medida. Conozca quiénes somos y cómo trabajamos.',
+    source: pub('Nosotros'),
+    card: { etiqueta: 'Nosotros', titulo: 'Software simple, en su idioma y a la medida.' },
+    jsonLd: [
+      {
+        '@type': 'AboutPage',
+        '@id': `${absolute('/nosotros')}#pagina`,
+        url: absolute('/nosotros'),
+        name: `Nosotros | ${SITE_NAME}`,
+        about: { '@id': ORG_ID },
+        isPartOf: { '@id': WEBSITE_ID },
+      },
+    ],
   },
   {
     path: '/comenzar',
     title: 'Comenzar: cuéntenos de su negocio',
     description:
       'Cuéntenos cómo funciona su negocio y le armamos una propuesta de sistema a la medida, sin compromiso.',
+    source: pub('Comenzar'),
+    card: { etiqueta: 'Comenzar', titulo: 'Cuéntenos de su negocio.' },
   },
   {
     path: '/privacidad',
     title: 'Privacidad',
     description:
-      'Cómo tratamos los datos de su negocio y de sus clientes. En lenguaje claro, sin letra chica.',
+      'Cómo tratamos los datos de su negocio y de sus clientes bajo la Ley 8968. En lenguaje claro, sin letra chica.',
+    source: pub('Privacidad'),
   },
   {
     path: '/terminos',
     title: 'Términos del servicio',
-    description: 'Las reglas claras de cómo trabajamos con su negocio.',
+    description:
+      'Las reglas claras de cómo trabajamos con su negocio: planes, implementación, pagos, cancelación y soporte.',
+    source: pub('Terminos'),
   },
 ]
 
-// Migas de pan en todas las páginas internas.
+// Migas de pan de un nivel en las páginas que no declararon las suyas.
 for (const page of PUBLIC_PAGES) {
   if (page.path === '/') continue
-  page.jsonLd = [...(page.jsonLd ?? []), migas(page.path, page.title.split(':')[0])]
+  if (page.jsonLd?.some((b) => b['@type'] === 'BreadcrumbList')) continue
+  page.jsonLd = [...(page.jsonLd ?? []), migas({ nombre: page.title.split(':')[0], path: page.path })]
 }
 
-const NOT_FOUND: PageSeo = {
+export const NOT_FOUND: PageSeo = {
   path: '/404',
   title: 'Página no encontrada',
   description: 'La dirección no existe o cambió.',
   noindex: true,
+  source: 'src/pages/NotFound.tsx',
 }
 
 const PRIVATE: PageSeo = {
@@ -164,27 +444,46 @@ const PRIVATE: PageSeo = {
   noindex: true,
 }
 
+/** Soluciones sueltas (/soluciones/<id de solución>, las URL de antes):
+ * redirigen a su categoría, con la fila como ancla. vercel.json lleva la
+ * misma lista como redirecciones 308; el prerender verifica que coincidan. */
+export const SOLUTION_REDIRECTS: { source: string; destination: string }[] = soluciones.map((s) => ({
+  source: `/soluciones/${s.id}`,
+  destination: `${categoriaPath(s.categoria)}#${s.id}`,
+}))
+
 const porRuta = new Map(PUBLIC_PAGES.map((p) => [p.path, p]))
+const redireccion = new Map(SOLUTION_REDIRECTS.map((r) => [r.source, r.destination]))
 
 /** SEO de cualquier ruta del sitio. */
 export function seoForPath(pathname: string): PageSeo {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
   const exacta = porRuta.get(path)
   if (exacta) return exacta
-  // /soluciones/:id abre la misma página en una fila: su canonical es /soluciones.
-  if (/^\/soluciones\/[^/]+$/.test(path)) return porRuta.get('/soluciones')!
+  const destino = redireccion.get(path)
+  if (destino) return porRuta.get(destino.split('#')[0])!
   if (path === '/app' || path.startsWith('/app/') || path === '/admin' || path.startsWith('/admin/')) {
     return { ...PRIVATE, path }
   }
   return NOT_FOUND
 }
 
+/* ------------------------------------------------------------------ */
+/* <head>                                                              */
+/* ------------------------------------------------------------------ */
+
 function fullTitle(page: PageSeo): string {
   return page.path === '/' ? page.title : `${page.title} | ${SITE_NAME}`
 }
 
-function absolute(path: string): string {
-  return path.startsWith('http') ? path : `${SITE_URL}${path === '/' ? '/' : path}`
+function socialCard(page: PageSeo) {
+  // Sin tarjeta propia (legales, 404, panel), la del inicio.
+  const conTarjeta = page.card ? page : porRuta.get('/')!
+  return {
+    url: cardUrl(conTarjeta.path),
+    type: 'image/png',
+    alt: `${conTarjeta.card!.titulo} | ${SITE_NAME}`,
+  }
 }
 
 export type HeadTag =
@@ -195,7 +494,8 @@ export type HeadTag =
  * lleva una clave estable para que el cliente la reemplace al navegar. */
 export function headTags(page: PageSeo): HeadTag[] {
   const title = fullTitle(page)
-  const image = absolute(SOCIAL_CARD.url)
+  const card = socialCard(page)
+  const image = absolute(card.url)
   const meta = (key: string, attrs: Record<string, string>): HeadTag => ({ tag: 'meta', key, attrs })
   const tags: HeadTag[] = [
     meta('description', { name: 'description', content: page.description }),
@@ -205,21 +505,30 @@ export function headTags(page: PageSeo): HeadTag[] {
         ? 'noindex, follow'
         : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     }),
-    meta('og:type', { property: 'og:type', content: 'website' }),
+    meta('og:type', { property: 'og:type', content: page.article ? 'article' : 'website' }),
     meta('og:site_name', { property: 'og:site_name', content: SITE_NAME }),
     meta('og:locale', { property: 'og:locale', content: SITE_LOCALE }),
     meta('og:title', { property: 'og:title', content: title }),
     meta('og:description', { property: 'og:description', content: page.description }),
     meta('og:image', { property: 'og:image', content: image }),
-    meta('og:image:type', { property: 'og:image:type', content: 'image/jpeg' }),
-    meta('og:image:width', { property: 'og:image:width', content: String(SOCIAL_CARD.width) }),
-    meta('og:image:height', { property: 'og:image:height', content: String(SOCIAL_CARD.height) }),
-    meta('og:image:alt', { property: 'og:image:alt', content: SOCIAL_CARD.alt }),
+    meta('og:image:type', { property: 'og:image:type', content: card.type }),
+    meta('og:image:width', { property: 'og:image:width', content: String(CARD_SIZE.width) }),
+    meta('og:image:height', { property: 'og:image:height', content: String(CARD_SIZE.height) }),
+    meta('og:image:alt', { property: 'og:image:alt', content: card.alt }),
     meta('twitter:card', { name: 'twitter:card', content: 'summary_large_image' }),
     meta('twitter:title', { name: 'twitter:title', content: title }),
     meta('twitter:description', { name: 'twitter:description', content: page.description }),
     meta('twitter:image', { name: 'twitter:image', content: image }),
+    meta('twitter:image:alt', { name: 'twitter:image:alt', content: card.alt }),
   ]
+  if (page.article) {
+    const at = (fecha: string) => `${fecha}T08:00:00-06:00`
+    tags.push(
+      meta('article:published_time', { property: 'article:published_time', content: at(page.article.published) }),
+      meta('article:modified_time', { property: 'article:modified_time', content: at(page.article.modified) }),
+      meta('article:section', { property: 'article:section', content: page.article.section }),
+    )
+  }
   // Las páginas noindex no declaran canonical ni og:url: no hay versión
   // canónica que promover.
   if (!page.noindex) {

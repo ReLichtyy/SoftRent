@@ -13,7 +13,16 @@ import {
 import { routes } from './routes'
 import { renderHead, seoForPath } from './seo/site'
 
-export { PUBLIC_PAGES, SITE_URL, renderHead, seoForPath } from './seo/site'
+export {
+  NOT_FOUND,
+  PUBLIC_PAGES,
+  SITE_NAME,
+  SITE_URL,
+  SOLUTION_REDIRECTS,
+  cardFile,
+  renderHead,
+  seoForPath,
+} from './seo/site'
 
 const handler = createStaticHandler(routes)
 

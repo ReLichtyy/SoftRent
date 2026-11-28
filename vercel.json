@@ -6,37 +6,181 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/soluciones/mensajes-fuera-de-horario",
+      "destination": "/soluciones/agenda#mensajes-fuera-de-horario",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/llamadas-sin-contestar",
+      "destination": "/soluciones/agenda#llamadas-sin-contestar",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/recordatorios-sin-salida",
+      "destination": "/soluciones/agenda#recordatorios-sin-salida",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/pedidos-por-chat",
+      "destination": "/soluciones/chat-y-web#pedidos-por-chat",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/chatbot-limitado",
+      "destination": "/soluciones/chat-y-web#chatbot-limitado",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/agente-web",
+      "destination": "/soluciones/chat-y-web#agente-web",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/correo-desordenado",
+      "destination": "/soluciones/dia-a-dia#correo-desordenado",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/cobros-atrasados",
+      "destination": "/soluciones/cobros-y-caja#cobros-atrasados",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/herramientas-sueltas",
+      "destination": "/soluciones/cobros-y-caja#herramientas-sueltas",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/cierre-de-caja",
+      "destination": "/soluciones/cobros-y-caja#cierre-de-caja",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/inventario-tarde",
+      "destination": "/soluciones/inventario-y-precios#inventario-tarde",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/reportes-sin-conclusion",
+      "destination": "/soluciones/dia-a-dia#reportes-sin-conclusion",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/precios-uno-por-uno",
+      "destination": "/soluciones/inventario-y-precios#precios-uno-por-uno",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/cerrar-un-dia",
+      "destination": "/soluciones/dia-a-dia#cerrar-un-dia",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/atado-a-la-computadora",
+      "destination": "/soluciones/dia-a-dia#atado-a-la-computadora",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/respuesta-lenta",
+      "destination": "/soluciones/clientes-nuevos#respuesta-lenta",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/clientes-que-no-vuelven",
+      "destination": "/soluciones/clientes-que-vuelven#clientes-que-no-vuelven",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/contactos-dormidos",
+      "destination": "/soluciones/clientes-que-vuelven#contactos-dormidos",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/promociones-a-mano",
+      "destination": "/soluciones/clientes-que-vuelven#promociones-a-mano",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/contenido-sin-tiempo",
+      "destination": "/soluciones/clientes-nuevos#contenido-sin-tiempo",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/prospeccion-en-frio",
+      "destination": "/soluciones/clientes-nuevos#prospeccion-en-frio",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/ventas-dispersas",
+      "destination": "/soluciones/clientes-nuevos#ventas-dispersas",
+      "permanent": true
+    }
+  ],
   "rewrites": [
-    { "source": "/soluciones/:id", "destination": "/soluciones" },
-    { "source": "/app", "destination": "/app-shell" },
-    { "source": "/app/:path*", "destination": "/app-shell" },
-    { "source": "/admin", "destination": "/app-shell" },
-    { "source": "/admin/:path*", "destination": "/app-shell" }
+    {
+      "source": "/app",
+      "destination": "/app-shell"
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/app-shell"
+    },
+    {
+      "source": "/admin",
+      "destination": "/app-shell"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/app-shell"
+    }
   ],
   "headers": [
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/(.*)\\.(webp|png|jpg|jpeg|svg|ico|woff2)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
       ]
     },
     {
       "source": "/(app|admin)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
     },
     {
       "source": "/(app|admin)/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
     },
     {
       "source": "/app-shell",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
     }
   ]
 }
