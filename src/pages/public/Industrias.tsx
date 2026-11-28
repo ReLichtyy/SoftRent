@@ -6,73 +6,55 @@ import { Badge } from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import { PageIntro } from '../shared'
 import { LinkButton } from '../../components/ui/LinkButton'
+import { Link } from 'react-router-dom'
+import { demoPorId } from '../../content/demos'
+import { industrias } from '../../content/industrias'
+import type { DemoId } from '../../content/types'
 
-type Industry = {
-  icon: Icon
-  name: string
-  description: string
-  examples: string
-  demo: string
-  demoTone: 'success' | 'neutral'
+/* Texto de cada tarjeta: content/industrias.ts (la misma fuente de la
+ * página de cada industria). Aquí solo el ícono y el estado de la demo. */
+const iconos: Record<DemoId, Icon> = {
+  citas: CalendarCheck,
+  pedidos: ForkKnife,
+  servicios: Wrench,
 }
-
-const industries: Industry[] = [
-  {
-    icon: CalendarCheck,
-    name: 'Citas',
-    description:
-      'Agenda en línea, confirmaciones y recordatorios. Su cliente escoge su hora y el sistema cuida el cupo.',
-    examples: 'Barberías, salones, clínicas pequeñas y estudios.',
-    demo: 'Demo publicada',
-    demoTone: 'success',
-  },
-  {
-    icon: ForkKnife,
-    name: 'Pedidos',
-    description:
-      'El pedido llega por WhatsApp, queda registrado y sale con su comprobante. Sin anotar a mano.',
-    examples: 'Restaurantes, sodas y negocios de repuestos.',
-    demo: 'Demo próximamente',
-    demoTone: 'neutral',
-  },
-  {
-    icon: Wrench,
-    name: 'Servicios',
-    description:
-      'Visitas técnicas con fecha, técnico y estado. Su cliente sabe cuándo lo atienden.',
-    examples: 'Talleres, mantenimiento y limpieza.',
-    demo: 'Demo próximamente',
-    demoTone: 'neutral',
-  },
-]
 
 export function Industrias() {
   return (
     <Section className="py-16 sm:py-24">
       <Container className="space-y-12 sm:space-y-16">
         <PageIntro
-          title="Industrias"
-          description="Tres industrias al día de hoy, cada una con su plantilla lista para ajustar a su negocio."
+          title="Un sistema para cada tipo de negocio"
+          description="Negocios con citas, comercios que venden por WhatsApp y servicios técnicos: cada uno con su plantilla lista para ajustar a su negocio."
         />
 
         <div className="grid gap-5 md:grid-cols-3">
-          {industries.map((industry) => (
-            <Card key={industry.name} className="flex flex-col gap-3">
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-accent-text">
-                  <industry.icon className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <Badge tone={industry.demoTone} dot>
-                  {industry.demo}
-                </Badge>
-              </div>
-              <h2 className="text-heading-lg text-ink">{industry.name}</h2>
-              <p className="text-sm leading-relaxed text-ink-muted">
-                {industry.description}
-              </p>
-              <p className="text-xs text-ink-muted">{industry.examples}</p>
-            </Card>
-          ))}
+          {industrias.map((industria) => {
+            const Icono = iconos[industria.slug]
+            const publicada = demoPorId(industria.slug)?.estado === 'publicada'
+            return (
+              <Link
+                key={industria.slug}
+                to={`/industrias/${industria.slug}`}
+                className="group rounded-md outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                <Card className="flex h-full flex-col gap-3 transition-colors group-hover:border-border-strong">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-accent-text">
+                      <Icono className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <Badge tone={publicada ? 'success' : 'neutral'} dot>
+                      {publicada ? 'Demo publicada' : 'Demo próximamente'}
+                    </Badge>
+                  </div>
+                  <h2 className="text-heading-lg text-ink group-hover:text-accent-text">{industria.nombre}</h2>
+                  <p className="text-sm leading-relaxed text-ink-muted">{industria.descripcion}</p>
+                  <p className="text-xs text-ink-muted">{industria.ejemplos}</p>
+                  <span className="mt-auto pt-2 text-sm font-medium text-accent-text">Ver {industria.nombre.toLowerCase()} →</span>
+                </Card>
+              </Link>
+            )
+          })}
         </div>
 
         <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

@@ -225,3 +225,11 @@ svg { display: block; }
 }
 @keyframes pricing-scene-reveal { from { transform: scale(1.02); opacity: .7; } to { transform: scale(1.08); opacity: 1; } }
 @keyframes pricing-light-reveal { from { opacity: .14; } to { opacity: .48; } }
+
+/* Preguntas frecuentes al pie (FAQPage en el JSON-LD de /precios). */
+.pricing-faq {
+  margin: 0 auto;
+  padding: 96px 0 112px;
+  max-width: 42rem;
+  background: transparent;
+}

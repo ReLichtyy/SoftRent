@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
   ArrowDown,
@@ -88,13 +88,13 @@ function contar(id: Filtro): number {
  * texto → cierre hacia /comenzar con la última silueta.
  * Todos los carros añaden una superficie y ambiente que se funden
  * con el fondo oscuro mediante máscaras suaves.
- * /soluciones/<id> abre la misma página en esa categoría o solución. */
+ * Cada categoría tiene además su página propia (/soluciones/<categoría>,
+ * SolucionCategoria.tsx); su título enlaza a ella. */
 export function Soluciones() {
   const [searchParams, setSearchParams] = useSearchParams()
   const param = searchParams.get('nicho')
   const filtro: Filtro = esFiltro(param) ? param : 'todos'
   const catalogoRef = useRef<HTMLDivElement>(null)
-  const { id } = useParams()
 
   /* La barra de filtros fija tapa también la franja de la barra superior
    * solo mientras está pegada; un centinela avisa cuándo. */
@@ -144,30 +144,6 @@ export function Soluciones() {
     montado.current = true
   }, [filtro])
 
-  /* Ruta /soluciones/<id>: baja hasta esa categoría o hasta la fila de
-   * esa solución (ambas llevan su id).
-   * El salto es instantáneo y se sostiene unos cuadros: justo después
-   * de montar, el router y el refresh() de las filas vuelven a mover el
-   * scroll, en un orden que no es fijo. Se suelta antes si el visitante
-   * usa la rueda, el dedo o el teclado. */
-  useEffect(() => {
-    const destino = id ? document.getElementById(id) : null
-    if (!destino) return
-    const hasta = performance.now() + 600
-    let cuadro = 0
-    const fijar = () => {
-      destino.scrollIntoView({ behavior: 'instant' })
-      if (performance.now() < hasta) cuadro = requestAnimationFrame(fijar)
-    }
-    const soltar = () => cancelAnimationFrame(cuadro)
-    fijar()
-    const eventos = ['wheel', 'touchstart', 'keydown'] as const
-    eventos.forEach((e) => window.addEventListener(e, soltar, { once: true, passive: true }))
-    return () => {
-      soltar()
-      eventos.forEach((e) => window.removeEventListener(e, soltar))
-    }
-  }, [id])
 
   return (
     /* data-theme: los artefactos usan los tokens del sitio y esta página
@@ -232,7 +208,11 @@ export function Soluciones() {
                         <span className="sol-cat-num" aria-hidden="true">
                           {String(numeroCategoria.get(c.id) ?? 0).padStart(2, '0')}
                         </span>
-                        <h3 id={`cat-${c.id}`}>{c.titulo}</h3>
+                        <h3 id={`cat-${c.id}`}>
+                          <Link to={`/soluciones/${c.id}`} className="transition-colors hover:text-[#ff5a5f]">
+                            {c.titulo}
+                          </Link>
+                        </h3>
                       </header>
                       {c.items.map((item, index) => (
                         <SolucionFila key={item.id} item={item} imagen={index === 0 ? siluetasFondo[c.id] : undefined} />

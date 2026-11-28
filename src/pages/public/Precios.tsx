@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import symbol from '../../assets/brand/softrent-symbol.webp'
 import scene from '../../assets/precios/hero-ferrari-dark.webp'
 import sceneSm from '../../assets/precios/hero-ferrari-dark-800.webp'
+import { faq } from '../../content/faq'
 import { planes } from '../../content/planes'
+import { PreguntasLista } from '../shared'
 import { planPrice, pricingMoney } from '../../lib/pricing'
 import { usePricingCurrency } from './usePricingCurrency'
 import './precios.css'
@@ -142,6 +144,10 @@ export function Precios() {
         <div className="custom-details"><p>Una propuesta personalizada.</p><ul><li>Todos sus servicios en un solo sistema</li><li>Integraciones especiales</li><li>Varios departamentos o sucursales</li><li>Acompañamiento dedicado</li></ul><span>Conversaciones · Agenda · Cobros · Facturación</span></div>
       </section>
       <ServiceCatalog />
+      {/* Las mismas preguntas van al JSON-LD FAQPage de /precios. */}
+      <div className="pricing-faq" data-theme="dark">
+        <PreguntasLista preguntas={faq} />
+      </div>
     </div>
   </div>
 }

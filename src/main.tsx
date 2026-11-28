@@ -3,7 +3,6 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { RouterProvider, createBrowserRouter, matchRoutes } from 'react-router-dom'
 import './index.css'
 import { routes } from './routes'
-import { applyHead, seoForPath } from './seo/site'
 
 async function start() {
   const container = document.getElementById('root')!
@@ -27,12 +26,17 @@ async function start() {
   const router = createBrowserRouter(routes)
 
   // El <head> sigue a la ruta también al navegar del lado del cliente.
+  // El módulo de SEO lleva el contenido de todas las páginas (para
+  // títulos y JSON-LD), así que se carga aparte: la primera página ya
+  // llega con su <head> prerenderizado y no lo espera.
   let lastPath = window.location.pathname
-  applyHead(seoForPath(lastPath))
-  router.subscribe((state) => {
-    if (state.location.pathname === lastPath) return
-    lastPath = state.location.pathname
-    applyHead(seoForPath(lastPath))
+  void import('./seo/site').then(({ applyHead, seoForPath }) => {
+    applyHead(seoForPath(window.location.pathname))
+    router.subscribe((state) => {
+      if (state.location.pathname === lastPath) return
+      lastPath = state.location.pathname
+      applyHead(seoForPath(lastPath))
+    })
   })
 
   const app = (
