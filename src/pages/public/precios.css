@@ -222,6 +222,72 @@ svg { display: block; }
 }
 
   #planes { scroll-margin-top: 100px; }
+
+  .billing-terms {
+    margin-top: 8px;
+    padding: 20px 24px;
+    border: 1px solid #ffffff1a;
+    border-radius: var(--radius);
+    background: #1b1614;
+  }
+  .billing-terms-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .billing-terms-grid h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .billing-terms-grid p {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .billing-terms-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #ffffff1a;
+  }
+  .payment-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .payment-badges li {
+    padding: 4px 10px;
+    border: 1px solid #ffffff22;
+    border-radius: 999px;
+    background: #28211e;
+    font-size: 11px;
+    color: #ded3cb;
+  }
+  .billing-legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 12px;
+    color: #e6b9a4;
+  }
+  .billing-legal-links a {
+    text-underline-offset: 4px;
+  }
+  .billing-legal-links a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 900px) {
+    .billing-terms-grid { grid-template-columns: 1fr; gap: 14px; }
+  }
 }
 @keyframes pricing-scene-reveal { from { transform: scale(1.02); opacity: .7; } to { transform: scale(1.08); opacity: 1; } }
 @keyframes pricing-light-reveal { from { opacity: .14; } to { opacity: .48; } }

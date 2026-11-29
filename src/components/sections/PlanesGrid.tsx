@@ -83,7 +83,7 @@ export function PlanesGrid() {
                   {precioTexto(plan)}
                   {plan.id !== 'medida' && (
                     <span className="ms-1 text-sm font-normal text-ink-muted">
-                      por mes
+                      por mes · {plan.precioMensual === null && plan.precioUsd !== undefined ? 'USD' : 'CRC'}
                     </span>
                   )}
                 </p>
@@ -115,13 +115,24 @@ export function PlanesGrid() {
         })}
       </div>
 
-      <Card className="mt-8 space-y-2">
+      <Card className="mt-8 space-y-3">
         <p className="text-sm font-medium text-ink">
           {reglas.iva} {reglas.implementacionUnica}
         </p>
         <p className="text-sm text-ink-muted">
-          {reglas.anual} {reglas.cancelacion}
+          {reglas.anual} {reglas.pagos} {reglas.cancelacion}
         </p>
+        <div className="flex flex-wrap gap-3 pt-1">
+          <LinkButton to="/reembolsos" variant="link" size="sm">
+            Política de reembolsos
+          </LinkButton>
+          <LinkButton to="/terminos" variant="link" size="sm">
+            Términos del servicio
+          </LinkButton>
+          <LinkButton to="/contacto" variant="link" size="sm">
+            Soporte de facturación
+          </LinkButton>
+        </div>
       </Card>
     </div>
   )

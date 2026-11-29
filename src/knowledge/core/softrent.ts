@@ -1,3 +1,4 @@
+import { contacto } from '../../content/contacto'
 import { proceso } from '../../content/proceso'
 import type { ModuloCore } from '../types'
 
@@ -11,18 +12,19 @@ export const coreSoftrent: ModuloCore = {
   id: 'softrent',
   nombre: 'SoftRent',
   queEs:
-    'SoftRent diseña e implementa el sistema de reservas, mensajes y cobros de su negocio. Lo construimos nosotros, en días, y usted lo revisa todo desde el celular.',
+    'SoftRent diseña e implementa sistemas B2B de reservas, atención por WhatsApp y web, cobros y facturación con IA para negocios de servicios. Lo construimos nosotros en 5 a 15 días hábiles y usted lo controla todo desde el celular.',
   proceso: proceso.map((paso) => ({
     paso: paso.nombre,
     detalle: paso.softrentHace,
   })),
   contacto: {
-    correo: 'hola@softrent.dev',
+    correo: contacto.correo,
+    ...(contacto.whatsapp ? { whatsapp: contacto.whatsapp } : {}),
   },
   noHace: [
     'Inventar precios, funciones o demos que no estén en el catálogo',
     'Confirmar pagos sin verificación de una persona',
-    'Dar diagnósticos médicos, veterinarios o legales',
+    'Dar diagnósticos médicos, veterinarios o asesoría legal o financiera',
     'Prometer tiempos o resultados que SoftRent no firmó en la propuesta',
   ],
 }

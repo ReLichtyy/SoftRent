@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import symbol from '../../assets/brand/softrent-symbol.webp'
 import scene from '../../assets/precios/hero-ferrari-dark.webp'
 import sceneSm from '../../assets/precios/hero-ferrari-dark-800.webp'
+import { contacto } from '../../content/contacto'
 import { faq } from '../../content/faq'
-import { planes } from '../../content/planes'
+import { planes, reglas } from '../../content/planes'
 import { PreguntasLista } from '../shared'
 import { planPrice, pricingMoney } from '../../lib/pricing'
 import { usePricingCurrency } from './usePricingCurrency'
@@ -96,7 +97,7 @@ export function Precios() {
       </section>
       <section className="pricing" id="planes" aria-labelledby="plans-title">
         <div className="section-heading">
-          <div><h2 id="plans-title">Elija su punto de partida</h2><p>Sus servicios, a su ritmo.</p></div>
+          <div><h2 id="plans-title">Elija su punto de partida</h2><p>Sus servicios, a su ritmo. Precios transparentes en CRC o USD.</p></div>
           <div className="billing">
             <div className="seg" role="group" aria-label="Periodo de pago">
               <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>Mensual</button>
@@ -115,8 +116,8 @@ export function Precios() {
             return <article className={`plan plan-${count}`} key={plan.id} aria-labelledby={`plan-${plan.id}-title`}>
               <div className="plan-heading"><h3 id={`plan-${plan.id}-title`}>{plan.nombre}</h3>{plan.destacado && <span>Más elegido</span>}</div>
               <p className="plan-description">{plan.paraQuien}</p>
-              <div className="price">{price ? pricingMoney(price.monthly, price.currency) : 'A cotizar'}<small>/mes</small></div>
-              <p className="bill-note">{annual && price ? `${pricingMoney(price.yearly, price.currency)} facturados al año` : 'Facturación mensual'}
+              <div className="price">{price ? pricingMoney(price.monthly, price.currency) : 'A cotizar'}{price && <small>/mes · {price.currency}</small>}</div>
+              <p className="bill-note">{annual && price ? `${pricingMoney(price.yearly, price.currency)} ${price.currency} facturados al año` : `Facturación mensual en ${price?.currency ?? currency}`}
                 {price?.currency !== currency && <><br />{rateStatus === 'loading' ? 'Consultando conversión a colones…' : 'Conversión no disponible; precio en USD.'}</>}
               </p>
               <div className="plan-art">
@@ -132,10 +133,37 @@ export function Precios() {
             </article>
           })}
         </div>
+        <div className="billing-terms" aria-label="Condiciones de facturación y pagos">
+          <div className="billing-terms-grid">
+            <div>
+              <h3>Impuestos e implementación</h3>
+              <p>{reglas.iva} {reglas.implementacionUnica}</p>
+            </div>
+            <div>
+              <h3>Entrega y métodos de pago</h3>
+              <p>{reglas.entrega} {reglas.pagos}</p>
+            </div>
+            <div>
+              <h3>Cancelación y reembolsos</h3>
+              <p>{reglas.cancelacion} El cobro recurrente solo inicia tras aprobar su propuesta.</p>
+            </div>
+          </div>
+          <div className="billing-terms-foot">
+            <ul className="payment-badges" aria-label="Métodos de pago aceptados">
+              {contacto.metodosPago.map(metodo => <li key={metodo}>{metodo}</li>)}
+              <li>Cifrado HTTPS / PCI-DSS</li>
+            </ul>
+            <nav aria-label="Políticas de facturación" className="billing-legal-links">
+              <Link to="/reembolsos">Política de reembolsos</Link>
+              <Link to="/terminos">Términos del servicio</Link>
+              <Link to="/contacto">Soporte de facturación</Link>
+            </nav>
+          </div>
+        </div>
         <p className="sr-only" role="status">Pago {annual ? 'anual' : 'mensual'}. {currency === 'CRC' && rateStatus !== 'ready' ? 'Primer plan en dólares; otros planes en colones.' : `Precios en ${currency === 'CRC' ? 'colones' : 'dólares'}.`}</p>
       </section>
       <section className="custom" aria-labelledby="custom-title">
-        <div className="custom-copy"><span className="custom-type">A la medida</span><h2 id="custom-title">Su negocio no cabe<br />en un plan. <em>Lo entendemos.</em></h2><p>Una solución empresarial diseñada alrededor de sus procesos, su equipo y sus objetivos.</p><Link className="button proposal-button" to="/comenzar?plan=medida">Diseñemos su solución <span aria-hidden="true">↗</span></Link></div>
+        <div className="custom-copy"><span className="custom-type">A la medida · Desde ₡250.000 CRC/mes</span><h2 id="custom-title">Su negocio no cabe<br />en un plan. <em>Lo entendemos.</em></h2><p>Una solución empresarial diseñada alrededor de sus procesos, su equipo y sus objetivos, con alcance, cronograma e inversión definidos por escrito antes de iniciar.</p><Link className="button proposal-button" to="/comenzar?plan=medida">Diseñemos su solución <span aria-hidden="true">↗</span></Link></div>
         <div className="premium-art" aria-hidden="true"><div className="premium-card">
           <span className="premium-brand">SoftRent <span>Premium</span></span>
           <img src={symbol} width="80" height="80" alt="" />

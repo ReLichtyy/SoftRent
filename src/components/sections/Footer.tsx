@@ -1,20 +1,19 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CreditCard,
+  EnvelopeSimple,
   MapPin,
   Moon,
-  Receipt,
+  Phone,
+  ShieldCheck,
   Sun,
   WhatsappLogo,
-  EnvelopeSimple,
 } from '@phosphor-icons/react'
 import { LogoSymbol, LogoWordmark } from '../brand/Logo'
 import { Container } from '../layout/Container'
-import { Select } from '../ui/Select'
 import { useTheme } from '../../lib/useTheme'
 import { cn } from '../../lib/cn'
-import { contacto } from '../../content/contacto'
+import { contacto, titularidadLegal } from '../../content/contacto'
 
 // El año se evalúa una sola vez al cargar el módulo,
 // no en cada render (función impura).
@@ -50,26 +49,27 @@ const columnas: Columna[] = [
     titulo: 'Empresa',
     enlaces: [
       { texto: 'Nosotros', href: '/nosotros' },
+      { texto: 'Contacto y soporte', href: '/contacto' },
       { texto: 'Casos y resultados', href: '/casos' },
       { texto: 'Blog', href: '/blog' },
-      { texto: 'Cómo funciona', href: '/#como-funciona' },
     ],
   },
   {
     titulo: 'Legal',
     enlaces: [
-      { texto: 'Privacidad', href: '/privacidad' },
-      { texto: 'Términos', href: '/terminos' },
+      { texto: 'Términos del servicio', href: '/terminos' },
+      { texto: 'Política de privacidad', href: '/privacidad' },
+      { texto: 'Reembolsos y cancelaciones', href: '/reembolsos' },
       { texto: 'Ley 8968', href: '/privacidad#ley-8968' },
     ],
   },
 ]
 
-/* Franja de confianza local: hechos que respaldan a una pyme CR. */
+/* Franja de confianza y métodos de pago aceptados. */
 const confianza = [
-  { icono: MapPin, texto: 'Hecho en Costa Rica' },
-  { icono: CreditCard, texto: 'SINPE Móvil' },
-  { icono: Receipt, texto: 'Facturación electrónica' },
+  { icono: MapPin, texto: `Software B2B · ${contacto.ubicacionGeneral}` },
+  { icono: CreditCard, texto: `Pagos: ${contacto.metodosPago.join(' · ')} (CRC / USD)` },
+  { icono: ShieldCheck, texto: 'Transacciones cifradas HTTPS · Estándar PCI-DSS' },
 ]
 
 /** Selector de tema accesible: dos botones con aria-pressed
@@ -107,26 +107,10 @@ function SelectorTema() {
   )
 }
 
-/** Selector de idioma: Español activo; el selector queda listo
- * para cuando se agregue el inglés. */
-function SelectorIdioma() {
-  const [idioma, setIdioma] = useState('es')
-  return (
-    <Select
-      label="Idioma"
-      value={idioma}
-      onChange={(e) => setIdioma(e.target.value)}
-      className="w-36"
-    >
-      <option value="es">Español</option>
-      <option value="en" disabled>
-        English (próximamente)
-      </option>
-    </Select>
-  )
-}
-
 export default function Footer({ compact = false }: { compact?: boolean }) {
+  const titular = titularidadLegal()
+  const ubicacion = contacto.direccionFisica || contacto.ubicacionGeneral
+
   if (compact) {
     return (
       <footer className="bg-[#0f0e0d] text-[#aaa39b]">
@@ -139,10 +123,37 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
               <Link className="hover:underline underline-offset-4" to="/soluciones">Soluciones</Link>
               <Link className="hover:underline underline-offset-4" to="/precios">Precios</Link>
               <Link className="hover:underline underline-offset-4" to="/nosotros">Nosotros</Link>
+              <Link className="hover:underline underline-offset-4" to="/contacto">Contacto</Link>
               <Link className="hover:underline underline-offset-4" to="/privacidad">Privacidad</Link>
               <Link className="hover:underline underline-offset-4" to="/terminos">Términos</Link>
+              <Link className="hover:underline underline-offset-4" to="/reembolsos">Reembolsos</Link>
             </nav>
-            <span>Hecho en Costa Rica</span>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 py-5 text-xs text-[#9c948b]">
+            <p>
+              © {year} {titular}. Software B2B de reservas, atención y cobros con IA · {ubicacion}
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <a
+                href={`mailto:${contacto.correoSoporte}`}
+                className="inline-flex items-center gap-1.5 text-[#c7bfb6] underline-offset-4 hover:text-[#f1eeea] hover:underline"
+              >
+                <EnvelopeSimple className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {contacto.correoSoporte}
+              </a>
+              {contacto.whatsapp && (
+                <a
+                  href={`https://wa.me/${contacto.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#c7bfb6] underline-offset-4 hover:text-[#f1eeea] hover:underline"
+                >
+                  <WhatsappLogo className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {contacto.telefono || 'WhatsApp'}
+                </a>
+              )}
+              <span>{contacto.metodosPago.join(' · ')}</span>
+            </div>
           </div>
         </Container>
       </footer>
@@ -157,31 +168,56 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
           <div>
             <LogoWordmark width={152} />
             <p className="mt-3 max-w-xs text-sm leading-relaxed">
-              Sistemas de reservas, mensajes y cobros para negocios de
-              servicios en Costa Rica. Lo implementamos en días.
+              Software B2B de reservas, atención por WhatsApp y web, cobros y facturación con IA
+              para negocios de servicios.
             </p>
             <ul className="mt-5 space-y-2 text-sm">
               <li>
                 <a
-                  href={`https://wa.me/${contacto.whatsapp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-ink-inverse/70 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
-                >
-                  <WhatsappLogo className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  WhatsApp directo
-                </a>
-              </li>
-              <li>
-                <a
                   href={`mailto:${contacto.correoSoporte}`}
-                  className="inline-flex items-center gap-2 text-ink-inverse/70 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
+                  className="inline-flex items-center gap-2 text-ink-inverse/75 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
                 >
                   <EnvelopeSimple className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {contacto.correoSoporte}
                 </a>
               </li>
+              <li>
+                <a
+                  href={`mailto:${contacto.correo}`}
+                  className="inline-flex items-center gap-2 text-ink-inverse/75 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
+                >
+                  <EnvelopeSimple className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {contacto.correo}
+                </a>
+              </li>
+              {contacto.whatsapp && (
+                <li>
+                  <a
+                    href={`https://wa.me/${contacto.whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-ink-inverse/75 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
+                  >
+                    <WhatsappLogo className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {contacto.telefono || 'WhatsApp directo'}
+                  </a>
+                </li>
+              )}
+              {contacto.telefono && !contacto.whatsapp && (
+                <li>
+                  <a
+                    href={`tel:${contacto.telefono.replace(/\s+/g, '')}`}
+                    className="inline-flex items-center gap-2 text-ink-inverse/75 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
+                  >
+                    <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {contacto.telefono}
+                  </a>
+                </li>
+              )}
             </ul>
+            <p className="mt-4 text-xs leading-relaxed text-ink-inverse/55">
+              {contacto.horarioAtencion}
+            </p>
           </div>
 
           {columnas.map((col) => (
@@ -206,7 +242,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
         </div>
       </Container>
 
-      {/* Franja de confianza local */}
+      {/* Franja de confianza y pagos */}
       <div className="border-t border-ink-inverse/15">
         <Container>
           <ul className="grid grid-cols-1 gap-3 py-5 sm:grid-cols-3">
@@ -223,15 +259,17 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
         </Container>
       </div>
 
-      {/* Barra inferior: derechos y selectores */}
+      {/* Barra inferior: derechos, entidad y tema */}
       <div className="border-t border-ink-inverse/15">
         <Container className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-ink-inverse/50">
-            © {year} SoftRent. Sistemas a la medida para pymes de servicio.
+          <p className="text-xs text-ink-inverse/55">
+            © {year} {titular}
+            {contacto.identificacionLegal ? ` · ${contacto.identificacionLegal}` : ''}
+            {' · '}
+            {ubicacion}. Todos los derechos reservados.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <SelectorTema />
-            <SelectorIdioma />
           </div>
         </Container>
       </div>

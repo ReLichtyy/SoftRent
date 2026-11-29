@@ -741,8 +741,20 @@ ${descripcion.trim()}` : '',
                     </Button>
                   </div>
                   <p className="text-xs leading-relaxed text-ink-muted">
-                    Se abre su correo con el mensaje ya redactado. Le
-                    respondemos en menos de un día hábil.
+                    Se abre su correo con el mensaje ya redactado. Le respondemos en menos de un
+                    día hábil. Al enviar, aplican nuestra{' '}
+                    <LinkButton to="/privacidad" variant="link" size="sm" className="text-xs">
+                      política de privacidad
+                    </LinkButton>
+                    ,{' '}
+                    <LinkButton to="/terminos" variant="link" size="sm" className="text-xs">
+                      términos del servicio
+                    </LinkButton>{' '}
+                    y{' '}
+                    <LinkButton to="/reembolsos" variant="link" size="sm" className="text-xs">
+                      política de reembolsos
+                    </LinkButton>
+                    .
                   </p>
                 </Card>
               )}

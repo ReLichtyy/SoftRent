@@ -117,9 +117,26 @@ function reglasCore(texto: string): RespuestaChat | null {
     }
   }
 
+  if (/(reembols|devoluci|cancel|disput|contracarg)/.test(t)) {
+    return {
+      texto: `Puede cancelar su suscripción en cualquier momento antes del próximo ciclo escribiendo a soporte@softrent.dev. Los reembolsos aprobados se procesan al mismo método de pago en 5 a 10 días hábiles. Todos los detalles están en softrent.dev/reembolsos.`,
+      acciones: [{ tipo: 'quickReplies', opciones: ['¿Cuánto cuesta?', 'Hablar con alguien'] }],
+    }
+  }
+
+  if (/(pago|pagar|tarjeta|visa|mastercard|sinpe|factura|moneda|dolar|colon)/.test(t)) {
+    return {
+      texto: 'Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) en CRC o USD mediante facturas y enlaces de pago cifrados, además de SINPE Móvil y transferencia bancaria en Costa Rica. Todo se acuerda primero en su propuesta.',
+      acciones: [
+        { tipo: 'ofrecerLead' },
+        { tipo: 'quickReplies', opciones: ['¿Cuánto cuesta?', '¿Cómo funciona?'] },
+      ],
+    }
+  }
+
   if (/(contacto|correo|email|telefono|whatsapp de ustedes)/.test(t)) {
     return {
-      texto: `Puede escribirnos a ${core.contacto.correo}. Le respondemos en menos de un día hábil.`,
+      texto: `Puede escribirnos a ${core.contacto.correo} para ventas o a soporte@softrent.dev para soporte y facturación. Le respondemos en menos de un día hábil.`,
       acciones: [{ tipo: 'quickReplies', opciones: ['¿Cómo funciona?', 'Ver demos'] }],
     }
   }

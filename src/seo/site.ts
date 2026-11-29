@@ -101,6 +101,7 @@ const organizacion: Record<string, unknown> = {
   '@type': 'Organization',
   '@id': ORG_ID,
   name: SITE_NAME,
+  ...(contacto.razonSocial ? { legalName: contacto.razonSocial } : {}),
   url: `${SITE_URL}/`,
   logo: {
     '@type': 'ImageObject',
@@ -110,9 +111,11 @@ const organizacion: Record<string, unknown> = {
   },
   image: absolute(cardUrl('/')),
   email: contacto.correo,
+  ...(contacto.telefono ? { telephone: contacto.telefono } : {}),
+  ...(contacto.direccionFisica ? { address: contacto.direccionFisica } : {}),
   slogan: 'Tu negocio, potenciado por IA.',
   description:
-    'Software a la medida con IA integrada para pymes de servicios en Costa Rica: reservas, pedidos, cobros y atención por WhatsApp y web.',
+    'Software B2B a la medida con IA integrada para pymes de servicios en Costa Rica: reservas, pedidos, cobros y atención por WhatsApp y web.',
   areaServed: { '@type': 'Country', name: 'Costa Rica' },
   knowsLanguage: 'es',
   contactPoint: [
@@ -120,12 +123,21 @@ const organizacion: Record<string, unknown> = {
       '@type': 'ContactPoint',
       contactType: 'sales',
       email: contacto.correo,
+      ...(contacto.telefono ? { telephone: contacto.telefono } : {}),
       areaServed: 'CR',
       availableLanguage: 'es',
     },
     {
       '@type': 'ContactPoint',
       contactType: 'customer support',
+      email: contacto.correoSoporte,
+      ...(contacto.telefono ? { telephone: contacto.telefono } : {}),
+      areaServed: 'CR',
+      availableLanguage: 'es',
+    },
+    {
+      '@type': 'ContactPoint',
+      contactType: 'billing support',
       email: contacto.correoSoporte,
       areaServed: 'CR',
       availableLanguage: 'es',
@@ -399,6 +411,24 @@ export const PUBLIC_PAGES: PageSeo[] = [
     ],
   },
   {
+    path: '/contacto',
+    title: 'Contacto y soporte',
+    description:
+      'Canales directos de ventas, soporte técnico, facturación y atención al cliente de SoftRent, con horarios de atención y métodos de pago aceptados.',
+    source: pub('Contacto'),
+    card: { etiqueta: 'Contacto', titulo: 'Ventas, soporte y facturación directa.' },
+    jsonLd: [
+      {
+        '@type': 'ContactPage',
+        '@id': `${absolute('/contacto')}#pagina`,
+        url: absolute('/contacto'),
+        name: `Contacto y soporte | ${SITE_NAME}`,
+        about: { '@id': ORG_ID },
+        isPartOf: { '@id': WEBSITE_ID },
+      },
+    ],
+  },
+  {
     path: '/comenzar',
     title: 'Comenzar: cuéntenos de su negocio',
     description:
@@ -419,6 +449,13 @@ export const PUBLIC_PAGES: PageSeo[] = [
     description:
       'Las reglas claras de cómo trabajamos con su negocio: planes, implementación, pagos, cancelación y soporte.',
     source: pub('Terminos'),
+  },
+  {
+    path: '/reembolsos',
+    title: 'Política de reembolsos y cancelaciones',
+    description:
+      'Condiciones claras de reembolsos, cancelación de suscripciones mensuales y anuales, plazos de devolución y resolución de disputas en SoftRent.',
+    source: pub('Reembolsos'),
   },
 ]
 

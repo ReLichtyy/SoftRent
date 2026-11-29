@@ -232,8 +232,8 @@ write(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}
     ['Soluciones', (p) => p.path.startsWith('/soluciones')],
     ['Industrias', (p) => p.path.startsWith('/industrias')],
     ['Guías', (p) => p.path.startsWith('/blog/')],
-    ['Empresa', (p) => ['/precios', '/demos', '/casos', '/nosotros', '/comenzar'].includes(p.path)],
-    ['Optional', (p) => ['/privacidad', '/terminos', '/blog'].includes(p.path)],
+    ['Empresa', (p) => ['/precios', '/demos', '/casos', '/nosotros', '/contacto', '/comenzar'].includes(p.path)],
+    ['Optional', (p) => ['/privacidad', '/terminos', '/reembolsos', '/blog'].includes(p.path)],
   ]
   const lineas = [`# ${SITE_NAME}`, '', `> ${PUBLIC_PAGES[0].description}`, '']
   for (const [titulo, filtro] of grupos) {

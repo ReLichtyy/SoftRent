@@ -290,7 +290,7 @@ export function DemoEnVivo({
               {d.nombre.replace(/^SoftRent\s+/, '')}
               {!publicada(d) && (
                 <span className="rounded-full bg-surface-sunken px-2 py-px text-[11px] font-medium text-ink-muted">
-                  Próximamente
+                  Bajo pedido
                 </span>
               )}
               {!sel && !vistas.includes(d.id) && <PuntoNuevo />}
@@ -412,7 +412,7 @@ export function DemoEnVivo({
                   className="flex h-[26px] w-full min-w-0 max-w-[420px] items-center gap-1.5 rounded-xs border border-border bg-surface px-2.5 text-xs text-ink-muted"
                 >
                   <LockSimple className="h-[13px] w-[13px] flex-none" aria-hidden="true" />
-                  <span className="truncate">{host || 'Próximamente'}</span>
+                  <span className="truncate">{host || 'Demostración guiada'}</span>
                 </div>
               </div>
               {enVivo && demo.demoUrl && (
@@ -522,15 +522,16 @@ export function DemoEnVivo({
 
               {!enVivo && (
                 <div className="absolute inset-0 grid place-items-center bg-surface-sunken p-6">
-                  <div className="flex max-w-[320px] flex-col items-center gap-2.5 text-center">
+                  <div className="flex max-w-[340px] flex-col items-center gap-2.5 text-center">
                     <span className="grid h-11 w-11 place-items-center rounded-full border border-border bg-surface text-ink-muted">
                       <IconoDemo className="h-[22px] w-[22px]" aria-hidden="true" />
                     </span>
                     <p className="text-[15px] font-semibold text-ink">
-                      {demo.nombre} todavía no está publicada.
+                      Demostración guiada de {demo.nombre}
                     </p>
                     <p className="text-sm text-ink-muted">
-                      Puede pedirla desde ahora para su negocio.
+                      Este módulo se configura según el catálogo y flujo de su negocio. Solicite una
+                      demostración guiada en /comenzar para verlo adaptado a su operación.
                     </p>
                   </div>
                 </div>
@@ -548,18 +549,19 @@ export function DemoEnVivo({
         hidden={!chat}
         className="mt-6"
       >
-        {/* Sin contenido por ahora: el espacio queda reservado con la
-         * misma altura del escenario para que la página no salte. */}
         <div
           style={{ height: altoEscenario }}
-          className="grid place-items-center rounded-md border border-dashed border-border bg-surface-sunken p-6"
+          className="grid place-items-center rounded-md border border-border bg-surface-sunken p-6"
         >
-          <div className="flex max-w-[320px] flex-col items-center gap-2.5 text-center">
+          <div className="flex max-w-[360px] flex-col items-center gap-2.5 text-center">
             <span className="grid h-11 w-11 place-items-center rounded-full border border-border bg-surface text-accent-text">
               <ChatsCircle className="h-[22px] w-[22px]" aria-hidden="true" />
             </span>
-            <p className="text-[15px] font-semibold text-ink">ChatBot de Prueba</p>
-            <p className="text-sm text-ink-muted">Muy pronto podrá conversar aquí con el asistente.</p>
+            <p className="text-[15px] font-semibold text-ink">Asistente interactivo disponible</p>
+            <p className="text-sm text-ink-muted">
+              Puede probar nuestro asistente de atención ahora mismo desde el botón «¿Tiene una
+              pregunta?» en la esquina inferior derecha de esta pantalla.
+            </p>
           </div>
         </div>
       </div>
