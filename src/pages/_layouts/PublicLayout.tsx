@@ -20,7 +20,7 @@ export function PublicLayout() {
           <Outlet />
         </PageTransition>
       </main>
-      <Footer compact={pathname === '/'} />
+      <Footer compact={pathname === '/' || pathname === '/en'} />
       <ScrollRestoration />
       <Suspense fallback={null}>
         <Chat />

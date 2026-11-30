@@ -1,4 +1,6 @@
-import { numeroCategoria, soluciones, solucionesPorArea } from '../../content/soluciones'
+import * as solucionesEs from '../../content/soluciones'
+import * as solucionesEn from '../../content/en/soluciones'
+import { useLocale } from '../../i18n/useLocale'
 import { NavMegaLink, NavMegaMenu } from './NavMegaMenu'
 
 /** "Soluciones" en la barra: aviso que parpadea y menú a pantalla
@@ -6,14 +8,16 @@ import { NavMegaLink, NavMegaMenu } from './NavMegaMenu'
  * sus categorías en vertical (máximo tres), cada una hacia su ruta
  * /soluciones/<categoría>. */
 export function SolucionesMenu() {
+  const en = useLocale() === 'en'
+  const { numeroCategoria, soluciones, solucionesPorArea } = en ? solucionesEn : solucionesEs
   return (
     <NavMegaMenu
       to="/solutions"
-      label="Soluciones"
-      titulo="Soluciones por categoría"
+      label={en ? 'Solutions' : 'Soluciones'}
+      titulo={en ? 'Solutions by category' : 'Soluciones por categoría'}
       aviso
-      avisoTexto={`${soluciones.length} soluciones`}
-      pie="Ver todas las soluciones"
+      avisoTexto={`${soluciones.length} ${en ? 'solutions' : 'soluciones'}`}
+      pie={en ? 'See all solutions' : 'Ver todas las soluciones'}
     >
       {(close) => (
         <div className="grid grid-cols-3 gap-x-6 pt-6 lg:gap-x-10">

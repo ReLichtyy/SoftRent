@@ -13,7 +13,10 @@ import { LogoSymbol, LogoWordmark } from '../brand/Logo'
 import { Container } from '../layout/Container'
 import { useTheme } from '../../lib/useTheme'
 import { cn } from '../../lib/cn'
-import { contacto, titularidadLegal } from '../../content/contacto'
+import * as contactoEs from '../../content/contacto'
+import * as contactoEn from '../../content/en/contacto'
+import { useT } from '../../i18n/useLocale'
+import { LanguageSwitch } from '../nav/LanguageSwitch'
 
 // El año se evalúa una sola vez al cargar el módulo,
 // no en cada render (función impura).
@@ -26,64 +29,142 @@ type Columna = {
 
 /* Columnas del footer (sección 3.4.11): soluciones, demos,
  * empresa, legal y contacto directo. */
-const columnas: Columna[] = [
-  {
-    titulo: 'Soluciones',
-    enlaces: [
-      { texto: 'Por dolor', href: '/solutions' },
-      { texto: 'Industrias', href: '/industries' },
-      { texto: 'Precios', href: '/pricing' },
-      { texto: 'Comenzar', href: '/get-started' },
+const textos = {
+  es: {
+    columnas: [
+      {
+        titulo: 'Soluciones',
+        enlaces: [
+          { texto: 'Por dolor', href: '/solutions' },
+          { texto: 'Industrias', href: '/industries' },
+          { texto: 'Precios', href: '/pricing' },
+          { texto: 'Comenzar', href: '/get-started' },
+        ],
+      },
+      {
+        titulo: 'Sistemas',
+        enlaces: [
+          { texto: 'Demos en vivo', href: '/demos' },
+          { texto: 'SoftRent Citas', href: '/industries/appointments' },
+          { texto: 'SoftRent Pedidos', href: '/industries/orders' },
+          { texto: 'SoftRent Servicios', href: '/industries/services' },
+        ],
+      },
+      {
+        titulo: 'Empresa',
+        enlaces: [
+          { texto: 'Nosotros', href: '/about' },
+          { texto: 'Contacto y soporte', href: '/contact' },
+          { texto: 'Casos y resultados', href: '/case-studies' },
+          { texto: 'Blog', href: '/blog' },
+        ],
+      },
+      {
+        titulo: 'Legal',
+        enlaces: [
+          { texto: 'Términos del servicio', href: '/terms' },
+          { texto: 'Política de privacidad', href: '/privacy' },
+          { texto: 'Reembolsos y cancelaciones', href: '/refunds' },
+          { texto: 'Ley 8968', href: '/privacy#ley-8968' },
+        ],
+      },
+    ] satisfies Columna[],
+    compactos: [
+      ['/solutions', 'Soluciones'],
+      ['/pricing', 'Precios'],
+      ['/about', 'Nosotros'],
+      ['/contact', 'Contacto'],
+      ['/privacy', 'Privacidad'],
+      ['/terms', 'Términos'],
+      ['/refunds', 'Reembolsos'],
     ],
+    b2b: 'Software B2B',
+    pagos: 'Pagos',
+    cifrado: 'Transacciones cifradas HTTPS · Estándar PCI-DSS',
+    tema: 'Tema del sitio',
+    oscuro: 'Oscuro',
+    claro: 'Claro',
+    enlacesPie: 'Enlaces del pie de página',
+    lemaCorto: 'Software B2B de reservas, atención y cobros con IA',
+    lema: 'Software B2B de reservas, atención por WhatsApp y web, cobros y facturación con IA para negocios de servicios.',
+    whatsapp: 'WhatsApp directo',
+    derechos: 'Todos los derechos reservados.',
   },
-  {
-    titulo: 'Sistemas',
-    enlaces: [
-      { texto: 'Demos en vivo', href: '/demos' },
-      { texto: 'SoftRent Citas', href: '/industries/appointments' },
-      { texto: 'SoftRent Pedidos', href: '/industries/orders' },
-      { texto: 'SoftRent Servicios', href: '/industries/services' },
+  en: {
+    columnas: [
+      {
+        titulo: 'Solutions',
+        enlaces: [
+          { texto: 'By problem', href: '/solutions' },
+          { texto: 'Industries', href: '/industries' },
+          { texto: 'Pricing', href: '/pricing' },
+          { texto: 'Get started', href: '/get-started' },
+        ],
+      },
+      {
+        titulo: 'Systems',
+        enlaces: [
+          { texto: 'Live demos', href: '/demos' },
+          { texto: 'SoftRent Appointments', href: '/industries/appointments' },
+          { texto: 'SoftRent Orders', href: '/industries/orders' },
+          { texto: 'SoftRent Services', href: '/industries/services' },
+        ],
+      },
+      {
+        titulo: 'Company',
+        enlaces: [
+          { texto: 'About us', href: '/about' },
+          { texto: 'Contact and support', href: '/contact' },
+          { texto: 'Case studies', href: '/case-studies' },
+          { texto: 'Blog', href: '/blog' },
+        ],
+      },
+      {
+        titulo: 'Legal',
+        enlaces: [
+          { texto: 'Terms of service', href: '/terms' },
+          { texto: 'Privacy policy', href: '/privacy' },
+          { texto: 'Refunds and cancellations', href: '/refunds' },
+          { texto: 'Law 8968 (data protection)', href: '/privacy#ley-8968' },
+        ],
+      },
+    ] satisfies Columna[],
+    compactos: [
+      ['/solutions', 'Solutions'],
+      ['/pricing', 'Pricing'],
+      ['/about', 'About'],
+      ['/contact', 'Contact'],
+      ['/privacy', 'Privacy'],
+      ['/terms', 'Terms'],
+      ['/refunds', 'Refunds'],
     ],
+    b2b: 'B2B software',
+    pagos: 'Payments',
+    cifrado: 'Encrypted HTTPS transactions · PCI-DSS standard',
+    tema: 'Site theme',
+    oscuro: 'Dark',
+    claro: 'Light',
+    enlacesPie: 'Footer links',
+    lemaCorto: 'B2B software for AI-powered bookings, customer service and payments',
+    lema: 'B2B software with AI for bookings, WhatsApp and web customer service, payments and invoicing for service businesses.',
+    whatsapp: 'WhatsApp',
+    derechos: 'All rights reserved.',
   },
-  {
-    titulo: 'Empresa',
-    enlaces: [
-      { texto: 'Nosotros', href: '/about' },
-      { texto: 'Contacto y soporte', href: '/contact' },
-      { texto: 'Casos y resultados', href: '/case-studies' },
-      { texto: 'Blog', href: '/blog' },
-    ],
-  },
-  {
-    titulo: 'Legal',
-    enlaces: [
-      { texto: 'Términos del servicio', href: '/terms' },
-      { texto: 'Política de privacidad', href: '/privacy' },
-      { texto: 'Reembolsos y cancelaciones', href: '/refunds' },
-      { texto: 'Ley 8968', href: '/privacy#ley-8968' },
-    ],
-  },
-]
-
-/* Franja de confianza y métodos de pago aceptados. */
-const confianza = [
-  { icono: MapPin, texto: `Software B2B · ${contacto.ubicacionGeneral}` },
-  { icono: CreditCard, texto: `Pagos: ${contacto.metodosPago.join(' · ')} (CRC / USD)` },
-  { icono: ShieldCheck, texto: 'Transacciones cifradas HTTPS · Estándar PCI-DSS' },
-]
+}
 
 /** Selector de tema accesible: dos botones con aria-pressed
  * agrupados, sincronizados con el store del tema. */
 function SelectorTema() {
   const { theme, setTheme } = useTheme()
+  const t = useT(textos)
   const opciones: { id: 'dark' | 'light'; texto: string; Icono: typeof Moon }[] = [
-    { id: 'dark', texto: 'Oscuro', Icono: Moon },
-    { id: 'light', texto: 'Claro', Icono: Sun },
+    { id: 'dark', texto: t.oscuro, Icono: Moon },
+    { id: 'light', texto: t.claro, Icono: Sun },
   ]
   return (
     <div
       role="group"
-      aria-label="Tema del sitio"
+      aria-label={t.tema}
       className="inline-flex overflow-hidden rounded-sm border border-ink-inverse/20"
     >
       {opciones.map(({ id, texto, Icono }) => (
@@ -108,6 +189,15 @@ function SelectorTema() {
 }
 
 export default function Footer({ compact = false }: { compact?: boolean }) {
+  const t = useT(textos)
+  const { contacto, titularidadLegal } = useT({ es: contactoEs, en: contactoEn })
+  const columnas = t.columnas
+  /* Franja de confianza y métodos de pago aceptados. */
+  const confianza = [
+    { icono: MapPin, texto: `${t.b2b} · ${contacto.ubicacionGeneral}` },
+    { icono: CreditCard, texto: `${t.pagos}: ${contacto.metodosPago.join(' · ')} (CRC / USD)` },
+    { icono: ShieldCheck, texto: t.cifrado },
+  ]
   const titular = titularidadLegal()
   const ubicacion = contacto.direccionFisica || contacto.ubicacionGeneral
 
@@ -119,19 +209,16 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
             <Link to="/" className="inline-flex items-center gap-2.5 text-base font-semibold text-[#ded8d0]">
               <LogoSymbol size={23} />SoftRent
             </Link>
-            <nav aria-label="Enlaces del pie de página" className="flex flex-wrap gap-x-5 gap-y-3">
-              <Link className="hover:underline underline-offset-4" to="/solutions">Soluciones</Link>
-              <Link className="hover:underline underline-offset-4" to="/pricing">Precios</Link>
-              <Link className="hover:underline underline-offset-4" to="/about">Nosotros</Link>
-              <Link className="hover:underline underline-offset-4" to="/contact">Contacto</Link>
-              <Link className="hover:underline underline-offset-4" to="/privacy">Privacidad</Link>
-              <Link className="hover:underline underline-offset-4" to="/terms">Términos</Link>
-              <Link className="hover:underline underline-offset-4" to="/refunds">Reembolsos</Link>
+            <nav aria-label={t.enlacesPie} className="flex flex-wrap gap-x-5 gap-y-3">
+              {t.compactos.map(([to, texto]) => (
+                <Link key={to} className="hover:underline underline-offset-4" to={to}>{texto}</Link>
+              ))}
+              <LanguageSwitch largo className="text-xs hover:underline underline-offset-4" />
             </nav>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 py-5 text-xs text-[#9c948b]">
             <p>
-              © {year} {titular}. Software B2B de reservas, atención y cobros con IA · {ubicacion}
+              © {year} {titular}. {t.lemaCorto} · {ubicacion}
             </p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <a
@@ -168,8 +255,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
           <div>
             <LogoWordmark width={152} />
             <p className="mt-3 max-w-xs text-sm leading-relaxed">
-              Software B2B de reservas, atención por WhatsApp y web, cobros y facturación con IA
-              para negocios de servicios.
+              {t.lema}
             </p>
             <ul className="mt-5 space-y-2 text-sm">
               <li>
@@ -199,7 +285,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                     className="inline-flex items-center gap-2 text-ink-inverse/75 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
                   >
                     <WhatsappLogo className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    {contacto.telefono || 'WhatsApp directo'}
+                    {contacto.telefono || t.whatsapp}
                   </a>
                 </li>
               )}
@@ -266,9 +352,10 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
             © {year} {titular}
             {contacto.identificacionLegal ? ` · ${contacto.identificacionLegal}` : ''}
             {' · '}
-            {ubicacion}. Todos los derechos reservados.
+            {ubicacion}. {t.derechos}
           </p>
           <div className="flex flex-wrap items-center gap-4">
+            <LanguageSwitch largo className="text-xs text-ink-inverse/70 hover:text-ink-inverse" />
             <SelectorTema />
           </div>
         </Container>
