@@ -8,113 +8,283 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/soluciones",
+      "destination": "/solutions",
+      "permanent": true
+    },
+    {
+      "source": "/industrias",
+      "destination": "/industries",
+      "permanent": true
+    },
+    {
+      "source": "/precios",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/comenzar",
+      "destination": "/get-started",
+      "permanent": true
+    },
+    {
+      "source": "/casos",
+      "destination": "/case-studies",
+      "permanent": true
+    },
+    {
+      "source": "/nosotros",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/contacto",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/privacidad",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/terminos",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/reembolsos",
+      "destination": "/refunds",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/agenda",
+      "destination": "/solutions/scheduling",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/chat-y-web",
+      "destination": "/solutions/chat-and-web",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/cobros-y-caja",
+      "destination": "/solutions/payments-and-cash",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/inventario-y-precios",
+      "destination": "/solutions/inventory-and-pricing",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/dia-a-dia",
+      "destination": "/solutions/day-to-day",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/clientes-nuevos",
+      "destination": "/solutions/new-customers",
+      "permanent": true
+    },
+    {
+      "source": "/soluciones/clientes-que-vuelven",
+      "destination": "/solutions/repeat-customers",
+      "permanent": true
+    },
+    {
       "source": "/soluciones/mensajes-fuera-de-horario",
-      "destination": "/soluciones/agenda#mensajes-fuera-de-horario",
+      "destination": "/solutions/scheduling#after-hours-messages",
       "permanent": true
     },
     {
       "source": "/soluciones/llamadas-sin-contestar",
-      "destination": "/soluciones/agenda#llamadas-sin-contestar",
+      "destination": "/solutions/scheduling#missed-calls",
       "permanent": true
     },
     {
       "source": "/soluciones/recordatorios-sin-salida",
-      "destination": "/soluciones/agenda#recordatorios-sin-salida",
+      "destination": "/solutions/scheduling#unsent-reminders",
       "permanent": true
     },
     {
       "source": "/soluciones/pedidos-por-chat",
-      "destination": "/soluciones/chat-y-web#pedidos-por-chat",
+      "destination": "/solutions/chat-and-web#chat-orders",
       "permanent": true
     },
     {
       "source": "/soluciones/chatbot-limitado",
-      "destination": "/soluciones/chat-y-web#chatbot-limitado",
+      "destination": "/solutions/chat-and-web#limited-chatbot",
       "permanent": true
     },
     {
       "source": "/soluciones/agente-web",
-      "destination": "/soluciones/chat-y-web#agente-web",
+      "destination": "/solutions/chat-and-web#web-agent",
       "permanent": true
     },
     {
       "source": "/soluciones/correo-desordenado",
-      "destination": "/soluciones/dia-a-dia#correo-desordenado",
+      "destination": "/solutions/day-to-day#messy-inbox",
       "permanent": true
     },
     {
       "source": "/soluciones/cobros-atrasados",
-      "destination": "/soluciones/cobros-y-caja#cobros-atrasados",
+      "destination": "/solutions/payments-and-cash#late-payments",
       "permanent": true
     },
     {
       "source": "/soluciones/herramientas-sueltas",
-      "destination": "/soluciones/cobros-y-caja#herramientas-sueltas",
+      "destination": "/solutions/payments-and-cash#disconnected-tools",
       "permanent": true
     },
     {
       "source": "/soluciones/cierre-de-caja",
-      "destination": "/soluciones/cobros-y-caja#cierre-de-caja",
+      "destination": "/solutions/payments-and-cash#cash-closing",
       "permanent": true
     },
     {
       "source": "/soluciones/inventario-tarde",
-      "destination": "/soluciones/inventario-y-precios#inventario-tarde",
+      "destination": "/solutions/inventory-and-pricing#late-inventory",
       "permanent": true
     },
     {
       "source": "/soluciones/reportes-sin-conclusion",
-      "destination": "/soluciones/dia-a-dia#reportes-sin-conclusion",
+      "destination": "/solutions/day-to-day#reports-without-answers",
       "permanent": true
     },
     {
       "source": "/soluciones/precios-uno-por-uno",
-      "destination": "/soluciones/inventario-y-precios#precios-uno-por-uno",
+      "destination": "/solutions/inventory-and-pricing#one-by-one-pricing",
       "permanent": true
     },
     {
       "source": "/soluciones/cerrar-un-dia",
-      "destination": "/soluciones/dia-a-dia#cerrar-un-dia",
+      "destination": "/solutions/day-to-day#closing-a-day",
       "permanent": true
     },
     {
       "source": "/soluciones/atado-a-la-computadora",
-      "destination": "/soluciones/dia-a-dia#atado-a-la-computadora",
+      "destination": "/solutions/day-to-day#tied-to-the-computer",
       "permanent": true
     },
     {
       "source": "/soluciones/respuesta-lenta",
-      "destination": "/soluciones/clientes-nuevos#respuesta-lenta",
+      "destination": "/solutions/new-customers#slow-response",
       "permanent": true
     },
     {
       "source": "/soluciones/clientes-que-no-vuelven",
-      "destination": "/soluciones/clientes-que-vuelven#clientes-que-no-vuelven",
+      "destination": "/solutions/repeat-customers#customers-who-dont-return",
       "permanent": true
     },
     {
       "source": "/soluciones/contactos-dormidos",
-      "destination": "/soluciones/clientes-que-vuelven#contactos-dormidos",
+      "destination": "/solutions/repeat-customers#dormant-contacts",
       "permanent": true
     },
     {
       "source": "/soluciones/promociones-a-mano",
-      "destination": "/soluciones/clientes-que-vuelven#promociones-a-mano",
+      "destination": "/solutions/repeat-customers#manual-promotions",
       "permanent": true
     },
     {
       "source": "/soluciones/contenido-sin-tiempo",
-      "destination": "/soluciones/clientes-nuevos#contenido-sin-tiempo",
+      "destination": "/solutions/new-customers#no-time-for-content",
       "permanent": true
     },
     {
       "source": "/soluciones/prospeccion-en-frio",
-      "destination": "/soluciones/clientes-nuevos#prospeccion-en-frio",
+      "destination": "/solutions/new-customers#cold-prospecting",
       "permanent": true
     },
     {
       "source": "/soluciones/ventas-dispersas",
-      "destination": "/soluciones/clientes-nuevos#ventas-dispersas",
+      "destination": "/solutions/new-customers#scattered-sales",
+      "permanent": true
+    },
+    {
+      "source": "/industrias/citas",
+      "destination": "/industries/appointments",
+      "permanent": true
+    },
+    {
+      "source": "/industrias/pedidos",
+      "destination": "/industries/orders",
+      "permanent": true
+    },
+    {
+      "source": "/industrias/servicios",
+      "destination": "/industries/services",
+      "permanent": true
+    },
+    {
+      "source": "/blog/automatizar-reservas-por-whatsapp",
+      "destination": "/blog/automate-whatsapp-bookings",
+      "permanent": true
+    },
+    {
+      "source": "/blog/reducir-citas-perdidas-con-recordatorios",
+      "destination": "/blog/reduce-no-shows-with-reminders",
+      "permanent": true
+    },
+    {
+      "source": "/blog/cobrar-con-sinpe-movil-sin-perder-el-control",
+      "destination": "/blog/sinpe-movil-payments-without-losing-control",
+      "permanent": true
+    },
+    {
+      "source": "/app/bandeja",
+      "destination": "/app/inbox",
+      "permanent": true
+    },
+    {
+      "source": "/app/contactos",
+      "destination": "/app/contacts",
+      "permanent": true
+    },
+    {
+      "source": "/app/agenda",
+      "destination": "/app/schedule",
+      "permanent": true
+    },
+    {
+      "source": "/app/cobros",
+      "destination": "/app/payments",
+      "permanent": true
+    },
+    {
+      "source": "/app/automatizaciones",
+      "destination": "/app/automations",
+      "permanent": true
+    },
+    {
+      "source": "/app/asistente",
+      "destination": "/app/assistant",
+      "permanent": true
+    },
+    {
+      "source": "/app/ajustes",
+      "destination": "/app/settings",
+      "permanent": true
+    },
+    {
+      "source": "/admin/clientes",
+      "destination": "/admin/clients",
+      "permanent": true
+    },
+    {
+      "source": "/admin/plantillas",
+      "destination": "/admin/templates",
+      "permanent": true
+    },
+    {
+      "source": "/admin/flujos",
+      "destination": "/admin/workflows",
+      "permanent": true
+    },
+    {
+      "source": "/admin/consumo",
+      "destination": "/admin/usage",
       "permanent": true
     }
   ],

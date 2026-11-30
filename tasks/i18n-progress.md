@@ -15,14 +15,14 @@ all routes/slugs in English (public, /app, /admin) with 301s from old Spanish UR
   new-customers, repeat-customers), 22 solution ids, industries slug (appointments/orders/services) + new `demo` field,
   blog slugs. Mapping lives in ../tmp-scripts/rename.mjs (needed for redirects).
 - English content pattern: src/content/en/<module>.ts mirrors exports; text-only overrides mapped by id from Spanish.
-  Done: faq, proceso, demos, planes(+reglas), contacto(+titularidadLegal), industrias, solucionesCategorias.
+  Done: faq, proceso, demos, planes(+reglas), contacto(+titularidadLegal), industrias, solucionesCategorias, soluciones.
 
 ## Pending
-1. en content: soluciones.ts (categorias titles + 22 soluciones), blog.ts, reservasGallery (text by id), knowledge/*.
-2. seo/site.ts: build PUBLIC_PAGES for both locales (en paths /en/...), hreflang alternates (es, en, x-default),
+1. en content: [blog done] reservasGallery (text by id), knowledge/*.
+2. [DONE] seo/site.ts: build PUBLIC_PAGES for both locales (en paths /en/...), hreflang alternates (es, en, x-default),
    og:locale per page, inLanguage, <html lang> (prerender replace + applyHead sets documentElement.lang).
    LEGACY redirects (old Spanish URLs -> new) in vercel.json + prerender check (replace SOLUTION_REDIRECTS).
-3. prerender.mjs: html lang per page, sitemap with xhtml:link alternates, llms.txt groups by basePath.
+3. [DONE] prerender.mjs + vercel.json (56 redirects): html lang per page, sitemap with xhtml:link alternates, llms.txt groups by basePath.
 4. Language switcher (NavBar + Footer) that sets localStorage LOCALE_KEY.
 5. Translate UI text in every public page/component with useT (NavBar, Footer, Home sections, pages, legal pages,
    chatbot UI + engine, demos). /app & /admin: only routes renamed (UI stays Spanish) — tell user.

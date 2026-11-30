@@ -18,7 +18,7 @@
  *  - una página sale sin <h1>, o repite el título o la descripción de otra;
  *  - un enlace interno apunta a una ruta que no existe, o a un #ancla que
  *    no está en la página de destino;
- *  - las redirecciones de vercel.json no coinciden con SOLUTION_REDIRECTS.
+ *  - las redirecciones de vercel.json no coinciden con LEGACY_REDIRECTS (URL viejas en español).
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -41,7 +41,8 @@ const {
   PUBLIC_PAGES,
   SITE_NAME,
   SITE_URL,
-  SOLUTION_REDIRECTS,
+  LEGACY_REDIRECTS,
+  alternatesFor,
 } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
@@ -84,8 +85,9 @@ function routeAssets(page) {
   ].join('\n    ')
 }
 
-function page(head, body = '', assets = '') {
+function page(head, body = '', assets = '', lang = 'es') {
   return template
+    .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
     .replace(SEO_BLOCK, () => head)
     .replace('</head>', () => (assets ? `  ${assets}\n  </head>` : '</head>'))
     .replace(ROOT_DIV, () => `<div id="root">${body}</div>`)
@@ -108,11 +110,11 @@ function write(file, content) {
 const cuerpos = new Map()
 
 for (const p of PUBLIC_PAGES) {
-  const { html, head } = await render(p.path)
+  const { html, head, lang } = await render(p.path)
   if (!html.includes('<h1')) errores.push(`${p.path}: se prerenderizó sin <h1>.`)
   if (seoForPath(p.path) !== p) errores.push(`${p.path}: seoForPath no devuelve su propia página.`)
   cuerpos.set(p.path, html)
-  write(fileFor(p.path), page(head, html, routeAssets(p)))
+  write(fileFor(p.path), page(head, html, routeAssets(p), lang))
   console.log(`prerender  ${p.path}`)
 }
 
@@ -152,7 +154,7 @@ for (const p of PUBLIC_PAGES) {
 // página, una redirección conocida, el panel o un archivo publicado. Con
 // #ancla, el id tiene que existir en la página de destino.
 const paginas = new Set(PUBLIC_PAGES.map((p) => p.path))
-const redirecciones = new Map(SOLUTION_REDIRECTS.map((r) => [r.source, r.destination]))
+const redirecciones = new Map(LEGACY_REDIRECTS.map((r) => [r.source, r.destination]))
 
 for (const [desde, html] of cuerpos) {
   for (const [, crudo] of html.matchAll(/href="(\/[^"]*)"/g)) {
@@ -177,12 +179,12 @@ for (const [desde, html] of cuerpos) {
 }
 
 // Redirecciones de soluciones sueltas: vercel.json tiene que llevar
-// exactamente las de SOLUTION_REDIRECTS (las URL viejas siguen enlazadas
+// exactamente las de LEGACY_REDIRECTS (las URL viejas siguen enlazadas
 // desde afuera y Google las tiene en su índice).
 {
   const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'))
   const enVercel = new Map((vercel.redirects ?? []).map((r) => [r.source, r]))
-  for (const r of SOLUTION_REDIRECTS) {
+  for (const r of LEGACY_REDIRECTS) {
     const v = enVercel.get(r.source)
     if (!v) errores.push(`vercel.json: falta la redirección ${r.source} → ${r.destination}.`)
     else if (v.destination !== r.destination || v.permanent !== true) {
@@ -191,7 +193,7 @@ for (const [desde, html] of cuerpos) {
     if (paginas.has(r.source)) errores.push(`${r.source} es a la vez página y redirección.`)
   }
   for (const rw of vercel.rewrites ?? []) {
-    if (rw.source.startsWith('/soluciones')) {
+    if (rw.source.startsWith('/solutions')) {
       errores.push(`vercel.json: el rewrite ${rw.source} sirve una página para URLs que no existen (soft 404).`)
     }
   }
@@ -213,12 +215,22 @@ const indexables = PUBLIC_PAGES.filter((p) => !p.noindex)
 // <lastmod> solo donde hay una fecha real de edición (el blog): una fecha
 // que no refleja un cambio de contenido hace que Google ignore el campo
 // en todo el archivo.
+// Cada URL declara sus dos versiones (es, en) y x-default, igual que el
+// hreflang del <head>.
+const alternas = (p) => {
+  const alt = alternatesFor(p)
+  return [
+    `<xhtml:link rel="alternate" hreflang="es" href="${loc(alt.es)}"/>`,
+    `<xhtml:link rel="alternate" hreflang="en" href="${loc(alt.en)}"/>`,
+    `<xhtml:link rel="alternate" hreflang="x-default" href="${loc(alt.es)}"/>`,
+  ].join('')
+}
 const urls = indexables
-  .map((p) => `  <url><loc>${loc(p.path)}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}</url>`)
+  .map((p) => `  <url><loc>${loc(p.path)}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}${alternas(p)}</url>`)
   .join('\n')
 write(
   join(dist, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`,
 )
 
 // /app y /admin no se bloquean aquí: un Disallow impide que Google lea su
@@ -228,16 +240,21 @@ write(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}
 // llms.txt (llmstxt.org): el mapa del sitio en Markdown para los
 // asistentes de IA que responden preguntas con la web.
 {
+  // Rutas sin el prefijo de idioma: /en/pricing → /pricing.
+  const base = (p) => (p.locale === 'en' ? p.path.slice(3) || '/' : p.path)
   const grupos = [
-    ['Soluciones', (p) => p.path.startsWith('/soluciones')],
-    ['Industrias', (p) => p.path.startsWith('/industrias')],
-    ['Guías', (p) => p.path.startsWith('/blog/')],
-    ['Empresa', (p) => ['/precios', '/demos', '/casos', '/nosotros', '/contacto', '/comenzar'].includes(p.path)],
-    ['Optional', (p) => ['/privacidad', '/terminos', '/reembolsos', '/blog'].includes(p.path)],
+    ['Soluciones', (p) => base(p).startsWith('/solutions')],
+    ['Industrias', (p) => base(p).startsWith('/industries')],
+    ['Guías', (p) => base(p).startsWith('/blog/')],
+    ['Empresa', (p) => ['/pricing', '/demos', '/case-studies', '/about', '/contact', '/get-started'].includes(base(p))],
+    ['English', (p) => p.locale === 'en' && ['/', '/solutions', '/industries', '/pricing', '/demos', '/blog', '/about', '/contact'].includes(base(p))],
+    ['Optional', (p) => p.locale === 'es' && ['/privacy', '/terms', '/refunds', '/blog'].includes(base(p))],
   ]
   const lineas = [`# ${SITE_NAME}`, '', `> ${PUBLIC_PAGES[0].description}`, '']
   for (const [titulo, filtro] of grupos) {
-    const items = indexables.filter(filtro)
+    // Las secciones temáticas listan la versión en español; la sección
+    // English da la entrada a las páginas principales en inglés.
+    const items = indexables.filter((p) => (titulo === 'English' ? filtro(p) : p.locale === 'es' && filtro(p)))
     if (!items.length) continue
     lineas.push(`## ${titulo}`, '')
     for (const p of items) lineas.push(`- [${p.title}](${loc(p.path)}): ${p.description}`)
