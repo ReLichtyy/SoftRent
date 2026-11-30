@@ -1,0 +1,32 @@
+# i18n + English routes + Stripe readiness (branch feat/i18n-english-routes)
+
+User request (2026-11-30): "debemos ajustarlo todo, ademas en las routes debemos cambiarlas a ingles todas y tambien
+debemos agregar los botones de las politicas en donde salen los precios". Decisions: full site ES + EN with auto-detect;
+all routes/slugs in English (public, /app, /admin) with 301s from old Spanish URLs; user will send legal data
+(razonSocial, direccionFisica, identificacionLegal) in chat -> put in src/content/contacto.ts.
+
+## Architecture (done)
+- Spanish at root, English under /en; same English slugs in both. src/i18n/locale.ts (localeOf, basePath, localize,
+  LOCALE_KEY='softrent-lang'), src/i18n/useLocale.ts (useLocale, useT({es,en}), useLocalize, useIntlLocale),
+  src/i18n/Link.tsx (Link/NavLink/Navigate auto-prefix). Public components already import Link from i18n.
+- routes.tsx: publicChildren() mounted at '/en' and '/'.
+- index.html: inline auto-detect script (saved pref both ways; else non-es browser -> /en; bots skipped).
+- Ids renamed: categories (scheduling, chat-and-web, payments-and-cash, inventory-and-pricing, day-to-day,
+  new-customers, repeat-customers), 22 solution ids, industries slug (appointments/orders/services) + new `demo` field,
+  blog slugs. Mapping lives in ../tmp-scripts/rename.mjs (needed for redirects).
+- English content pattern: src/content/en/<module>.ts mirrors exports; text-only overrides mapped by id from Spanish.
+  Done: faq, proceso, demos, planes(+reglas), contacto(+titularidadLegal), industrias, solucionesCategorias.
+
+## Pending
+1. en content: soluciones.ts (categorias titles + 22 soluciones), blog.ts, reservasGallery (text by id), knowledge/*.
+2. seo/site.ts: build PUBLIC_PAGES for both locales (en paths /en/...), hreflang alternates (es, en, x-default),
+   og:locale per page, inLanguage, <html lang> (prerender replace + applyHead sets documentElement.lang).
+   LEGACY redirects (old Spanish URLs -> new) in vercel.json + prerender check (replace SOLUTION_REDIRECTS).
+3. prerender.mjs: html lang per page, sitemap with xhtml:link alternates, llms.txt groups by basePath.
+4. Language switcher (NavBar + Footer) that sets localStorage LOCALE_KEY.
+5. Translate UI text in every public page/component with useT (NavBar, Footer, Home sections, pages, legal pages,
+   chatbot UI + engine, demos). /app & /admin: only routes renamed (UI stays Spanish) — tell user.
+6. Pricing: policy buttons (Terms, Refunds, Privacy) next to prices in Precios.tsx billing-terms + PlanesGrid.
+7. Text references to old paths inside strings (e.g. faq '/reembolsos' -> '/refunds').
+8. Currency: en defaults; prerender mixed currency note.
+9. Build (npm run build), check preview, commit, report. Ask user for legal data.
