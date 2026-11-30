@@ -41,7 +41,7 @@ export type Articulo = {
 
 export const articulos: Articulo[] = [
   {
-    slug: 'automatizar-reservas-por-whatsapp',
+    slug: 'automate-whatsapp-bookings',
     seoTitulo: 'Automatizar las reservas por WhatsApp: guía práctica',
     titulo: 'Cómo automatizar las reservas por WhatsApp sin perder el trato personal',
     descripcion:
@@ -127,12 +127,12 @@ export const articulos: Articulo[] = [
       {
         tipo: 'p',
         texto:
-          'SoftRent Citas responde por WhatsApp y en su web, agenda solo en los espacios libres, envía los recordatorios y reprograma cuando el cliente no puede. Nosotros lo configuramos con la información de su negocio. Puede probar la [demo pública](/demos) o ver todas las [soluciones de agenda](/soluciones/agenda).',
+          'SoftRent Citas responde por WhatsApp y en su web, agenda solo en los espacios libres, envía los recordatorios y reprograma cuando el cliente no puede. Nosotros lo configuramos con la información de su negocio. Puede probar la [demo pública](/demos) o ver todas las [soluciones de agenda](/solutions/scheduling).',
       },
     ],
   },
   {
-    slug: 'reducir-citas-perdidas-con-recordatorios',
+    slug: 'reduce-no-shows-with-reminders',
     seoTitulo: 'Cómo reducir las citas perdidas con recordatorios',
     titulo: 'Cómo reducir las citas perdidas con recordatorios automáticos',
     descripcion:
@@ -199,12 +199,12 @@ export const articulos: Articulo[] = [
       {
         tipo: 'p',
         texto:
-          'SoftRent Citas envía los recordatorios 24 horas y 2 horas antes de cada cita. Si el cliente responde que no puede ir, el asistente le ofrece otro espacio y libera el anterior, sin llamadas. Vea cómo funciona en la página de [agenda](/soluciones/agenda) o en la de [negocios con citas](/industrias/citas).',
+          'SoftRent Citas envía los recordatorios 24 horas y 2 horas antes de cada cita. Si el cliente responde que no puede ir, el asistente le ofrece otro espacio y libera el anterior, sin llamadas. Vea cómo funciona en la página de [agenda](/solutions/scheduling) o en la de [negocios con citas](/industries/appointments).',
       },
     ],
   },
   {
-    slug: 'cobrar-con-sinpe-movil-sin-perder-el-control',
+    slug: 'sinpe-movil-payments-without-losing-control',
     seoTitulo: 'Cobrar con SINPE Móvil sin perder el control',
     titulo: 'Cobrar con SINPE Móvil sin perder el control: guía para negocios',
     descripcion:
@@ -273,7 +273,7 @@ export const articulos: Articulo[] = [
       {
         tipo: 'p',
         texto:
-          'En SoftRent, el asistente envía las instrucciones de SINPE, lee el comprobante y lo deja listo para revisar. Al final del día, cierra la caja con un mensaje y le manda el resumen. Vea las [soluciones de cobros y caja](/soluciones/cobros-y-caja) o la página de [negocios de pedidos](/industrias/pedidos).',
+          'En SoftRent, el asistente envía las instrucciones de SINPE, lee el comprobante y lo deja listo para revisar. Al final del día, cierra la caja con un mensaje y le manda el resumen. Vea las [soluciones de cobros y caja](/solutions/payments-and-cash) o la página de [negocios de pedidos](/industries/orders).',
       },
     ],
   },

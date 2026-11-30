@@ -1,6 +1,6 @@
 /*
  * Contacto directo e identidad comercial de SoftRent.
- * Fuente única para el footer, las páginas legales (/terminos, /privacidad,
+ * Fuente única para el footer, las páginas legales (/terms, /privacidad,
  * /reembolsos, /contacto), el chatbot y el JSON-LD de src/seo/site.ts.
  *
  * Para completar la verificación de Stripe Business, actualice los campos

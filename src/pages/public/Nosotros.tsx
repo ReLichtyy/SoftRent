@@ -159,10 +159,10 @@ export function Nosotros() {
             escribirnos.
           </p>
           <div className="flex flex-wrap gap-3">
-            <LinkButton to="/precios" variant="secondary" className="shrink-0">
+            <LinkButton to="/pricing" variant="secondary" className="shrink-0">
               Ver precios
             </LinkButton>
-            <LinkButton to="/contacto" variant="secondary" className="shrink-0">
+            <LinkButton to="/contact" variant="secondary" className="shrink-0">
               Contacto y soporte
             </LinkButton>
           </div>

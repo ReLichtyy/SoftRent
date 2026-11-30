@@ -141,19 +141,19 @@ export function Contacto() {
               exacto en menos de un día hábil.
             </p>
           </div>
-          <LinkButton to="/comenzar" className="shrink-0">
+          <LinkButton to="/get-started" className="shrink-0">
             Iniciar diagnóstico
           </LinkButton>
         </Card>
 
         <div className="flex flex-wrap gap-3">
-          <LinkButton to="/reembolsos" variant="secondary" size="sm">
+          <LinkButton to="/refunds" variant="secondary" size="sm">
             Política de reembolsos
           </LinkButton>
-          <LinkButton to="/terminos" variant="secondary" size="sm">
+          <LinkButton to="/terms" variant="secondary" size="sm">
             Términos del servicio
           </LinkButton>
-          <LinkButton to="/privacidad" variant="secondary" size="sm">
+          <LinkButton to="/privacy" variant="secondary" size="sm">
             Política de privacidad
           </LinkButton>
         </div>

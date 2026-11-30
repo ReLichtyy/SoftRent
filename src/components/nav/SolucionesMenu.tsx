@@ -8,7 +8,7 @@ import { NavMegaLink, NavMegaMenu } from './NavMegaMenu'
 export function SolucionesMenu() {
   return (
     <NavMegaMenu
-      to="/soluciones"
+      to="/solutions"
       label="Soluciones"
       titulo="Soluciones por categoría"
       aviso
@@ -24,7 +24,7 @@ export function SolucionesMenu() {
                 {area.categorias.map((c) => (
                   <li key={c.id}>
                     <NavMegaLink
-                      to={`/soluciones/${c.id}`}
+                      to={`/solutions/${c.id}`}
                       numero={numeroCategoria.get(c.id) ?? 0}
                       titulo={c.titulo}
                       onClick={close}

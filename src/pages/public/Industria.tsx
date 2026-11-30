@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import { ArrowUpRight, CheckCircle, Sparkle } from '@phosphor-icons/react'
 import { Container } from '../../components/layout/Container'
 import { Section } from '../../components/layout/Section'
@@ -22,21 +23,21 @@ export function Industria() {
   const industria = industriaPorSlug(slug)
   if (!industria) return <NotFound />
 
-  const demo = demoPorId(industria.slug)
+  const demo = demoPorId(industria.demo)
   const relacionadas = solucionesOrdenadas.filter((s) => s.nichos.includes(industria.nicho))
 
   return (
     <Section className="py-16 sm:py-24">
       <Container className="space-y-16 sm:space-y-24">
         <header className="max-w-3xl">
-          <Migas niveles={[{ nombre: 'Industrias', to: '/industrias' }, { nombre: industria.nombre }]} />
+          <Migas niveles={[{ nombre: 'Industrias', to: '/industries' }, { nombre: industria.nombre }]} />
           <p className="mt-8 text-sm text-ink-muted">Para {industria.negocios.join(', ')}.</p>
           <h1 className="mt-3 font-display text-display-sm tracking-tight text-ink sm:text-display-md">
             {industria.h1}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-muted">{industria.intro}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <LinkButton to={demo?.cta ?? '/comenzar'}>
+            <LinkButton to={demo?.cta ?? '/get-started'}>
               Comenzar <ArrowUpRight size={16} aria-hidden="true" />
             </LinkButton>
             <LinkButton to="/demos" variant="secondary">Ver demos</LinkButton>
@@ -96,7 +97,7 @@ export function Industria() {
             {relacionadas.map((s) => (
               <li key={s.id}>
                 <Link
-                  to={`/soluciones/${s.categoria}#${s.id}`}
+                  to={`/solutions/${s.categoria}#${s.id}`}
                   className="group flex h-full flex-col gap-2 rounded-md border border-border bg-surface p-5 transition-colors hover:border-border-strong"
                 >
                   <span className="text-xs text-ink-muted">{tituloCategoria.get(s.categoria)}</span>
@@ -118,8 +119,8 @@ export function Industria() {
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <LinkButton to="/precios" variant="secondary">Ver precios</LinkButton>
-            <LinkButton to={demo?.cta ?? '/comenzar'}>Comenzar</LinkButton>
+            <LinkButton to="/pricing" variant="secondary">Ver precios</LinkButton>
+            <LinkButton to={demo?.cta ?? '/get-started'}>Comenzar</LinkButton>
           </div>
         </Card>
       </Container>

@@ -12,21 +12,21 @@ export const planes: Plan[] = [
     precioMensual: null, precioUsd: 78,
     paraQuien: 'Una sola cosa, bien resuelta.',
     incluye: ['Elija 1: Web + Chatbot, reservas, cobros o facturación', 'Hasta 500 conversaciones con IA al mes', '1 automatización incluida', 'Soporte por chat y correo'],
-    cta: 'Comenzar con 1 servicio', ctaRuta: '/comenzar?plan=arranque',
+    cta: 'Comenzar con 1 servicio', ctaRuta: '/get-started?plan=arranque',
   },
   {
     id: 'crecimiento', nombre: '2 servicios', servicios: 2,
     precioMensual: 64900, precioUsd: 129, destacado: true,
     paraQuien: 'El punto medio de la mayoría de negocios.',
     incluye: ['Elija 2 de los 4 servicios', 'Hasta 1.500 conversaciones con IA al mes', '3 automatizaciones incluidas', 'Resumen semanal del negocio'],
-    cta: 'Comenzar con 2 servicios', ctaRuta: '/comenzar?plan=crecimiento',
+    cta: 'Comenzar con 2 servicios', ctaRuta: '/get-started?plan=crecimiento',
   },
   {
     id: 'pro', nombre: '3 servicios', servicios: 3,
     precioMensual: 129900, precioUsd: 259,
     paraQuien: 'Para negocios con mucho movimiento.',
     incluye: ['Elija 3 de los 4 servicios', 'Hasta 4.000 conversaciones con IA al mes', '6 automatizaciones incluidas', 'Soporte prioritario y ajustes mensuales'],
-    cta: 'Comenzar con 3 servicios', ctaRuta: '/comenzar?plan=pro',
+    cta: 'Comenzar con 3 servicios', ctaRuta: '/get-started?plan=pro',
   },
   {
     id: 'medida',
@@ -41,7 +41,7 @@ export const planes: Plan[] = [
       'Acompañamiento dedicado',
     ],
     cta: 'Conversar con nosotros',
-    ctaRuta: '/comenzar?plan=medida',
+    ctaRuta: '/get-started?plan=medida',
   },
 ]
 

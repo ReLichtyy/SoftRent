@@ -1,7 +1,7 @@
 import type { PreguntaFrecuente, SolucionCategoria } from './types'
 
 /*
- * Página propia de cada categoría de soluciones (/soluciones/<categoría>).
+ * Página propia de cada categoría de soluciones (/solutions/<categoría>).
  *
  * Cada categoría es una búsqueda distinta ("sistema de citas por WhatsApp",
  * "cierre de caja con SINPE", "recuperar clientes"): con su propia URL,
@@ -27,7 +27,7 @@ export type CategoriaDetalle = {
 }
 
 export const categoriasDetalle: Record<SolucionCategoria, CategoriaDetalle> = {
-  agenda: {
+  scheduling: {
     seoTitulo: 'Agenda de citas con IA por WhatsApp y teléfono',
     seoDescripcion:
       'Agenda en línea que responde de noche, contesta llamadas y reprograma desde el recordatorio. Sistema de citas con IA para negocios de Costa Rica.',
@@ -52,7 +52,7 @@ export const categoriasDetalle: Record<SolucionCategoria, CategoriaDetalle> = {
       },
     ],
   },
-  'chat-y-web': {
+  'chat-and-web': {
     seoTitulo: 'Chatbot con IA para WhatsApp y su página web',
     seoDescripcion:
       'Un chat con IA que toma pedidos, agenda y cobra en la misma conversación, en WhatsApp y en su página web, con la información real de su negocio.',
@@ -77,7 +77,7 @@ export const categoriasDetalle: Record<SolucionCategoria, CategoriaDetalle> = {
       },
     ],
   },
-  'cobros-y-caja': {
+  'payments-and-cash': {
     seoTitulo: 'Cobros automáticos, cierre de caja y SINPE Móvil',
     seoDescripcion:
       'Recordatorios de pago automáticos, cierre de caja con un mensaje y cada venta conectada a su facturación y contabilidad. Cobros sin perseguir a nadie.',
@@ -102,7 +102,7 @@ export const categoriasDetalle: Record<SolucionCategoria, CategoriaDetalle> = {
       },
     ],
   },
-  'inventario-y-precios': {
+  'inventory-and-pricing': {
     seoTitulo: 'Control de inventario y cambio de precios con IA',
     seoDescripcion:
       'Sepa qué producto se acaba antes de que se acabe, deje listo el pedido al proveedor y cambie sus precios en caja y en la web con una sola instrucción.',
@@ -122,7 +122,7 @@ export const categoriasDetalle: Record<SolucionCategoria, CategoriaDetalle> = {
       },
     ],
   },
-  'dia-a-dia': {
+  'day-to-day': {
     seoTitulo: 'Administre su negocio desde WhatsApp con IA',
     seoDescripcion:
       'Pregúntele a su negocio por WhatsApp y responda con sus propios números: correo ordenado, reportes sin armar y días cerrados sin hacer llamadas.',
@@ -147,7 +147,7 @@ export const categoriasDetalle: Record<SolucionCategoria, CategoriaDetalle> = {
       },
     ],
   },
-  'clientes-nuevos': {
+  'new-customers': {
     seoTitulo: 'Responda a clientes nuevos en segundos y prospecte con IA',
     seoDescripcion:
       'Cada formulario o anuncio recibe respuesta por WhatsApp en segundos. Prospección con correos personalizados y clips para redes desde un solo video.',
@@ -167,7 +167,7 @@ export const categoriasDetalle: Record<SolucionCategoria, CategoriaDetalle> = {
       },
     ],
   },
-  'clientes-que-vuelven': {
+  'repeat-customers': {
     seoTitulo: 'Recupere clientes y envíe promociones por WhatsApp',
     seoDescripcion:
       'Encuentre a los clientes que dejaron de venir, reactive a quienes preguntaron y no compraron, y envíe promociones a la persona correcta sin armar listas.',

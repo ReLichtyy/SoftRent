@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink } from '../../i18n/Link'
 import { CaretDown, List, X } from '@phosphor-icons/react'
 import { Logo } from '../brand/Logo'
 import { Container } from '../layout/Container'
@@ -12,10 +12,10 @@ import { LinkButton } from '../ui/LinkButton'
 /* `foco`: enlace con la lámpara siempre encendida. Demos y Precios
  * son las páginas que más acercan a una venta. */
 const links = [
-  { to: '/soluciones', label: 'Soluciones', foco: false },
+  { to: '/solutions', label: 'Soluciones', foco: false },
   { to: '/demos', label: 'Demos', foco: true },
-  { to: '/precios', label: 'Precios', foco: true },
-  { to: '/nosotros', label: 'Nosotros', foco: false },
+  { to: '/pricing', label: 'Precios', foco: true },
+  { to: '/about', label: 'Nosotros', foco: false },
 ]
 
 /** Barra superior "dos píldoras" (estilos en styles/navbar.css).
@@ -102,9 +102,9 @@ export default function NavBar() {
               className="hidden h-full items-center gap-1 text-sm md:flex"
             >
               {links.map((link) =>
-                link.to === '/soluciones' ? (
+                link.to === '/solutions' ? (
                   <SolucionesMenu key={link.to} />
-                ) : link.to === '/nosotros' ? (
+                ) : link.to === '/about' ? (
                   <NosotrosMenu key={link.to} />
                 ) : (
                   <NavLink
@@ -148,7 +148,7 @@ export default function NavBar() {
                     }
                   >
                     {link.label}
-                    {link.to === '/soluciones' && (
+                    {link.to === '/solutions' && (
                       <>
                         <span className="nav-dot nav-dot-inline" aria-hidden="true" />
                         <span className="sr-only">, {soluciones.length} soluciones</span>
@@ -156,7 +156,7 @@ export default function NavBar() {
                     )}
                   </NavLink>
                 )
-                if (link.to !== '/soluciones') {
+                if (link.to !== '/solutions') {
                   return (
                     <div key={link.to} className="flex border-b border-border last:border-b-0">
                       {enlace}
@@ -189,7 +189,7 @@ export default function NavBar() {
                             {area.categorias.map((c) => (
                               <li key={c.id}>
                                 <Link
-                                  to={`/soluciones/${c.id}`}
+                                  to={`/solutions/${c.id}`}
                                   onClick={() => setOpen(false)}
                                   className="flex min-h-11 items-center text-sm leading-snug text-ink"
                                 >
@@ -212,7 +212,7 @@ export default function NavBar() {
         <span className="nav-cta-wrap relative isolate inline-flex shrink-0 rounded-full">
           <span className="nav-cta-halo" aria-hidden="true" />
           <LinkButton
-            to="/comenzar"
+            to="/get-started"
             className="nav-cta h-[52px] rounded-full px-5 text-[0.9375rem] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),var(--elev-sm)] sm:px-6"
           >
             Comenzar

@@ -3,7 +3,7 @@ import type { PreguntaFrecuente } from './types'
 /*
  * Preguntas frecuentes (sección 3.4.9 del Notion).
  * Esta es la única fuente: las mismas preguntas alimentan
- * la sección del sitio (/precios) y el módulo core del chatbot.
+ * la sección del sitio (/pricing) y el módulo core del chatbot.
  */
 
 export const faq: PreguntaFrecuente[] = [

@@ -11,12 +11,12 @@ const opciones = [
  * opciones repartidas a lo ancho, cada una hacia su sección en /nosotros. */
 export function NosotrosMenu() {
   return (
-    <NavMegaMenu to="/nosotros" label="Nosotros" titulo="Nosotros">
+    <NavMegaMenu to="/about" label="Nosotros" titulo="Nosotros">
       {(close) => (
         <ul className="grid grid-cols-3 gap-x-6 pt-6 lg:gap-x-10">
           {opciones.map((o, i) => (
             <li key={o.id} className="border-t border-border">
-              <NavMegaLink to={`/nosotros#${o.id}`} numero={i + 1} titulo={o.titulo} onClick={close} />
+              <NavMegaLink to={`/about#${o.id}`} numero={i + 1} titulo={o.titulo} onClick={close} />
             </li>
           ))}
         </ul>

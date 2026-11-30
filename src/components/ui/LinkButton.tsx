@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import { cn } from '../../lib/cn'
 
 export type LinkButtonVariant = 'primary' | 'secondary' | 'ghost' | 'link'

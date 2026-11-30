@@ -216,8 +216,8 @@ function lista(path: string, items: { nombre: string; path: string }[]) {
 
 const pub = (name: string) => `src/pages/public/${name}.tsx`
 
-export const categoriaPath = (id: SolucionCategoria) => `/soluciones/${id}`
-export const industriaPath = (slug: string) => `/industrias/${slug}`
+export const categoriaPath = (id: SolucionCategoria) => `/solutions/${id}`
+export const industriaPath = (slug: string) => `/industries/${slug}`
 export const articuloPath = (slug: string) => `/blog/${slug}`
 
 const paginasCategoria: PageSeo[] = categorias.map((c) => {
@@ -243,7 +243,7 @@ const paginasCategoria: PageSeo[] = categorias.map((c) => {
         },
       }),
       preguntasFrecuentes(path, d.preguntas),
-      migas({ nombre: 'Soluciones', path: '/soluciones' }, { nombre: c.titulo, path }),
+      migas({ nombre: 'Soluciones', path: '/solutions' }, { nombre: c.titulo, path }),
     ],
   }
 })
@@ -262,7 +262,7 @@ function paginaIndustria(i: Industria): PageSeo {
         audience: { '@type': 'BusinessAudience', audienceType: i.negocios.join(', ') },
       }),
       preguntasFrecuentes(path, i.preguntas),
-      migas({ nombre: 'Industrias', path: '/industrias' }, { nombre: i.nombre, path }),
+      migas({ nombre: 'Industrias', path: '/industries' }, { nombre: i.nombre, path }),
     ],
   }
 }
@@ -316,7 +316,7 @@ export const PUBLIC_PAGES: PageSeo[] = [
     jsonLd: [organizacion, sitioWeb],
   },
   {
-    path: '/soluciones',
+    path: '/solutions',
     title: 'Soluciones: lo que hace a mano, resuelto con un mensaje',
     description:
       'Agenda, chat y web, cobros y caja, inventario y precios, clientes nuevos y clientes que vuelven: cómo SoftRent resuelve con IA las tareas que su negocio repite cada día.',
@@ -324,14 +324,14 @@ export const PUBLIC_PAGES: PageSeo[] = [
     card: { etiqueta: 'Soluciones', titulo: 'Lo que haces a mano, resuelto con un mensaje.' },
     jsonLd: [
       lista(
-        '/soluciones',
+        '/solutions',
         categorias.map((c) => ({ nombre: c.titulo, path: categoriaPath(c.id) })),
       ),
     ],
   },
   ...paginasCategoria,
   {
-    path: '/industrias',
+    path: '/industries',
     title: 'Industrias: citas, pedidos y servicios',
     description:
       'Sistemas con IA para negocios con citas, comercios que venden por WhatsApp y servicios técnicos en Costa Rica, cada uno con su plantilla lista para ajustar.',
@@ -339,20 +339,20 @@ export const PUBLIC_PAGES: PageSeo[] = [
     card: { etiqueta: 'Industrias', titulo: 'Citas, pedidos y servicios: una plantilla para cada negocio.' },
     jsonLd: [
       lista(
-        '/industrias',
+        '/industries',
         industrias.map((i) => ({ nombre: i.nombre, path: industriaPath(i.slug) })),
       ),
     ],
   },
   ...industrias.map(paginaIndustria),
   {
-    path: '/precios',
+    path: '/pricing',
     title: 'Precios y planes',
     description:
       'Planes mensuales en colones y dólares para cada etapa de su negocio. Implementación de pago único, prorrateable en 3 meses.',
     source: pub('Precios'),
     card: { etiqueta: 'Precios', titulo: 'Un plan para cada etapa de su negocio.' },
-    jsonLd: [preguntasFrecuentes('/precios', faq)],
+    jsonLd: [preguntasFrecuentes('/pricing', faq)],
   },
   {
     path: '/demos',
@@ -363,7 +363,7 @@ export const PUBLIC_PAGES: PageSeo[] = [
     card: { etiqueta: 'Demos', titulo: 'Pruébelo antes de decidir.' },
   },
   {
-    path: '/casos',
+    path: '/case-studies',
     title: 'Casos y resultados',
     description:
       'Ejemplos de lo que logra un negocio de servicios cuando responde, agenda y cobra solo con SoftRent.',
@@ -393,7 +393,7 @@ export const PUBLIC_PAGES: PageSeo[] = [
   },
   ...articulosOrdenados.map(paginaArticulo),
   {
-    path: '/nosotros',
+    path: '/about',
     title: 'Nosotros',
     description:
       'Hacemos software para las pymes de servicios de Costa Rica: simple, en su idioma y a la medida. Conozca quiénes somos y cómo trabajamos.',
@@ -402,8 +402,8 @@ export const PUBLIC_PAGES: PageSeo[] = [
     jsonLd: [
       {
         '@type': 'AboutPage',
-        '@id': `${absolute('/nosotros')}#pagina`,
-        url: absolute('/nosotros'),
+        '@id': `${absolute('/about')}#pagina`,
+        url: absolute('/about'),
         name: `Nosotros | ${SITE_NAME}`,
         about: { '@id': ORG_ID },
         isPartOf: { '@id': WEBSITE_ID },
@@ -411,7 +411,7 @@ export const PUBLIC_PAGES: PageSeo[] = [
     ],
   },
   {
-    path: '/contacto',
+    path: '/contact',
     title: 'Contacto y soporte',
     description:
       'Canales directos de ventas, soporte técnico, facturación y atención al cliente de SoftRent, con horarios de atención y métodos de pago aceptados.',
@@ -420,8 +420,8 @@ export const PUBLIC_PAGES: PageSeo[] = [
     jsonLd: [
       {
         '@type': 'ContactPage',
-        '@id': `${absolute('/contacto')}#pagina`,
-        url: absolute('/contacto'),
+        '@id': `${absolute('/contact')}#pagina`,
+        url: absolute('/contact'),
         name: `Contacto y soporte | ${SITE_NAME}`,
         about: { '@id': ORG_ID },
         isPartOf: { '@id': WEBSITE_ID },
@@ -429,7 +429,7 @@ export const PUBLIC_PAGES: PageSeo[] = [
     ],
   },
   {
-    path: '/comenzar',
+    path: '/get-started',
     title: 'Comenzar: cuéntenos de su negocio',
     description:
       'Cuéntenos cómo funciona su negocio y le armamos una propuesta de sistema a la medida, sin compromiso.',
@@ -437,21 +437,21 @@ export const PUBLIC_PAGES: PageSeo[] = [
     card: { etiqueta: 'Comenzar', titulo: 'Cuéntenos de su negocio.' },
   },
   {
-    path: '/privacidad',
+    path: '/privacy',
     title: 'Privacidad',
     description:
       'Cómo tratamos los datos de su negocio y de sus clientes bajo la Ley 8968. En lenguaje claro, sin letra chica.',
     source: pub('Privacidad'),
   },
   {
-    path: '/terminos',
+    path: '/terms',
     title: 'Términos del servicio',
     description:
       'Las reglas claras de cómo trabajamos con su negocio: planes, implementación, pagos, cancelación y soporte.',
     source: pub('Terminos'),
   },
   {
-    path: '/reembolsos',
+    path: '/refunds',
     title: 'Política de reembolsos y cancelaciones',
     description:
       'Condiciones claras de reembolsos, cancelación de suscripciones mensuales y anuales, plazos de devolución y resolución de disputas en SoftRent.',
@@ -481,11 +481,11 @@ const PRIVATE: PageSeo = {
   noindex: true,
 }
 
-/** Soluciones sueltas (/soluciones/<id de solución>, las URL de antes):
+/** Soluciones sueltas (/solutions/<id de solución>, las URL de antes):
  * redirigen a su categoría, con la fila como ancla. vercel.json lleva la
  * misma lista como redirecciones 308; el prerender verifica que coincidan. */
 export const SOLUTION_REDIRECTS: { source: string; destination: string }[] = soluciones.map((s) => ({
-  source: `/soluciones/${s.id}`,
+  source: `/solutions/${s.id}`,
   destination: `${categoriaPath(s.categoria)}#${s.id}`,
 }))
 

@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { ArrowUpRight } from '@phosphor-icons/react'
-import { Link } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import garageBackdrop from '../../assets/backgrounds/siluetas-v2/08-audi-r8-perfil-izquierda.webp'
 import setupBackdrop from '../../assets/backgrounds/siluetas-v2/06-porsche-gt3rs-trasera-izquierda.webp'
 import bookingCapture from '../../assets/home/softrent-reservas-real.webp'
@@ -39,19 +39,19 @@ type HomeFeature = {
 
 const customerFeatures: HomeFeature[] = [
   {
-    id: 'mensajes-fuera-de-horario',
+    id: 'after-hours-messages',
     title: 'Responde y agenda a cualquier hora.',
     description: 'Resuelve las preguntas sobre servicios y disponibilidad, toma los datos y registra la cita.',
     preview: <ReservaPreview />,
   },
   {
-    id: 'recordatorios-sin-salida',
+    id: 'unsent-reminders',
     title: 'Reprograma desde el recordatorio.',
     description: 'Si el cliente no puede asistir, ofrece otro espacio y libera el anterior en tu agenda.',
     preview: <ReprogramarPreview />,
   },
   {
-    id: 'clientes-que-no-vuelven',
+    id: 'customers-who-dont-return',
     title: 'Retoma el contacto con tus clientes.',
     description: 'Encuentra a quienes llevan tiempo sin volver y escríbeles por WhatsApp desde sus datos de visitas.',
     preview: <ClientesPreview />,
@@ -60,19 +60,19 @@ const customerFeatures: HomeFeature[] = [
 
 const operationFeatures: HomeFeature[] = [
   {
-    id: 'pedidos-por-chat',
+    id: 'chat-orders',
     title: 'Convierte los mensajes en pedidos.',
     description: 'Registra los productos, calcula el total y envía la información de pago desde la conversación.',
     preview: <PedidoPreview />,
   },
   {
-    id: 'herramientas-sueltas',
+    id: 'disconnected-tools',
     title: 'Emite el comprobante sin digitarlo.',
     description: 'En cuanto se completa el servicio o la venta, el comprobante se genera y se envía por correo o WhatsApp.',
     preview: <ComprobantePreview />,
   },
   {
-    id: 'cierre-de-caja',
+    id: 'cash-closing',
     title: 'Cierra la caja con un mensaje.',
     description: 'Agrupa las ventas, cruza los pagos y recibe el resumen del día en tu WhatsApp.',
     preview: <CierrePreview />,
@@ -90,12 +90,12 @@ const setupSteps = [
  * página sin cargar todo content/soluciones en el bundle inicial. El
  * prerender falla si un enlace apunta a una página que no existe. */
 const categoriaDe: Record<string, string> = {
-  'mensajes-fuera-de-horario': 'agenda',
-  'recordatorios-sin-salida': 'agenda',
-  'clientes-que-no-vuelven': 'clientes-que-vuelven',
-  'pedidos-por-chat': 'chat-y-web',
-  'herramientas-sueltas': 'cobros-y-caja',
-  'cierre-de-caja': 'cobros-y-caja',
+  'after-hours-messages': 'scheduling',
+  'unsent-reminders': 'scheduling',
+  'customers-who-dont-return': 'repeat-customers',
+  'chat-orders': 'chat-and-web',
+  'disconnected-tools': 'payments-and-cash',
+  'cash-closing': 'payments-and-cash',
 }
 
 function FeatureRow({ feature }: { feature: HomeFeature }) {
@@ -104,7 +104,7 @@ function FeatureRow({ feature }: { feature: HomeFeature }) {
       <div className="hb-function-copy">
         <h3>{feature.title}</h3>
         <p>{feature.description}</p>
-        <Link className="hb-text-link" to={`/soluciones/${categoriaDe[feature.id]}#${feature.id}`} aria-label={`Ver solución: ${feature.title}`}>
+        <Link className="hb-text-link" to={`/solutions/${categoriaDe[feature.id]}#${feature.id}`} aria-label={`Ver solución: ${feature.title}`}>
           Ver este flujo <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       </div>
@@ -170,7 +170,7 @@ export default function HomeBusiness() {
               </div>
               <nav className="hb-industry-links" aria-label="Soluciones por industria">
                 {industries.map((industry) => (
-                  <Link className="hb-text-link hb-industry-link" key={industry.name} to={`/soluciones?nicho=${industry.niche}`}>
+                  <Link className="hb-text-link hb-industry-link" key={industry.name} to={`/solutions?nicho=${industry.niche}`}>
                     <span><b>{industry.name}</b><small>{industry.description}</small></span>
                     <ArrowUpRight size={15} aria-hidden="true" />
                   </Link>
@@ -198,7 +198,7 @@ export default function HomeBusiness() {
           </div>
           {operationFeatures.map((feature) => <FeatureRow key={feature.id} feature={feature} />)}
           <div className="hb-functions-all">
-            <Link className="hb-text-link" to="/soluciones">Ver todas las soluciones <ArrowUpRight size={15} aria-hidden="true" /></Link>
+            <Link className="hb-text-link" to="/solutions">Ver todas las soluciones <ArrowUpRight size={15} aria-hidden="true" /></Link>
           </div>
         </Container>
       </section>
@@ -225,7 +225,7 @@ export default function HomeBusiness() {
             <h2 id="home-closing-title">Empecemos<br />por tu negocio.</h2>
           </div>
           <div className="hb-actions">
-            <LinkButton to="/comenzar" className="hb-button hb-primary">Comenzar <ArrowUpRight size={16} aria-hidden="true" /></LinkButton>
+            <LinkButton to="/get-started" className="hb-button hb-primary">Comenzar <ArrowUpRight size={16} aria-hidden="true" /></LinkButton>
             <LinkButton to="/demos" variant="secondary" className="hb-button">Explorar demos</LinkButton>
           </div>
         </Container>

@@ -61,12 +61,12 @@ const DESCRIPCION_MIN = 20
 const DESCRIPCION_MAX = 500
 
 const DOLORES_GENERALES = [
-  'mensajes-fuera-de-horario',
-  'llamadas-sin-contestar',
-  'herramientas-sueltas',
-  'reportes-sin-conclusion',
-  'clientes-que-no-vuelven',
-  'atado-a-la-computadora',
+  'after-hours-messages',
+  'missed-calls',
+  'disconnected-tools',
+  'reports-without-answers',
+  'customers-who-dont-return',
+  'tied-to-the-computer',
 ]
 
 const datosIniciales: Datos = {
@@ -743,15 +743,15 @@ ${descripcion.trim()}` : '',
                   <p className="text-xs leading-relaxed text-ink-muted">
                     Se abre su correo con el mensaje ya redactado. Le respondemos en menos de un
                     día hábil. Al enviar, aplican nuestra{' '}
-                    <LinkButton to="/privacidad" variant="link" size="sm" className="text-xs">
+                    <LinkButton to="/privacy" variant="link" size="sm" className="text-xs">
                       política de privacidad
                     </LinkButton>
                     ,{' '}
-                    <LinkButton to="/terminos" variant="link" size="sm" className="text-xs">
+                    <LinkButton to="/terms" variant="link" size="sm" className="text-xs">
                       términos del servicio
                     </LinkButton>{' '}
                     y{' '}
-                    <LinkButton to="/reembolsos" variant="link" size="sm" className="text-xs">
+                    <LinkButton to="/refunds" variant="link" size="sm" className="text-xs">
                       política de reembolsos
                     </LinkButton>
                     .

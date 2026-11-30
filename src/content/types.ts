@@ -45,13 +45,13 @@ export type SolucionArea = 'clientes' | 'administracion' | 'ventas'
 
 /** Categoría dentro de un área: agrupa soluciones afines. */
 export type SolucionCategoria =
-  | 'agenda'
-  | 'chat-y-web'
-  | 'cobros-y-caja'
-  | 'inventario-y-precios'
-  | 'dia-a-dia'
-  | 'clientes-nuevos'
-  | 'clientes-que-vuelven'
+  | 'scheduling'
+  | 'chat-and-web'
+  | 'payments-and-cash'
+  | 'inventory-and-pricing'
+  | 'day-to-day'
+  | 'new-customers'
+  | 'repeat-customers'
 
 /** Nichos (sistemas) que filtran la página de soluciones. */
 export type SolucionNicho =

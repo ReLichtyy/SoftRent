@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../i18n/Link'
 import type { PreguntaFrecuente } from '../content/types'
 import { Badge, type BadgeTone } from '../components/ui/Badge'
 import { Card } from '../components/ui/Card'

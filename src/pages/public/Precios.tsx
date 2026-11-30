@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import symbol from '../../assets/brand/softrent-symbol.webp'
 import scene from '../../assets/precios/hero-ferrari-dark.webp'
 import sceneSm from '../../assets/precios/hero-ferrari-dark-800.webp'
@@ -154,16 +154,16 @@ export function Precios() {
               <li>Cifrado HTTPS / PCI-DSS</li>
             </ul>
             <nav aria-label="Políticas de facturación" className="billing-legal-links">
-              <Link to="/reembolsos">Política de reembolsos</Link>
-              <Link to="/terminos">Términos del servicio</Link>
-              <Link to="/contacto">Soporte de facturación</Link>
+              <Link to="/refunds">Política de reembolsos</Link>
+              <Link to="/terms">Términos del servicio</Link>
+              <Link to="/contact">Soporte de facturación</Link>
             </nav>
           </div>
         </div>
         <p className="sr-only" role="status">Pago {annual ? 'anual' : 'mensual'}. {currency === 'CRC' && rateStatus !== 'ready' ? 'Primer plan en dólares; otros planes en colones.' : `Precios en ${currency === 'CRC' ? 'colones' : 'dólares'}.`}</p>
       </section>
       <section className="custom" aria-labelledby="custom-title">
-        <div className="custom-copy"><span className="custom-type">A la medida · Desde ₡250.000 CRC/mes</span><h2 id="custom-title">Su negocio no cabe<br />en un plan. <em>Lo entendemos.</em></h2><p>Una solución empresarial diseñada alrededor de sus procesos, su equipo y sus objetivos, con alcance, cronograma e inversión definidos por escrito antes de iniciar.</p><Link className="button proposal-button" to="/comenzar?plan=medida">Diseñemos su solución <span aria-hidden="true">↗</span></Link></div>
+        <div className="custom-copy"><span className="custom-type">A la medida · Desde ₡250.000 CRC/mes</span><h2 id="custom-title">Su negocio no cabe<br />en un plan. <em>Lo entendemos.</em></h2><p>Una solución empresarial diseñada alrededor de sus procesos, su equipo y sus objetivos, con alcance, cronograma e inversión definidos por escrito antes de iniciar.</p><Link className="button proposal-button" to="/get-started?plan=medida">Diseñemos su solución <span aria-hidden="true">↗</span></Link></div>
         <div className="premium-art" aria-hidden="true"><div className="premium-card">
           <span className="premium-brand">SoftRent <span>Premium</span></span>
           <img src={symbol} width="80" height="80" alt="" />

@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import { ArrowRight, CalendarBlank, ChatCircleText, Check, Pause, Play } from '@phosphor-icons/react'
 import { Button } from '../ui/Button'
 import { LinkButton } from '../ui/LinkButton'
@@ -55,7 +55,7 @@ export default function Hero() {
           <Button onClick={focusDemo} className="hs-cta">Prueba tu sistema con IA <ArrowRight size={17} aria-hidden="true" /></Button>
           <LinkButton to="/demos" variant="secondary" className="hs-cta"><CalendarBlank size={17} aria-hidden="true" />Explorar demos</LinkButton>
         </div>
-        <Link to="/soluciones" className="hs-text-link">IA integrada, software a tu medida <ArrowRight size={13} aria-hidden="true" /></Link>
+        <Link to="/solutions" className="hs-text-link">IA integrada, software a tu medida <ArrowRight size={13} aria-hidden="true" /></Link>
       </div>
 
       <div className="hs-preview">

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import { Container } from '../../components/layout/Container'
 import { Section } from '../../components/layout/Section'
 import { articulosOrdenados, fechaLarga, minutosDeLectura } from '../../content/blog'

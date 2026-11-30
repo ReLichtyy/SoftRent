@@ -148,13 +148,13 @@ export function Reembolsos() {
         </Card>
 
         <div className="flex flex-wrap gap-3">
-          <LinkButton to="/terminos" variant="secondary" size="sm">
+          <LinkButton to="/terms" variant="secondary" size="sm">
             Ver términos del servicio
           </LinkButton>
-          <LinkButton to="/privacidad" variant="secondary" size="sm">
+          <LinkButton to="/privacy" variant="secondary" size="sm">
             Ver política de privacidad
           </LinkButton>
-          <LinkButton to="/contacto" variant="secondary" size="sm">
+          <LinkButton to="/contact" variant="secondary" size="sm">
             Contacto y soporte
           </LinkButton>
         </div>

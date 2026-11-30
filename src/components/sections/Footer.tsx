@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import {
   CreditCard,
   EnvelopeSimple,
@@ -30,37 +30,37 @@ const columnas: Columna[] = [
   {
     titulo: 'Soluciones',
     enlaces: [
-      { texto: 'Por dolor', href: '/soluciones' },
-      { texto: 'Industrias', href: '/industrias' },
-      { texto: 'Precios', href: '/precios' },
-      { texto: 'Comenzar', href: '/comenzar' },
+      { texto: 'Por dolor', href: '/solutions' },
+      { texto: 'Industrias', href: '/industries' },
+      { texto: 'Precios', href: '/pricing' },
+      { texto: 'Comenzar', href: '/get-started' },
     ],
   },
   {
     titulo: 'Sistemas',
     enlaces: [
       { texto: 'Demos en vivo', href: '/demos' },
-      { texto: 'SoftRent Citas', href: '/industrias/citas' },
-      { texto: 'SoftRent Pedidos', href: '/industrias/pedidos' },
-      { texto: 'SoftRent Servicios', href: '/industrias/servicios' },
+      { texto: 'SoftRent Citas', href: '/industries/appointments' },
+      { texto: 'SoftRent Pedidos', href: '/industries/orders' },
+      { texto: 'SoftRent Servicios', href: '/industries/services' },
     ],
   },
   {
     titulo: 'Empresa',
     enlaces: [
-      { texto: 'Nosotros', href: '/nosotros' },
-      { texto: 'Contacto y soporte', href: '/contacto' },
-      { texto: 'Casos y resultados', href: '/casos' },
+      { texto: 'Nosotros', href: '/about' },
+      { texto: 'Contacto y soporte', href: '/contact' },
+      { texto: 'Casos y resultados', href: '/case-studies' },
       { texto: 'Blog', href: '/blog' },
     ],
   },
   {
     titulo: 'Legal',
     enlaces: [
-      { texto: 'Términos del servicio', href: '/terminos' },
-      { texto: 'Política de privacidad', href: '/privacidad' },
-      { texto: 'Reembolsos y cancelaciones', href: '/reembolsos' },
-      { texto: 'Ley 8968', href: '/privacidad#ley-8968' },
+      { texto: 'Términos del servicio', href: '/terms' },
+      { texto: 'Política de privacidad', href: '/privacy' },
+      { texto: 'Reembolsos y cancelaciones', href: '/refunds' },
+      { texto: 'Ley 8968', href: '/privacy#ley-8968' },
     ],
   },
 ]
@@ -120,13 +120,13 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
               <LogoSymbol size={23} />SoftRent
             </Link>
             <nav aria-label="Enlaces del pie de página" className="flex flex-wrap gap-x-5 gap-y-3">
-              <Link className="hover:underline underline-offset-4" to="/soluciones">Soluciones</Link>
-              <Link className="hover:underline underline-offset-4" to="/precios">Precios</Link>
-              <Link className="hover:underline underline-offset-4" to="/nosotros">Nosotros</Link>
-              <Link className="hover:underline underline-offset-4" to="/contacto">Contacto</Link>
-              <Link className="hover:underline underline-offset-4" to="/privacidad">Privacidad</Link>
-              <Link className="hover:underline underline-offset-4" to="/terminos">Términos</Link>
-              <Link className="hover:underline underline-offset-4" to="/reembolsos">Reembolsos</Link>
+              <Link className="hover:underline underline-offset-4" to="/solutions">Soluciones</Link>
+              <Link className="hover:underline underline-offset-4" to="/pricing">Precios</Link>
+              <Link className="hover:underline underline-offset-4" to="/about">Nosotros</Link>
+              <Link className="hover:underline underline-offset-4" to="/contact">Contacto</Link>
+              <Link className="hover:underline underline-offset-4" to="/privacy">Privacidad</Link>
+              <Link className="hover:underline underline-offset-4" to="/terms">Términos</Link>
+              <Link className="hover:underline underline-offset-4" to="/refunds">Reembolsos</Link>
             </nav>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-white/10 py-5 text-xs text-[#9c948b]">

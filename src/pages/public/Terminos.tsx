@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import { Container } from '../../components/layout/Container'
 import { Section } from '../../components/layout/Section'
 import { Card } from '../../components/ui/Card'
@@ -85,7 +85,7 @@ export function Terminos() {
               . Las condiciones detalladas de reembolsos para suscripciones mensuales, anuales,
               implementación inicial y resolución de disputas se rigen por nuestra{' '}
               <Link
-                to="/reembolsos"
+                to="/refunds"
                 className="text-ink underline underline-offset-4 hover:text-accent-text"
               >
                 política de reembolsos y cancelaciones
@@ -121,7 +121,7 @@ export function Terminos() {
               se elimina de forma segura después de 30 días calendario. Consulte el detalle completo
               en nuestra{' '}
               <Link
-                to="/privacidad"
+                to="/privacy"
                 className="text-ink underline underline-offset-4 hover:text-accent-text"
               >
                 política de privacidad
@@ -165,13 +165,13 @@ export function Terminos() {
         </Card>
 
         <div className="flex flex-wrap gap-3">
-          <LinkButton to="/reembolsos" variant="secondary" size="sm">
+          <LinkButton to="/refunds" variant="secondary" size="sm">
             Ver política de reembolsos
           </LinkButton>
-          <LinkButton to="/privacidad" variant="secondary" size="sm">
+          <LinkButton to="/privacy" variant="secondary" size="sm">
             Ver política de privacidad
           </LinkButton>
-          <LinkButton to="/contacto" variant="secondary" size="sm">
+          <LinkButton to="/contact" variant="secondary" size="sm">
             Contacto y soporte
           </LinkButton>
         </div>

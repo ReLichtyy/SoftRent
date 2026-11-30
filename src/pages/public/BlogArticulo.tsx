@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import { ArrowUpRight } from '@phosphor-icons/react'
 import { Container } from '../../components/layout/Container'
 import { Section } from '../../components/layout/Section'
@@ -91,7 +92,7 @@ export function BlogArticulo() {
             <h2 className="text-heading-lg text-ink">¿Lo quiere funcionando en su negocio?</h2>
             <p className="mt-1 text-sm text-ink-muted">Cuéntenos cómo trabaja y le armamos la propuesta, sin compromiso.</p>
           </div>
-          <LinkButton to="/comenzar" className="shrink-0">
+          <LinkButton to="/get-started" className="shrink-0">
             Comenzar <ArrowUpRight size={16} aria-hidden="true" />
           </LinkButton>
         </Card>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
   ArrowDown,
@@ -45,10 +46,10 @@ const ordenAreas: SolucionArea[] = ['clientes', 'administracion', 'ventas']
 
 /* Cada carro acompaña el primer texto de su categoría. */
 const siluetasFondo: Partial<Record<SolucionCategoria, { src: string; sm: string }>> = {
-  agenda: { src: siluetaAmg, sm: siluetaAmgSm },
-  'cobros-y-caja': { src: siluetaDbs, sm: siluetaDbsSm },
-  'dia-a-dia': { src: siluetaGtr, sm: siluetaGtrSm },
-  'clientes-nuevos': { src: siluetaSupra, sm: siluetaSupraSm },
+  scheduling: { src: siluetaAmg, sm: siluetaAmgSm },
+  'payments-and-cash': { src: siluetaDbs, sm: siluetaDbsSm },
+  'day-to-day': { src: siluetaGtr, sm: siluetaGtrSm },
+  'new-customers': { src: siluetaSupra, sm: siluetaSupraSm },
 }
 
 type Filtro = 'todos' | SolucionNicho
@@ -88,7 +89,7 @@ function contar(id: Filtro): number {
  * texto → cierre hacia /comenzar con la última silueta.
  * Todos los carros añaden una superficie y ambiente que se funden
  * con el fondo oscuro mediante máscaras suaves.
- * Cada categoría tiene además su página propia (/soluciones/<categoría>,
+ * Cada categoría tiene además su página propia (/solutions/<categoría>,
  * SolucionCategoria.tsx); su título enlaza a ella. */
 export function Soluciones() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -209,7 +210,7 @@ export function Soluciones() {
                           {String(numeroCategoria.get(c.id) ?? 0).padStart(2, '0')}
                         </span>
                         <h3 id={`cat-${c.id}`}>
-                          <Link to={`/soluciones/${c.id}`} className="transition-colors hover:text-[#ff5a5f]">
+                          <Link to={`/solutions/${c.id}`} className="transition-colors hover:text-[#ff5a5f]">
                             {c.titulo}
                           </Link>
                         </h3>
@@ -243,7 +244,7 @@ export function Soluciones() {
             <h2 id="soluciones-closing-title">Empieza<br />por una.</h2>
             <p>Cuéntanos cuál quieres resolver primero y armamos tu sistema alrededor de ella.</p>
           <div className="hb-actions">
-            <LinkButton to="/comenzar" className="hb-button hb-primary">
+            <LinkButton to="/get-started" className="hb-button hb-primary">
               Comenzar <ArrowUpRight size={16} aria-hidden="true" />
             </LinkButton>
             <LinkButton to="/demos" variant="secondary" className="hb-button">Explorar demos</LinkButton>

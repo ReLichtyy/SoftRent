@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import { Badge } from '../ui/Badge'
 import { Card } from '../ui/Card'
 import { Container } from '../layout/Container'
@@ -30,7 +30,7 @@ export default function Problemas() {
           {destacadas.map((item) => (
             <Link
               key={item.id}
-              to="/soluciones"
+              to="/solutions"
               className="group block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
             >
               <Card className="flex h-full flex-col gap-3 transition-transform duration-500 ease-[var(--ease-out)] group-hover:-translate-y-1">

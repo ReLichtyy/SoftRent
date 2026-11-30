@@ -109,13 +109,13 @@ export function Privacidad() {
         </Card>
 
         <div className="flex flex-wrap gap-3">
-          <LinkButton to="/terminos" variant="secondary" size="sm">
+          <LinkButton to="/terms" variant="secondary" size="sm">
             Ver términos del servicio
           </LinkButton>
-          <LinkButton to="/reembolsos" variant="secondary" size="sm">
+          <LinkButton to="/refunds" variant="secondary" size="sm">
             Ver política de reembolsos
           </LinkButton>
-          <LinkButton to="/contacto" variant="secondary" size="sm">
+          <LinkButton to="/contact" variant="secondary" size="sm">
             Contacto y soporte
           </LinkButton>
         </div>

@@ -198,7 +198,7 @@ export default function ExecutiveBento() {
                 {/* Interactive Nested CTA: The "Button-in-Button" Island Pattern */}
                 <div className="mt-8 lg:mt-0 flex flex-col items-start lg:items-end">
                   <a
-                    href="/comenzar"
+                    href="/get-started"
                     className="group/btn relative inline-flex items-center gap-4 rounded-full bg-brand pl-7 pr-3 py-3 text-sm font-medium text-white shadow-md transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] hover:bg-brand/90 hover:shadow-lg"
                   >
                     <span>Comenzar implementación</span>

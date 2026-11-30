@@ -6,7 +6,7 @@ import { Badge } from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import { PageIntro } from '../shared'
 import { LinkButton } from '../../components/ui/LinkButton'
-import { Link } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import { demoPorId } from '../../content/demos'
 import { industrias } from '../../content/industrias'
 import type { DemoId } from '../../content/types'
@@ -30,12 +30,12 @@ export function Industrias() {
 
         <div className="grid gap-5 md:grid-cols-3">
           {industrias.map((industria) => {
-            const Icono = iconos[industria.slug]
-            const publicada = demoPorId(industria.slug)?.estado === 'publicada'
+            const Icono = iconos[industria.demo]
+            const publicada = demoPorId(industria.demo)?.estado === 'publicada'
             return (
               <Link
                 key={industria.slug}
-                to={`/industrias/${industria.slug}`}
+                to={`/industries/${industria.slug}`}
                 className="group rounded-md outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <Card className="flex h-full flex-col gap-3 transition-colors group-hover:border-border-strong">
@@ -70,7 +70,7 @@ export function Industrias() {
             <LinkButton to="/demos" variant="secondary">
               Ver demos
             </LinkButton>
-            <LinkButton to="/comenzar">Comenzar</LinkButton>
+            <LinkButton to="/get-started">Comenzar</LinkButton>
           </div>
         </Card>
       </Container>

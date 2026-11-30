@@ -123,13 +123,13 @@ export function PlanesGrid() {
           {reglas.anual} {reglas.pagos} {reglas.cancelacion}
         </p>
         <div className="flex flex-wrap gap-3 pt-1">
-          <LinkButton to="/reembolsos" variant="link" size="sm">
+          <LinkButton to="/refunds" variant="link" size="sm">
             Política de reembolsos
           </LinkButton>
-          <LinkButton to="/terminos" variant="link" size="sm">
+          <LinkButton to="/terms" variant="link" size="sm">
             Términos del servicio
           </LinkButton>
-          <LinkButton to="/contacto" variant="link" size="sm">
+          <LinkButton to="/contact" variant="link" size="sm">
             Soporte de facturación
           </LinkButton>
         </div>
