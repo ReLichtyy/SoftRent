@@ -1,4 +1,4 @@
-﻿.pricing-page {
+.pricing-page {
   position: relative; isolation: isolate; padding-bottom: 1px;
 & {
   color-scheme: dark;

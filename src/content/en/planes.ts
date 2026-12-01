@@ -44,9 +44,9 @@ export function planPorId(id: PlanId | string): Plan | undefined {
 
 /** Clear commercial and billing rules (English version of `reglas`). */
 export const reglas = {
-  iva: 'Published prices are shown in CRC or USD and do not include VAT (13% in Costa Rica where applicable).',
+  iva: 'Published prices are shown in USD (or CRC where applicable) and exclude applicable taxes.',
   implementacionUnica:
-    'Initial implementation is a one-time payment: from ₡90,000 to ₡350,000 CRC (or its USD equivalent) depending on the scope approved in your proposal, with the option to spread it over 3 months.',
+    'Initial implementation is a one-time payment defined by the scope approved in your written proposal, with the option to spread it over 3 months.',
   entrega:
     'Delivery and implementation usually take 5 to 15 business days from proposal approval and receipt of your business information.',
   anual: 'Annual billing: equal to 10 months billed in advance (2 months free on every plan).',

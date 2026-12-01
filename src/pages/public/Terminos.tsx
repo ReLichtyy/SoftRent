@@ -27,7 +27,7 @@ function TerminosEs() {
         </p>
         <p className="mt-2">
           La suscripción cubre el uso continuo de la plataforma, alojamiento, actualizaciones y
-          soporte en español. La implementación inicial se cobra una sola vez según el alcance
+          soporte en español e inglés. La implementación inicial se cobra una sola vez según el alcance
           especificado por escrito en su propuesta comercial.
         </p>
       </div>
@@ -161,7 +161,7 @@ function TerminosEn() {
         </p>
         <p className="mt-2">
           The subscription covers ongoing use of the platform, hosting, updates and support in
-          Spanish. Initial implementation is charged once, according to the scope specified in
+          English and Spanish. Initial implementation is charged once, according to the scope specified in
           writing in your commercial proposal.
         </p>
       </div>

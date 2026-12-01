@@ -21,8 +21,6 @@ export type DatosContacto = {
   correoSoporte: string
   /** Número real de WhatsApp en formato internacional sin + (ej. "50688888888"). Vacío = no se muestra. */
   whatsapp: string
-  /** Número de WhatsApp legible para mostrar junto al enlace. */
-  whatsappLegible: string
   /** Teléfono legible para soporte (ej. "+1 (980) 457-9036"). Vacío = no se muestra. */
   telefono: string
   /** Horario oficial de atención al cliente. */
@@ -44,7 +42,6 @@ export const contacto: DatosContacto = {
   correo: 'support@softrent.dev',
   correoSoporte: 'support@softrent.dev',
   whatsapp: '',
-  whatsappLegible: '',
   telefono: '+1 (980) 457-9036',
   horarioAtencion: 'Lunes a viernes, 8:00 a. m. a 6:00 p. m. (hora de Costa Rica, UTC-6)',
   tiempoRespuesta: 'Menos de 1 día hábil (máximo 24 horas hábiles)',

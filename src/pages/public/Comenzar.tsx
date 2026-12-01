@@ -143,7 +143,7 @@ const TEXTOS = {
     errObligatorio: 'This field is required.',
     errNombre: 'Tell us your name.',
     errNegocio: 'Tell us the name of your business.',
-    errWhatsapp: 'Enter a valid number, with the country code if you’re outside Costa Rica.',
+    errWhatsapp: 'Enter a valid phone number, including the country code.',
     errCorreo: 'Enter a valid email.',
     errIndustria: 'Choose the closest option.',
     errDolores: 'Choose at least one to start.',

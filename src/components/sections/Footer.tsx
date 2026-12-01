@@ -108,7 +108,7 @@ const textos = {
           { texto: 'Terms of service', href: '/terms' },
           { texto: 'Privacy policy', href: '/privacy' },
           { texto: 'Refunds and cancellations', href: '/refunds' },
-          { texto: 'Law 8968 (data protection)', href: '/privacy#ley-8968' },
+          { texto: 'Data protection', href: '/privacy#ley-8968' },
         ],
       },
     ] satisfies Columna[],

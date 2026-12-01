@@ -138,7 +138,7 @@ const textos = {
     verReembolsos: 'Read refund policy',
     estado: (annual: boolean, currency: string, mixto: boolean) =>
       `${annual ? 'Annual' : 'Monthly'} billing. ${mixto ? 'First plan in US dollars; other plans in colones.' : `Prices in ${currency === 'CRC' ? 'colones' : 'US dollars'}.`}`,
-    customType: 'Custom · From ₡250,000 CRC/month',
+    customType: 'Custom · Tailored proposal',
     customTitle: <>Your business doesn’t fit<br />in a plan. <em>We get it.</em></>,
     customText: 'An enterprise solution designed around your processes, your team and your goals, with scope, timeline and investment defined in writing before we start.',
     customCta: 'Let’s design your solution',
