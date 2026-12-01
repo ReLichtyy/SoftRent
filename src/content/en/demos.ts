@@ -35,10 +35,10 @@ const textos: Record<DemoId, Textos> = {
     resuelve: ['Orders get lost between WhatsApp chats', 'You forget to charge or record what was already delivered'],
     funciones: [
       'WhatsApp orders with automatic confirmation',
-      'Payment request with SINPE instructions',
+      'Payment request with payment link',
       'Order history per customer',
     ],
-    iaIncluida: ['Takes the order by chatting with the customer', 'Reads the SINPE receipt and leaves it ready to review'],
+    iaIncluida: ['Takes the order by chatting with the customer', 'Reads the payment receipt and leaves it ready to review'],
   },
   servicios: {
     nombre: 'SoftRent Services',

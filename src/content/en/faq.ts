@@ -21,7 +21,7 @@ export const faq: PreguntaFrecuente[] = [
   {
     pregunta: 'How are plans paid and which payment methods do you accept?',
     respuesta:
-      'Once you approve your proposal, we issue an invoice or a secure payment link in CRC or USD. We accept credit and debit cards (Visa, Mastercard and American Express) with encrypted processing, plus SINPE Móvil and bank transfer in Costa Rica.',
+      'Once you approve your proposal, we issue an invoice or a secure payment link in CRC or USD. We accept credit and debit cards (Visa, Mastercard and American Express) with encrypted processing, plus bank transfer.',
   },
   {
     pregunta: 'Do prices include VAT?',

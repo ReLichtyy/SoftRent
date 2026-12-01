@@ -189,11 +189,11 @@ export function PedidoPreview() {
             <small>{en ? '₡6,850' : '₡6.850'}</small>
           </li>
         </ul>
-        {en ? 'Paying with SINPE?' : '¿Pagas con SINPE?'}
+        {en ? 'Paying by card link?' : '¿Pagas con enlace de tarjeta?'}
       </Burbuja>
       <Burbuja de="cliente">{en ? 'Yes.' : 'Sí.'}</Burbuja>
       <Burbuja de="asistente">
-        {en ? 'I sent you the SINPE details. Your order will be ready at 17:00.' : 'Te envié los datos de SINPE. Tu pedido queda listo a las 17:00.'}
+        {en ? 'I sent you the payment link. Your order will be ready at 17:00.' : 'Te envié el enlace de pago. Tu pedido queda listo a las 17:00.'}
       </Burbuja>
     </Chat>
   )
@@ -219,8 +219,8 @@ export function ComprobantePreview() {
 }
 
 const PASOS_CIERRE = {
-  es: ['Ventas del día sumadas', 'Efectivo, tarjeta y SINPE separados', 'Pagos cruzados con sus ventas'],
-  en: ['Day’s sales added up', 'Cash, card and SINPE separated', 'Payments matched to their sales'],
+  es: ['Ventas del día sumadas', 'Efectivo, tarjeta y transferencias separados', 'Pagos cruzados con sus ventas'],
+  en: ['Day’s sales added up', 'Cash, card and transfers separated', 'Payments matched to their sales'],
 }
 
 export function CierrePreview() {

@@ -3,7 +3,6 @@ import {
   EnvelopeSimple,
   Lifebuoy,
   Phone,
-  WhatsappLogo,
 } from '@phosphor-icons/react'
 import { Container } from '../../components/layout/Container'
 import { Section } from '../../components/layout/Section'
@@ -23,8 +22,6 @@ const textos = {
     ventasTexto: 'Para solicitar un diagnóstico, cotizar un plan o consultar sobre implementaciones a la medida.',
     soporte: 'Soporte, facturación y reembolsos',
     soporteTexto: 'Atención a clientes activos, cambios de plan, cancelaciones, reembolsos y consultas sobre facturas o cobros.',
-    whatsapp: 'WhatsApp directo',
-    whatsappTexto: 'Atención directa por mensajería dentro de nuestro horario comercial.',
     telefono: 'Teléfono de soporte',
     telefonoTexto: 'Línea telefónica de atención a clientes durante el horario comercial.',
     info: 'Información del negocio',
@@ -40,8 +37,6 @@ const textos = {
     ventasTexto: 'To request a discovery call, get a quote for a plan or ask about custom implementations.',
     soporte: 'Support, billing and refunds',
     soporteTexto: 'Help for active customers, plan changes, cancellations, refunds and questions about invoices or charges.',
-    whatsapp: 'WhatsApp',
-    whatsappTexto: 'Direct messaging support during our business hours.',
     telefono: 'Support phone',
     telefonoTexto: 'Customer support phone line during business hours.',
     info: 'Business information',
@@ -55,7 +50,7 @@ const textos = {
 export function Contacto() {
   const t = useT(textos)
   const { contacto } = useT({ es: contactoEs, en: contactoEn })
-  const canalesExtra = Number(Boolean(contacto.telefono)) + Number(Boolean(contacto.whatsapp))
+  const tieneTelefono = Boolean(contacto.telefono)
 
   return (
     <Section className="py-16 sm:py-24">
@@ -68,7 +63,7 @@ export function Contacto() {
           />
         </div>
 
-        <div className={cn('grid gap-5', canalesExtra === 1 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+        <div className={cn('grid gap-5', tieneTelefono ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
           <Card className="flex flex-col gap-3">
             <span className="text-accent-text">
               <EnvelopeSimple className="h-6 w-6" aria-hidden="true" />
@@ -115,26 +110,6 @@ export function Contacto() {
                 className="mt-auto pt-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
               >
                 {contacto.telefono}
-              </a>
-            </Card>
-          )}
-
-          {contacto.whatsapp && (
-            <Card className="flex flex-col gap-3">
-              <span className="text-accent-text">
-                <WhatsappLogo className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h2 className="text-heading-md text-ink">{t.whatsapp}</h2>
-              <p className="text-sm leading-relaxed text-ink-muted">
-                {t.whatsappTexto}
-              </p>
-              <a
-                href={`https://wa.me/${contacto.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-auto pt-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
-              >
-                {contacto.whatsappLegible || `+${contacto.whatsapp}`}
               </a>
             </Card>
           )}

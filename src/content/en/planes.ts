@@ -51,7 +51,7 @@ export const reglas = {
     'Delivery and implementation usually take 5 to 15 business days from proposal approval and receipt of your business information.',
   anual: 'Annual billing: equal to 10 months billed in advance (2 months free on every plan).',
   pagos:
-    'We accept credit and debit cards (Visa, Mastercard and American Express) through invoices and encrypted payment links, plus SINPE Móvil and bank transfer in Costa Rica.',
+    'We accept credit and debit cards (Visa, Mastercard and American Express) through invoices and encrypted payment links, plus bank transfer.',
   cancelacion:
     'You can cancel your subscription at any time before the next billing cycle with no penalty; your data is exported and delivered on request.',
   addOns: ['Additional automation', 'Additional WhatsApp number', 'Additional user'],

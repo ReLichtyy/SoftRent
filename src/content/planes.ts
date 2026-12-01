@@ -58,7 +58,7 @@ export const reglas = {
     'El plazo habitual de entrega e implementación es de 5 a 15 días hábiles desde la aprobación de la propuesta y la entrega de los datos del negocio.',
   anual: 'Pago anual: equivale a 10 meses facturados por adelantado (2 meses gratis en todos los planes).',
   pagos:
-    'Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) mediante facturas y enlaces de pago cifrados, además de SINPE Móvil y transferencia bancaria en Costa Rica.',
+    'Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) mediante facturas y enlaces de pago cifrados, además de transferencia bancaria.',
   cancelacion:
     'Puede cancelar su suscripción en cualquier momento antes del siguiente ciclo de cobro sin penalidades; sus datos se exportan y entregan al solicitarlo.',
   addOns: [

@@ -55,12 +55,12 @@ export const categoriasDetalle: Record<SolucionCategoria, CategoriaDetalle> = {
     ],
   },
   'payments-and-cash': {
-    seoTitulo: 'Automatic payment collection, cash closing and SINPE Móvil',
+    seoTitulo: 'Automatic payments, invoicing and cash closing',
     seoDescripcion:
       'Automatic payment reminders, close out the register with one message and every sale connected to your invoicing and accounting. No chasing anyone.',
     h1: 'Get paid on time and close the register without adding up receipts.',
     intro:
-      'Overdue invoices you have to chase one by one, SINPE payments you have to reconcile against cash, and data someone copies by hand between systems. SoftRent takes care of all three.',
+      'Overdue invoices you have to chase one by one, digital payments and transfers you have to reconcile against cash, and data someone copies by hand between systems. SoftRent takes care of all three.',
     preguntas: [
       {
         pregunta: 'How are customers reminded to pay?',
@@ -68,7 +68,7 @@ export const categoriasDetalle: Record<SolucionCategoria, CategoriaDetalle> = {
           'Every day the system checks which invoices are overdue and sends reminders at the right moment, each one more formal, without you having to write them.',
       },
       {
-        pregunta: 'Can the register be reconciled with SINPE payments?',
+        pregunta: 'Can the register be reconciled with card and transfer payments?',
         respuesta: 'Yes. With one message, the system closes the register, reconciles payments and sends you the day’s summary.',
       },
       {

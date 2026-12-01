@@ -229,7 +229,12 @@
     },
     {
       "source": "/blog/cobrar-con-sinpe-movil-sin-perder-el-control",
-      "destination": "/blog/sinpe-movil-payments-without-losing-control",
+      "destination": "/blog/digital-payments-without-losing-control",
+      "permanent": true
+    },
+    {
+      "source": "/blog/sinpe-movil-payments-without-losing-control",
+      "destination": "/blog/digital-payments-without-losing-control",
       "permanent": true
     },
     {

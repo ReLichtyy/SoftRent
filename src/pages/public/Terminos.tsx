@@ -55,7 +55,7 @@ function TerminosEs() {
           El cobro recurrente solo inicia después de que usted aprueba su propuesta y autoriza
           su método de pago. Aceptamos tarjetas de crédito y débito (Visa, Mastercard y
           American Express) procesadas mediante pasarelas cifradas con estándar PCI-DSS, además
-          de SINPE Móvil y transferencia bancaria en Costa Rica. {legal} no almacena números
+          de transferencia bancaria. {legal} no almacena números
           completos de tarjeta en sus servidores.
         </p>
         <p className="mt-2">
@@ -187,8 +187,8 @@ function TerminosEn() {
         <p className="mt-2">
           Recurring billing only starts after you approve your proposal and authorize your
           payment method. We accept credit and debit cards (Visa, Mastercard and American
-          Express) processed through encrypted, PCI-DSS compliant payment gateways, plus SINPE
-          Móvil and bank transfer in Costa Rica. {legal} does not store full card numbers on its
+          Express) processed through encrypted, PCI-DSS compliant payment gateways, plus bank
+          transfer. {legal} does not store full card numbers on its
           servers.
         </p>
         <p className="mt-2">

@@ -163,7 +163,7 @@ const textos = {
     blogPage: {
       title: 'Blog: guías para negocios de servicios',
       description:
-        'Guías prácticas para dueños de negocios de servicios en Costa Rica: reservas por WhatsApp, citas perdidas, cobros con SINPE Móvil y más.',
+        'Guías prácticas para dueños de negocios de servicios: reservas por WhatsApp, citas perdidas, cobros digitales y más.',
       card: { etiqueta: 'Blog', titulo: 'Guías para negocios de servicios en Costa Rica.' },
     },
     about: {
@@ -247,7 +247,7 @@ const textos = {
     blogPage: {
       title: 'Blog: guides for service businesses',
       description:
-        'Practical guides for service business owners in Costa Rica: WhatsApp bookings, missed appointments, SINPE Móvil payments and more.',
+        'Practical guides for service business owners: WhatsApp bookings, missed appointments, digital payments and more.',
       card: { etiqueta: 'Blog', titulo: 'Guides for service businesses in Costa Rica.' },
     },
     about: {

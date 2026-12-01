@@ -11,7 +11,7 @@ import { PageIntro } from '../shared'
 const uso = [
   '380 de 1.500 conversaciones con IA usadas este mes',
   '2 de 3 usuarios activos',
-  'Cobros y recordatorios de SINPE sin límite',
+  'Cobros y recordatorios de pago sin límite',
   'La próxima factura sale el 1 del mes',
 ]
 

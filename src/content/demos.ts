@@ -53,12 +53,12 @@ export const demos: Demo[] = [
     ],
     funciones: [
       'Pedido por WhatsApp con confirmación automática',
-      'Aviso de cobro con las instrucciones de SINPE',
+      'Aviso de cobro con enlace de pago',
       'Historial de pedidos por cliente',
     ],
     iaIncluida: [
       'Toma el pedido conversando con el cliente',
-      'Lee el comprobante de SINPE y lo deja listo para revisar',
+      'Lee el comprobante de pago y lo deja listo para revisar',
     ],
     planRecomendado: 'crecimiento',
     cta: '/get-started?demo=pedidos',

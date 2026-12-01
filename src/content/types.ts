@@ -168,7 +168,7 @@ export type SolucionPieza =
       }[]
     }
   | {
-      /** Comprobante de cobro por SINPE Móvil. */
+      /** Comprobante de cobro digital o por transferencia. */
       tipo: 'cobro'
       concepto: string
       monto: string

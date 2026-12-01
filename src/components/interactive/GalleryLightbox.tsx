@@ -125,7 +125,7 @@ export function GalleryLightbox() {
                 : 'bg-surface-sunken hover:bg-ink/5 border border-ink/10 text-ink dark:border-white/10'
             }`}
           >
-            WhatsApp & SINPE (12)
+            WhatsApp & Pagos (12)
           </button>
           <button
             type="button"

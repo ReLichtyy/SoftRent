@@ -46,7 +46,7 @@ export default function ExecutiveBento() {
 
           <p className="mt-6 text-lg leading-relaxed text-ink-muted">
             Tres subsistemas coordinados en milisegundos: recepción conversacional,
-            sincronización de agenda sin sobreventa y cobro SINPE con factura fiscal directa.
+            sincronización de agenda sin sobreventa y cobros digitales con factura fiscal directa.
           </p>
         </div>
 
@@ -114,7 +114,7 @@ export default function ExecutiveBento() {
             </div>
           </div>
 
-          {/* Card 2: Automatic Invoicing & SINPE Móvil (Col 5) */}
+          {/* Card 2: Automatic Invoicing & Digital Payments (Col 5) */}
           <div className="group md:col-span-12 lg:col-span-5">
             <div className="rounded-[2.5rem] bg-ink/[0.03] p-2 ring-1 ring-ink/10 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-ink/[0.05] dark:bg-white/[0.03] dark:ring-white/10 dark:hover:bg-white/[0.05]">
               <div className="relative flex flex-col justify-between overflow-hidden rounded-[calc(2.5rem-0.5rem)] border border-ink/5 bg-surface p-8 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6)] dark:border-white/5 dark:bg-surface-sunken dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06)] sm:p-10 min-h-[460px]">
@@ -125,7 +125,7 @@ export default function ExecutiveBento() {
                   </div>
                   
                   <h3 className="mt-6 font-display text-2xl tracking-tight sm:text-3xl text-ink">
-                    Cobra con SINPE y factura a Hacienda.
+                    Cobra en línea y factura a Hacienda.
                   </h3>
                   
                   <p className="mt-3 text-sm leading-relaxed text-ink-muted">
@@ -137,7 +137,7 @@ export default function ExecutiveBento() {
                 <div className="my-6 rounded-2xl border border-border bg-surface-sunken p-4.5">
                   <div className="flex items-center justify-between border-b border-border pb-3">
                     <div>
-                      <p className="text-xs font-semibold">Comprobante SINPE</p>
+                      <p className="text-xs font-semibold">Comprobante de pago</p>
                       <p className="text-[11px] text-ink-muted">Ref #982410 • Recibido</p>
                     </div>
                     <p className="font-display text-lg text-ink font-semibold">₡12.000</p>

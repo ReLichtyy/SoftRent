@@ -102,7 +102,7 @@ function ReembolsosEs() {
         <h2 className="text-heading-md text-ink">5. Plazos y método de devolución</h2>
         <p className="mt-2">
           Todo reembolso aprobado se devuelve al mismo método de pago utilizado en la compra
-          original (tarjeta de crédito/débito, SINPE Móvil o transferencia bancaria). Una vez
+          original (tarjeta de crédito/débito o transferencia bancaria). Una vez
           aprobado, emitimos la devolución en un máximo de 3 días hábiles; según su banco o
           emisor de tarjeta, el crédito puede tardar entre 5 y 10 días hábiles adicionales en
           reflejarse en su estado de cuenta.
@@ -221,7 +221,7 @@ function ReembolsosEn() {
         <h2 className="text-heading-md text-ink">5. Refund timelines and method</h2>
         <p className="mt-2">
           Every approved refund is returned to the same payment method used for the original
-          purchase (credit/debit card, SINPE Móvil or bank transfer). Once approved, we issue the
+          purchase (credit/debit card or bank transfer). Once approved, we issue the
           refund within 3 business days at most; depending on your bank or card issuer, the
           credit may take an additional 5 to 10 business days to appear on your statement.
         </p>

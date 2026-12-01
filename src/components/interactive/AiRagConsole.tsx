@@ -23,16 +23,16 @@ interface PromptDemo {
 
 const ejemplosPreguntas: PromptDemo[] = [
   {
-    pregunta: '¿Tienen parqueo propio y aceptan pagos con SINPE Móvil?',
+    pregunta: '¿Tienen parqueo propio y aceptan pagos con tarjeta?',
     scoreHibrido: 0.94,
     scoreLexico: 0.88,
     scoreDenso: 0.96,
     fuenteDoc: 'manual:faq',
     tituloDoc: 'Políticas del Local · Ubicación y Métodos de Pago',
     textoDoc:
-      'Contamos con 4 espacios de parqueo exclusivo y seguro al frente del local. Aceptamos pagos en efectivo, tarjeta de débito/crédito y transferencias por SINPE Móvil al número oficial 8842-1920 a nombre de Barbería Don Luis.',
+      'Contamos con 4 espacios de parqueo exclusivo y seguro al frente del local. Aceptamos pagos en efectivo, tarjeta de débito/crédito y transferencia bancaria a nombre de Barbería Don Luis.',
     respuestaWhatsapp:
-      '¡Buenas tardes! Sí, claro: tenemos 4 espacios de parqueo privado al frente del local y aceptamos SINPE Móvil al 8842-1920 o tarjeta. ¿Le gustaría agendar su cita para hoy?',
+      '¡Buenas tardes! Sí, claro: tenemos 4 espacios de parqueo privado al frente del local y aceptamos tarjeta o transferencia bancaria. ¿Le gustaría agendar su cita para hoy?',
   },
   {
     pregunta: '¿Cuánto cuesta el corte de cabello degradado y cuánto dura?',

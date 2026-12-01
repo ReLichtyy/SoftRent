@@ -4,7 +4,7 @@ import type { PreguntaFrecuente, SolucionCategoria } from './types'
  * Página propia de cada categoría de soluciones (/solutions/<categoría>).
  *
  * Cada categoría es una búsqueda distinta ("sistema de citas por WhatsApp",
- * "cierre de caja con SINPE", "recuperar clientes"): con su propia URL,
+ * "cierre de caja diario", "recuperar clientes"): con su propia URL,
  * título y texto puede posicionar por sí sola, en vez de competir como una
  * fila más de /soluciones. Las soluciones que muestra salen de
  * soluciones.ts; aquí va solo lo que es de la categoría.
@@ -78,12 +78,12 @@ export const categoriasDetalle: Record<SolucionCategoria, CategoriaDetalle> = {
     ],
   },
   'payments-and-cash': {
-    seoTitulo: 'Cobros automáticos, cierre de caja y SINPE Móvil',
+    seoTitulo: 'Cobros automáticos, pagos digitales y cierre de caja',
     seoDescripcion:
       'Recordatorios de pago automáticos, cierre de caja con un mensaje y cada venta conectada a su facturación y contabilidad. Cobros sin perseguir a nadie.',
     h1: 'Cobra a tiempo y cierra la caja sin sumar tiquetes.',
     intro:
-      'Facturas vencidas que hay que recordar una por una, pagos por SINPE que hay que cuadrar contra el efectivo y datos que alguien copia a mano entre sistemas. SoftRent se encarga de los tres.',
+      'Facturas vencidas que hay que recordar una por una, pagos digitales y transferencias que hay que cuadrar contra el efectivo y datos que alguien copia a mano entre sistemas. SoftRent se encarga de los tres.',
     preguntas: [
       {
         pregunta: '¿Cómo se recuerda a los clientes que paguen?',
@@ -91,7 +91,7 @@ export const categoriasDetalle: Record<SolucionCategoria, CategoriaDetalle> = {
           'El sistema revisa cada día qué facturas vencieron y envía los recordatorios en el momento justo, cada vez más formales, sin que tengas que escribirlos.',
       },
       {
-        pregunta: '¿Se puede cuadrar la caja con los pagos por SINPE?',
+        pregunta: '¿Se puede cuadrar la caja con los pagos digitales y transferencias?',
         respuesta:
           'Sí. Con un mensaje, el sistema cierra la caja, cuadra los pagos y te manda el resumen del día.',
       },

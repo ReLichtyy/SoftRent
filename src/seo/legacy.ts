@@ -70,7 +70,8 @@ export const LEGACY_INDUSTRIES: Record<string, string> = {
 export const LEGACY_ARTICLES: Record<string, string> = {
   'automatizar-reservas-por-whatsapp': 'automate-whatsapp-bookings',
   'reducir-citas-perdidas-con-recordatorios': 'reduce-no-shows-with-reminders',
-  'cobrar-con-sinpe-movil-sin-perder-el-control': 'sinpe-movil-payments-without-losing-control',
+  'cobrar-con-sinpe-movil-sin-perder-el-control': 'digital-payments-without-losing-control',
+  'sinpe-movil-payments-without-losing-control': 'digital-payments-without-losing-control',
 }
 
 /** Panel de clientes y de administración (noindex, pero con marcadores). */

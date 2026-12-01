@@ -128,12 +128,12 @@ const textos: Record<string, Textos> = {
     aplica: 'For shops that sell by chat',
     dolor: 'Orders come in by chat and someone has to write them down, add them up and collect payment.',
     ejemplo:
-      'Doña Marta texts the corner store as usual: two milks, a rice and “my usual coffee.” The AI knows which one it is, adds up the total and sends her the SINPE details.',
+      'Doña Marta texts the corner store as usual: two milks, a rice and “my usual coffee.” The AI knows which one it is, adds up the total and sends her the payment link.',
     friccion: ['Read the message', 'Write it down and add it up', 'Send the amount'],
     conversacion: [
       {
         pregunta: 'I want 2 milks, a rice and my usual coffee, for pickup at 5.',
-        contestacion: 'Your order is set aside for 5:00 p.m. Total: ₡6,850. I’ll send you the SINPE details.',
+        contestacion: 'Your order is set aside for 5:00 p.m. Total: ₡6,850. I’ll send you the payment link.',
         pieza: {
           tipo: 'ticket',
           filas: [
@@ -160,12 +160,12 @@ const textos: Record<string, Textos> = {
     conversacion: [
       {
         pregunta: 'I want to move my appointment to Friday and pay now.',
-        contestacion: 'Done: Friday at 3:00 p.m. I’ll send you the SINPE details.',
+        contestacion: 'Done: Friday at 3:00 p.m. I’ll send you the payment link.',
         pieza: {
           tipo: 'cobro',
           concepto: 'Friday appointment, 3:00 p.m.',
           monto: '₡10,000',
-          detalle: 'Payment via SINPE Móvil',
+          detalle: 'Card payment link',
         },
       },
     ],
@@ -311,20 +311,20 @@ const textos: Record<string, Textos> = {
   },
   'cash-closing': {
     aplica: 'For shops with a cash register',
-    dolor: 'Closing the register means adding up receipts and matching every SINPE against the cash.',
+    dolor: 'Closing the register means adding up receipts and matching every transfer against the cash.',
     ejemplo:
       'At 8:00 p.m., Doña Marta types “close the register” on her phone. Before she turns off the store lights, the day’s summary is already in her WhatsApp.',
-    friccion: ['Count the cash', 'Check every SINPE', 'Move it all to the spreadsheet'],
+    friccion: ['Count the cash', 'Check every transfer', 'Move it all to the spreadsheet'],
     conversacion: [
       {
         pregunta: 'Close today’s register and send me the summary.',
-        contestacion: 'Register closed. Everything matches: cash and SINPE payments line up with sales.',
+        contestacion: 'Register closed. Everything matches: cash, card and transfers line up with sales.',
         pieza: {
           tipo: 'proceso',
           pasos: [
             'Added up the day’s sales',
-            'Matched each SINPE to its sale',
-            'Split cash, card and SINPE',
+            'Matched each digital payment to its sale',
+            'Split cash, card and transfers',
             'Sent you the summary on WhatsApp',
           ],
         },
@@ -465,13 +465,13 @@ const textos: Record<string, Textos> = {
     conversacion: [
       {
         pregunta: 'How’s the day going?',
-        contestacion: 'Four appointments today and one to confirm. Two SINPE payments have already come in.',
+        contestacion: 'Four appointments today and one to confirm. Two digital payments have already come in.',
         pieza: {
           tipo: 'resumen',
           filas: [
             { etiqueta: 'Appointments', valor: '4' },
             { etiqueta: 'To confirm', valor: '1' },
-            { etiqueta: 'SINPE payments', valor: '2' },
+            { etiqueta: 'Payments received', valor: '2' },
           ],
         },
       },

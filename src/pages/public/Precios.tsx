@@ -30,7 +30,7 @@ const textos = {
     services: [
       { id: 'web', category: 'Presencia', cardTitle: <>Web<br />+ Chatbot.</>, title: <>Página Web<br />+ Chatbot</>, foot: 'Su negocio. Siempre disponible.', description: 'Su presencia en línea y un asistente para atender a sus clientes, en un mismo servicio.', features: ['Página para su negocio', 'Respuestas a preguntas frecuentes', 'Registro de datos de sus clientes'], label: 'Presencia y atención' },
       { id: 'booking', category: 'Agenda', cardTitle: 'Reservas.', title: 'Reservas', foot: 'Cada cita, en su lugar.', description: 'Cada cita en su lugar. Sus clientes eligen un horario y usted mantiene su agenda organizada.', features: ['Reservas según disponibilidad', 'Agenda centralizada', 'Confirmaciones y recordatorios'], label: 'Agenda y organización' },
-      { id: 'payments', category: 'Pagos', cardTitle: 'Cobros.', title: 'Cobros', foot: 'El siguiente paso, resuelto.', description: 'Dé seguimiento a sus pagos y pendientes desde un solo lugar, con menos tareas manuales.', features: ['Gestión de cobros por SINPE', 'Recordatorios de pago', 'Seguimiento de comprobantes'], label: 'Pagos y seguimiento' },
+      { id: 'payments', category: 'Pagos', cardTitle: 'Cobros.', title: 'Cobros', foot: 'El siguiente paso, resuelto.', description: 'Dé seguimiento a sus pagos y pendientes desde un solo lugar, con menos tareas manuales.', features: ['Enlaces y gestión de cobros', 'Recordatorios de pago', 'Seguimiento de comprobantes'], label: 'Pagos y seguimiento' },
       { id: 'invoicing', category: 'Control', cardTitle: 'Facturación.', title: 'Facturación', foot: 'Todo en orden.', description: 'Conecte sus ventas y servicios con la emisión de facturas electrónicas para su negocio.', features: ['Facturación electrónica', 'Facturas de sus ventas y visitas', 'Integración con su operación'], label: 'Facturas y control' },
     ] as Servicio[],
     graphite: { category: 'Servicios', title: <>A su<br />elección.</>, foot: 'Un servicio. Usted elige.' },
@@ -92,7 +92,7 @@ const textos = {
     services: [
       { id: 'web', category: 'Presence', cardTitle: <>Web<br />+ Chatbot.</>, title: <>Website<br />+ Chatbot</>, foot: 'Your business. Always available.', description: 'Your online presence and an assistant to serve your customers, in a single service.', features: ['A website for your business', 'Answers to frequent questions', 'Customer details captured'], label: 'Presence and service' },
       { id: 'booking', category: 'Scheduling', cardTitle: 'Bookings.', title: 'Bookings', foot: 'Every appointment, in its place.', description: 'Every appointment in its place. Your customers pick a time and you keep your calendar organized.', features: ['Bookings based on availability', 'Centralized calendar', 'Confirmations and reminders'], label: 'Scheduling and organization' },
-      { id: 'payments', category: 'Payments', cardTitle: 'Payments.', title: 'Payments', foot: 'The next step, handled.', description: 'Track your payments and outstanding balances from one place, with less manual work.', features: ['SINPE payment collection', 'Payment reminders', 'Receipt tracking'], label: 'Payments and follow-up' },
+      { id: 'payments', category: 'Payments', cardTitle: 'Payments.', title: 'Payments', foot: 'The next step, handled.', description: 'Track your payments and outstanding balances from one place, with less manual work.', features: ['Payment links and collection', 'Payment reminders', 'Receipt tracking'], label: 'Payments and follow-up' },
       { id: 'invoicing', category: 'Control', cardTitle: 'Invoicing.', title: 'Invoicing', foot: 'Everything in order.', description: 'Connect your sales and services to electronic invoicing for your business.', features: ['Electronic invoicing', 'Invoices for your sales and visits', 'Integrated with your operations'], label: 'Invoices and control' },
     ] as Servicio[],
     graphite: { category: 'Services', title: <>Your<br />choice.</>, foot: 'One service. You choose.' },
@@ -227,10 +227,41 @@ function ServiceCatalog() {
   </section>
 }
 
+/** Notas de facturación en una sola línea; cada una abre su detalle bajo demanda. */
+function BillingTerms() {
+  const t = useT(textos)
+  const { reglas } = useT({ es: planesEs, en: planesEn })
+  const [open, setOpen] = useState<number | null>(null)
+  const items = [
+    { title: t.impuestos, body: `${reglas.iva} ${reglas.implementacionUnica}`, cta: t.verTerminos, to: '/terms#precios-y-pagos' },
+    { title: t.entregaPagos, body: `${reglas.entrega} ${reglas.pagos}`, cta: t.verEntrega, to: '/terms#entrega' },
+    { title: t.cancelacion, body: `${reglas.cancelacion} ${t.cobroRecurrente}`, cta: t.verReembolsos, to: '/refunds' },
+  ]
+  return <div className="billing-terms" aria-label={t.condiciones}>
+    <div className="billing-terms-bar">
+      <div className="billing-terms-tabs">
+        {items.map((item, i) => <button type="button" className="billing-toggle" key={item.to} id={`billing-toggle-${i}`} aria-expanded={open === i} aria-controls="billing-detail" onClick={() => setOpen(open === i ? null : i)}>
+          {item.title}
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v8M1 5h8" /></svg>
+        </button>)}
+      </div>
+      <nav aria-label={t.politicas} className="policy-links-bar">
+        <Link to="/terms">{t.terminos}</Link>
+        <Link to="/refunds">{t.reembolsos}</Link>
+        <Link to="/privacy">{t.privacidad}</Link>
+        <Link to="/contact">{t.soporte}</Link>
+      </nav>
+    </div>
+    <div className="billing-detail" id="billing-detail" role="region" aria-live="polite" data-open={open !== null} aria-labelledby={open !== null ? `billing-toggle-${open}` : undefined}>
+      <div>{open !== null && <p>{items[open].body}<Link to={items[open].to}>{items[open].cta} ↗</Link></p>}</div>
+    </div>
+    <p className="payment-methods-line" aria-label={t.metodos}>{contacto.metodosPago.join(' · ')} · {t.cifrado}</p>
+  </div>
+}
 export function Precios() {
   const locale = useLocale()
   const t = useT(textos)
-  const { planes, reglas } = useT({ es: planesEs, en: planesEn })
+  const { planes } = useT({ es: planesEs, en: planesEn })
   const { faq } = useT({ es: faqEs, en: faqEn })
   const [annual, setAnnual] = useState(false)
   const { currency, chooseCurrency, rate, rateStatus } = usePricingCurrency()
@@ -283,45 +314,7 @@ export function Precios() {
             </article>
           })}
         </div>
-        <div className="billing-terms" aria-label={t.condiciones}>
-          <div className="billing-terms-grid">
-            <Link className="billing-policy-link" to="/terms#precios-y-pagos">
-              <span className="billing-policy-head">
-                <span>{t.impuestos}</span>
-                <span aria-hidden="true">↗</span>
-              </span>
-              <p>{reglas.iva} {reglas.implementacionUnica}</p>
-              <span className="billing-policy-cta">{t.verTerminos}</span>
-            </Link>
-            <Link className="billing-policy-link" to="/terms#entrega">
-              <span className="billing-policy-head">
-                <span>{t.entregaPagos}</span>
-                <span aria-hidden="true">↗</span>
-              </span>
-              <p>{reglas.entrega} {reglas.pagos}</p>
-              <span className="billing-policy-cta">{t.verEntrega}</span>
-            </Link>
-            <Link className="billing-policy-link" to="/refunds">
-              <span className="billing-policy-head">
-                <span>{t.cancelacion}</span>
-                <span aria-hidden="true">↗</span>
-              </span>
-              <p>{reglas.cancelacion} {t.cobroRecurrente}</p>
-              <span className="billing-policy-cta">{t.verReembolsos}</span>
-            </Link>
-          </div>
-          <div className="billing-terms-foot">
-            <p className="payment-methods-line" aria-label={t.metodos}>
-              {contacto.metodosPago.join(' · ')} · {t.cifrado}
-            </p>
-            <nav aria-label={t.politicas} className="policy-links-bar">
-              <Link to="/terms">{t.terminos}</Link>
-              <Link to="/refunds">{t.reembolsos}</Link>
-              <Link to="/privacy">{t.privacidad}</Link>
-              <Link to="/contact">{t.soporte}</Link>
-            </nav>
-          </div>
-        </div>
+        <BillingTerms />
         <p className="sr-only" role="status">{t.estado(annual, currency, currency === 'CRC' && rateStatus !== 'ready')}</p>
       </section>
       <section className="custom" aria-labelledby="custom-title">

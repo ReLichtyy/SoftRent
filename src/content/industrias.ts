@@ -84,13 +84,13 @@ export const industrias: Industria[] = [
     negocios: ['restaurantes', 'sodas', 'negocios de repuestos', 'comercios que venden por WhatsApp'],
     seoTitulo: 'Pedidos por WhatsApp con IA para restaurantes y sodas',
     seoDescripcion:
-      'Reciba pedidos por WhatsApp sin anotarlos a mano: la IA toma el pedido, lo confirma, envía las instrucciones de SINPE y lee el comprobante de pago.',
+      'Reciba pedidos por WhatsApp sin anotarlos a mano: la IA toma el pedido, lo confirma, envía el enlace de pago y lee el comprobante.',
     h1: 'Los pedidos de WhatsApp, anotados, confirmados y cobrados.',
     intro:
       'Cuando los pedidos llegan por chat, alguien tiene que leerlos, anotarlos, sumarlos y cobrarlos, y en las horas de más movimiento algo se pierde. SoftRent Pedidos conversa con el cliente, registra el pedido y deja el cobro listo para revisar.',
     dia: [
       { momento: '11:30 a. m.', texto: 'Entran varios pedidos por WhatsApp al mismo tiempo. El asistente los toma conversando, uno por uno.' },
-      { momento: '11:32 a. m.', texto: 'Cada cliente recibe la confirmación de su pedido y las instrucciones de SINPE Móvil.' },
+      { momento: '11:32 a. m.', texto: 'Cada cliente recibe la confirmación de su pedido y el enlace o instrucciones de pago.' },
       { momento: '11:40 a. m.', texto: 'Llegan los comprobantes. El sistema los lee y los deja listos para que usted los revise.' },
       { momento: '9:00 p. m.', texto: 'Cierra la caja con un mensaje: el sistema cuadra los pagos y le manda el resumen.' },
     ],
@@ -105,7 +105,7 @@ export const industrias: Industria[] = [
         respuesta: 'Sí. El asistente recuerda lo que cada cliente compra siempre y le toma el pedido conversando.',
       },
       {
-        pregunta: '¿Cómo sé que un pago por SINPE es real?',
+        pregunta: '¿Cómo sé que un pago recibido es real?',
         respuesta:
           'El sistema lee el comprobante y lo deja listo para revisar. La confirmación final siempre es suya.',
       },

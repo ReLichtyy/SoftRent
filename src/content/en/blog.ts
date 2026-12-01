@@ -158,34 +158,34 @@ const textos: Record<string, Textos> = {
       },
     ],
   },
-  'sinpe-movil-payments-without-losing-control': {
-    seoTitulo: 'Take SINPE Móvil payments without losing control',
-    titulo: 'Taking SINPE Móvil payments without losing control: a guide for businesses',
+  'digital-payments-without-losing-control': {
+    seoTitulo: 'Take digital payments without losing control',
+    titulo: 'Taking digital payments and transfers without losing control: a guide for businesses',
     descripcion:
-      'How to organize SINPE Móvil payments in your business: what to ask for with each payment, how to verify it and how to reconcile the register at the end of every day.',
+      'How to organize card, payment-link and transfer payments in your business: what to ask for, how to verify each payment and how to reconcile daily.',
     categoria: 'Payments',
     cuerpo: [
       {
         tipo: 'p',
         texto:
-          'SINPE Móvil, Costa Rica’s instant phone-number transfer system, has become one of the most convenient ways for customers to pay. For the business, though, every payment is one more message to check, match to an order or appointment and add up at the end of the day.',
+          'Payment links and bank transfers have become one of the most convenient ways for customers to pay from their phone. For the business, though, every payment is one more message to check, match to an order or appointment and add up at the end of the day.',
       },
       {
         tipo: 'p',
         texto:
-          'The problem isn’t SINPE Móvil. It’s collecting payments without a process: transfers that arrive with no reference, screenshots nobody checks against the account and a register that doesn’t balance.',
+          'The problem isn’t the payment method. It’s collecting payments without a process: transfers that arrive with no reference, screenshots nobody checks against the account and a register that doesn’t balance.',
       },
       { tipo: 'h2', texto: 'Always ask for a reference' },
       {
         tipo: 'p',
         texto:
-          'When you send payment details, say what to write in the transfer description: the order number, the customer’s name or the appointment date. Without a reference, a payment of a common amount could belong to anyone.',
+          'When you send a payment link or transfer details, say what to write in the reference field: the order number, the customer’s name or the appointment date. Without a reference, a payment of a common amount could belong to anyone.',
       },
       { tipo: 'h2', texto: 'Verify in your account, not on the screenshot' },
       {
         tipo: 'p',
         texto:
-          'A screenshot is easy to forward or edit. The only real confirmation is seeing the deposit in your bank’s app or statement. If your volume is low, check payment by payment; if it’s high, set two or three fixed times a day to reconcile.',
+          'A screenshot is easy to forward or edit. The only real confirmation is seeing the deposit in your payment gateway or bank statement. If your volume is low, check payment by payment; if it’s high, set two or three fixed times a day to reconcile.',
       },
       {
         tipo: 'nota',
@@ -207,19 +207,19 @@ const textos: Record<string, Textos> = {
       {
         tipo: 'p',
         texto:
-          'At closing, separate what was collected in cash, by card and by SINPE Móvil, and compare it with what was sold. A difference reviewed the same day gets found; one left for the end of the month gets lost.',
+          'At closing, separate what was collected in cash, by card and by bank transfer, and compare it with what was sold. A difference reviewed the same day gets found; one left for the end of the month gets lost.',
       },
       { tipo: 'h2', texto: 'Don’t forget the invoice' },
       {
         tipo: 'p',
         texto:
-          'A SINPE Móvil payment is still a sale. If your business issues electronic invoices, every payment needs its receipt. Connecting your payment records to invoicing avoids copying data by hand and forgetting receipts.',
+          'A digital or transfer payment is still a sale. If your business issues electronic invoices, every payment needs its receipt. Connecting your payment records to invoicing avoids copying data by hand and forgetting receipts.',
       },
       { tipo: 'h2', texto: 'How SoftRent handles it' },
       {
         tipo: 'p',
         texto:
-          'In SoftRent, the assistant sends the SINPE instructions, reads the receipt and leaves it ready to review. At the end of the day, it closes the register with one message and sends you the summary. See the [payments and cash solutions](/en/solutions/payments-and-cash) or the [order-based businesses](/en/industries/orders) page.',
+          'In SoftRent, the assistant sends the payment link or instructions, reads the receipt and leaves it ready to review. At the end of the day, it closes the register with one message and sends you the summary. See the [payments and cash solutions](/en/solutions/payments-and-cash) or the [order-based businesses](/en/industries/orders) page.',
       },
     ],
   },

@@ -204,11 +204,11 @@ export const articulos: Articulo[] = [
     ],
   },
   {
-    slug: 'sinpe-movil-payments-without-losing-control',
-    seoTitulo: 'Cobrar con SINPE Móvil sin perder el control',
-    titulo: 'Cobrar con SINPE Móvil sin perder el control: guía para negocios',
+    slug: 'digital-payments-without-losing-control',
+    seoTitulo: 'Cobrar pagos digitales sin perder el control',
+    titulo: 'Cobrar pagos digitales y transferencias sin perder el control: guía para negocios',
     descripcion:
-      'Cómo ordenar los cobros por SINPE Móvil en su negocio: qué pedir en cada pago, cómo verificarlo y cómo cuadrar la caja al final de cada día.',
+      'Cómo ordenar los cobros con tarjeta, enlaces de pago y transferencias en su negocio: qué pedir en cada pago, cómo verificarlo y cómo cuadrar la caja al final del día.',
     publicado: '2026-11-28',
     actualizado: '2026-11-28',
     categoria: 'Cobros',
@@ -216,24 +216,24 @@ export const articulos: Articulo[] = [
       {
         tipo: 'p',
         texto:
-          'SINPE Móvil se volvió una de las formas de pago más cómodas para los clientes en Costa Rica: basta con un número de teléfono. Para el negocio, en cambio, cada pago es un mensaje más que hay que revisar, relacionar con un pedido o una cita y sumar al final del día.',
+          'Los enlaces de pago y las transferencias digitales se volvieron una de las formas más cómodas para que los clientes paguen desde el celular. Para el negocio, en cambio, cada pago es un mensaje más que hay que revisar, relacionar con un pedido o una cita y sumar al final del día.',
       },
       {
         tipo: 'p',
         texto:
-          'El problema no es SINPE Móvil. Es cobrar sin un proceso: pagos que llegan sin referencia, capturas de pantalla que nadie revisa contra la cuenta y una caja que no cuadra.',
+          'El problema no es el medio de pago. Es cobrar sin un proceso: transferencias que llegan sin referencia, comprobantes que nadie revisa contra la cuenta y una caja que no cuadra.',
       },
       { tipo: 'h2', texto: 'Pida siempre una referencia' },
       {
         tipo: 'p',
         texto:
-          'Cuando envíe los datos para pagar, indique qué escribir en la descripción de la transferencia: el número de pedido, el nombre del cliente o la fecha de la cita. Sin referencia, un pago de un monto común puede corresponder a cualquiera.',
+          'Cuando envíe el enlace o los datos para pagar, indique qué escribir en la descripción: el número de pedido, el nombre del cliente o la fecha de la cita. Sin referencia, un pago de un monto común puede corresponder a cualquiera.',
       },
       { tipo: 'h2', texto: 'Verifique en su cuenta, no en la captura' },
       {
         tipo: 'p',
         texto:
-          'Una captura de pantalla es fácil de reenviar o de modificar. La única confirmación real es ver el ingreso en la aplicación o el estado de cuenta de su banco. Si su volumen es bajo, revíselo pago por pago; si es alto, defina dos o tres momentos fijos del día para conciliar.',
+          'Una captura de pantalla es fácil de reenviar o de modificar. La única confirmación real es ver el ingreso en su pasarela de pagos o el estado de cuenta de su banco. Si su volumen es bajo, revíselo pago por pago; si es alto, defina dos o tres momentos fijos del día para conciliar.',
       },
       {
         tipo: 'nota',
@@ -261,19 +261,19 @@ export const articulos: Articulo[] = [
       {
         tipo: 'p',
         texto:
-          'Al cerrar, separe lo cobrado en efectivo, por tarjeta y por SINPE Móvil, y compárelo con lo vendido. Si la diferencia se revisa el mismo día, se encuentra; si se deja para fin de mes, se pierde.',
+          'Al cerrar, separe lo cobrado en efectivo, por tarjeta y por transferencia bancaria, y compárelo con lo vendido. Si la diferencia se revisa el mismo día, se encuentra; si se deja para fin de mes, se pierde.',
       },
       { tipo: 'h2', texto: 'No olvide la factura' },
       {
         tipo: 'p',
         texto:
-          'Un pago por SINPE Móvil sigue siendo una venta. Si su negocio emite facturación electrónica, cada cobro debe tener su comprobante. Conectar el registro de pagos con la facturación evita copiar los datos a mano y olvidar comprobantes.',
+          'Un pago digital o por transferencia sigue siendo una venta. Si su negocio emite facturación electrónica, cada cobro debe tener su comprobante. Conectar el registro de pagos con la facturación evita copiar los datos a mano y olvidar comprobantes.',
       },
       { tipo: 'h2', texto: 'Cómo lo resuelve SoftRent' },
       {
         tipo: 'p',
         texto:
-          'En SoftRent, el asistente envía las instrucciones de SINPE, lee el comprobante y lo deja listo para revisar. Al final del día, cierra la caja con un mensaje y le manda el resumen. Vea las [soluciones de cobros y caja](/solutions/payments-and-cash) o la página de [negocios de pedidos](/industries/orders).',
+          'En SoftRent, el asistente envía el enlace o las instrucciones de pago, lee el comprobante y lo deja listo para revisar. Al final del día, cierra la caja con un mensaje y le manda el resumen. Vea las [soluciones de cobros y caja](/solutions/payments-and-cash) o la página de [negocios de pedidos](/industries/orders).',
       },
     ],
   },

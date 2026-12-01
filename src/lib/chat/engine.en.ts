@@ -117,10 +117,10 @@ function reglasCore(texto: string): RespuestaChat | null {
     }
   }
 
-  if (/(pay|payment|card|visa|mastercard|amex|sinpe|invoice|currency|dollar|colon)/.test(t)) {
+  if (/(pay|payment|card|visa|mastercard|amex|transfer|invoice|currency|dollar|colon)/.test(t)) {
     return {
       texto:
-        'We accept credit and debit cards (Visa, Mastercard and American Express) in CRC or USD through invoices and encrypted payment links, plus SINPE Móvil and bank transfer in Costa Rica. Everything is agreed first in your proposal.',
+        'We accept credit and debit cards (Visa, Mastercard and American Express) in CRC or USD through invoices and encrypted payment links, plus bank transfer. Everything is agreed first in your proposal.',
       acciones: [{ tipo: 'ofrecerLead' }, { tipo: 'quickReplies', opciones: [RESPUESTAS.precio, RESPUESTAS.comoFunciona] }],
     }
   }

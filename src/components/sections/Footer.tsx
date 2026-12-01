@@ -5,9 +5,8 @@ import {
   Moon,
   Phone,
   Sun,
-  WhatsappLogo,
 } from '@phosphor-icons/react'
-import { LogoSymbol, LogoWordmark } from '../brand/Logo'
+import { LogoWordmark } from '../brand/Logo'
 import { Container } from '../layout/Container'
 import { useTheme } from '../../lib/useTheme'
 import { cn } from '../../lib/cn'
@@ -66,23 +65,12 @@ const textos = {
         ],
       },
     ] satisfies Columna[],
-    compactos: [
-      ['/solutions', 'Soluciones'],
-      ['/pricing', 'Precios'],
-      ['/about', 'Nosotros'],
-      ['/contact', 'Contacto'],
-      ['/terms', 'Términos'],
-      ['/refunds', 'Reembolsos'],
-      ['/privacy', 'Privacidad'],
-    ],
     pagos: 'Pagos',
     cifrado: 'HTTPS · PCI-DSS',
     tema: 'Tema del sitio',
     oscuro: 'Oscuro',
     claro: 'Claro',
-    enlacesPie: 'Enlaces del pie de página',
-    lema: 'Software B2B de reservas, atención por WhatsApp y web, cobros y facturación con IA para negocios de servicios.',
-    whatsapp: 'WhatsApp directo',
+    lema: 'Software B2B de reservas, atención digital, cobros y facturación con IA para negocios de servicios.',
     derechos: 'Todos los derechos reservados.',
   },
   en: {
@@ -124,23 +112,12 @@ const textos = {
         ],
       },
     ] satisfies Columna[],
-    compactos: [
-      ['/solutions', 'Solutions'],
-      ['/pricing', 'Pricing'],
-      ['/about', 'About'],
-      ['/contact', 'Contact'],
-      ['/terms', 'Terms'],
-      ['/refunds', 'Refunds'],
-      ['/privacy', 'Privacy'],
-    ],
     pagos: 'Payments',
     cifrado: 'HTTPS · PCI-DSS',
     tema: 'Site theme',
     oscuro: 'Dark',
     claro: 'Light',
-    enlacesPie: 'Footer links',
-    lema: 'B2B software with AI for bookings, WhatsApp and web customer service, payments and invoicing for service businesses.',
-    whatsapp: 'WhatsApp',
+    lema: 'B2B software with AI for bookings, customer service, payments and invoicing for service businesses.',
     derechos: 'All rights reserved.',
   },
 }
@@ -181,7 +158,7 @@ function SelectorTema() {
   )
 }
 
-export default function Footer({ compact = false }: { compact?: boolean }) {
+export default function Footer() {
   const t = useT(textos)
   const { contacto, titularidadLegal } = useT({ es: contactoEs, en: contactoEn })
   const columnas = t.columnas
@@ -190,68 +167,8 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
   const legalLine = `© ${year} ${titular}${contacto.identificacionLegal ? ` · ${contacto.identificacionLegal}` : ''} · ${ubicacion}. ${t.derechos}`
   const pagosLine = `${t.pagos}: ${contacto.metodosPago.join(' · ')} (CRC / USD) · ${t.cifrado}`
 
-  if (compact) {
-    return (
-      <footer className="bg-[#0f0e0d] text-[#a8a098]">
-        <Container className="max-w-[1140px] px-6 sm:px-6 min-[1600px]:max-w-[1240px]">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5 border-t border-white/10 py-7 text-xs">
-            <Link to="/" className="inline-flex items-center gap-2.5 text-base font-semibold text-[#f3f0eb]">
-              <LogoSymbol size={23} />SoftRent
-            </Link>
-            <nav aria-label={t.enlacesPie} className="flex flex-wrap items-center gap-x-5 gap-y-3">
-              {t.compactos.map(([to, texto]) => (
-                <Link key={to} className="transition-colors hover:text-[#f3f0eb] hover:underline underline-offset-4" to={to}>
-                  {texto}
-                </Link>
-              ))}
-              <LanguageSwitch largo className="text-xs text-[#c7bfb6] transition-colors hover:text-[#f3f0eb] hover:underline underline-offset-4" />
-            </nav>
-          </div>
-          <div className="flex flex-col gap-4 border-t border-white/10 py-5 text-xs sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-1.5">
-              <p className="text-[#c7bfb6]">{legalLine}</p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[#9c948b]">
-                <a
-                  href={`mailto:${contacto.correoSoporte}`}
-                  className="inline-flex items-center gap-1.5 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
-                >
-                  <EnvelopeSimple className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  {contacto.correoSoporte}
-                </a>
-                {contacto.telefono && (
-                  <a
-                    href={`tel:${contacto.telefono.replace(/[^\d+]/g, '')}`}
-                    className="inline-flex items-center gap-1.5 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
-                  >
-                    <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    {contacto.telefono}
-                  </a>
-                )}
-                {contacto.whatsapp && (
-                  <a
-                    href={`https://wa.me/${contacto.whatsapp}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
-                  >
-                    <WhatsappLogo className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    {contacto.whatsappLegible || 'WhatsApp'}
-                  </a>
-                )}
-                <span>{pagosLine}</span>
-              </div>
-            </div>
-            <div className="shrink-0">
-              <SelectorTema />
-            </div>
-          </div>
-        </Container>
-      </footer>
-    )
-  }
-
   return (
-    <footer className="border-t border-white/10 bg-[#121110] text-[#a8a098]">
+    <footer className="relative z-20 border-t border-white/10 bg-[#121110] text-[#a8a098]">
       <Container className="py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(4,1fr)]">
           {/* Marca, dirección y contacto directo */}
@@ -294,19 +211,6 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                   </a>
                 </li>
               )}
-              {contacto.whatsapp && (
-                <li>
-                  <a
-                    href={`https://wa.me/${contacto.whatsapp}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
-                  >
-                    <WhatsappLogo className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
-                    {contacto.whatsappLegible || t.whatsapp}
-                  </a>
-                </li>
-              )}
             </ul>
             <p className="mt-4 text-xs leading-relaxed text-[#8d857c]">
               {contacto.horarioAtencion}
@@ -335,15 +239,18 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
         </div>
       </Container>
 
-      {/* Barra inferior: titularidad, pagos, idioma y tema */}
+      {/* Barra inferior: titularidad, pagos, botón de idioma y tema */}
       <div className="border-t border-white/10">
         <Container className="flex flex-col gap-4 py-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1 text-xs">
             <p className="text-[#c7bfb6]">{legalLine}</p>
             <p className="text-[#8d857c]">{pagosLine}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <LanguageSwitch largo className="text-xs text-[#c7bfb6] transition-colors hover:text-[#f3f0eb] hover:underline underline-offset-4" />
+          <div className="flex flex-wrap items-center gap-3">
+            <LanguageSwitch
+              largo
+              className="rounded-sm border border-white/15 px-3 py-1.5 text-xs text-[#c7bfb6] transition-colors hover:border-white/30 hover:text-[#f3f0eb]"
+            />
             <SelectorTema />
           </div>
         </Container>

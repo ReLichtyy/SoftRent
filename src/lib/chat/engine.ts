@@ -124,9 +124,9 @@ function reglasCore(texto: string): RespuestaChat | null {
     }
   }
 
-  if (/(pago|pagar|tarjeta|visa|mastercard|sinpe|factura|moneda|dolar|colon)/.test(t)) {
+  if (/(pago|pagar|tarjeta|visa|mastercard|amex|transferencia|factura|moneda|dolar|colon)/.test(t)) {
     return {
-      texto: 'Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) en CRC o USD mediante facturas y enlaces de pago cifrados, además de SINPE Móvil y transferencia bancaria en Costa Rica. Todo se acuerda primero en su propuesta.',
+      texto: 'Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) en CRC o USD mediante facturas y enlaces de pago cifrados, además de transferencia bancaria. Todo se acuerda primero en su propuesta.',
       acciones: [
         { tipo: 'ofrecerLead' },
         { tipo: 'quickReplies', opciones: ['¿Cuánto cuesta?', '¿Cómo funciona?'] },

@@ -11,9 +11,9 @@ export const submoduloPedidos: SubmoduloDemo = {
         'El cliente escribe su pedido por WhatsApp y el sistema lo registra con los productos, la confirmación y el cobro, sin anotar a mano.',
     },
     {
-      pregunta: '¿Y si el cliente paga por SINPE?',
+      pregunta: '¿Y si el cliente paga por transferencia o enlace?',
       respuesta:
-        'El asistente lee el comprobante de SINPE y lo deja listo para que usted lo revise y lo apruebe con un toque.',
+        'El asistente lee el comprobante de pago y lo deja listo para que usted lo revise y lo apruebe con un toque.',
     },
     {
       pregunta: '¿Puedo ver el historial de un cliente?',

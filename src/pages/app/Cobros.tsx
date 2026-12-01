@@ -40,7 +40,7 @@ export function AppCobros() {
     <Container className="max-w-4xl space-y-8 py-8 sm:py-10">
       <PageIntro
         title="Cobros y facturas"
-        description="Cada cita o venta genera su comprobante. Los recordatorios de SINPE salen solos; usted confirma la conciliación."
+        description="Cada cita o venta genera su comprobante. Los recordatorios de cobro salen solos; usted confirma la conciliación."
       />
 
       <div className="grid gap-4 sm:grid-cols-2">

@@ -47,13 +47,13 @@ const textos: Record<string, Textos> = {
     negocios: ['restaurants', 'sodas (local diners)', 'auto parts shops', 'shops that sell on WhatsApp'],
     seoTitulo: 'AI WhatsApp ordering for restaurants and diners',
     seoDescripcion:
-      'Take WhatsApp orders without writing them down: AI takes the order, confirms it, sends SINPE payment instructions and reads the payment receipt.',
+      'Take WhatsApp orders without writing them down: AI takes the order, confirms it, sends the payment link and reads the payment receipt.',
     h1: 'WhatsApp orders: recorded, confirmed and paid.',
     intro:
       'When orders come in by chat, someone has to read them, write them down, add them up and collect payment, and during rush hours something gets lost. SoftRent Orders chats with the customer, records the order and leaves the payment ready to review.',
     dia: [
       { momento: '11:30 a.m.', texto: 'Several WhatsApp orders arrive at once. The assistant takes them by chatting, one by one.' },
-      { momento: '11:32 a.m.', texto: 'Each customer gets their order confirmation and the SINPE Móvil instructions.' },
+      { momento: '11:32 a.m.', texto: 'Each customer gets their order confirmation and the payment link or transfer details.' },
       { momento: '11:40 a.m.', texto: 'The receipts arrive. The system reads them and leaves them ready for you to review.' },
       { momento: '9:00 p.m.', texto: 'You close out the register with one message: the system reconciles payments and sends you the summary.' },
     ],
@@ -67,7 +67,7 @@ const textos: Record<string, Textos> = {
         respuesta: 'Yes. The assistant remembers what each customer usually buys and takes the order by chatting.',
       },
       {
-        pregunta: 'How do I know a SINPE payment is real?',
+        pregunta: 'How do I know a payment is real?',
         respuesta: 'The system reads the receipt and leaves it ready to review. The final confirmation is always yours.',
       },
     ],

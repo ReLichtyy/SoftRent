@@ -52,7 +52,7 @@ const filaB: Resultado[] = [
     negocio: 'Taquería El Farol',
     dato: (
       <>
-        Pedido confirmado y cobrado por SINPE:{' '}
+        Pedido confirmado y cobrado en línea:{' '}
         <strong>₡12.500 sin llamar</strong>.
       </>
     ),

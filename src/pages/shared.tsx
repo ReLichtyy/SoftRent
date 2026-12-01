@@ -279,7 +279,6 @@ const providerText = {
     soporte: 'Soporte y facturación',
     ventas: 'Ventas',
     telefono: 'Teléfono',
-    whatsapp: 'WhatsApp',
     horario: 'Horario de atención',
     respuesta: 'Tiempo de respuesta',
     metodos: 'Métodos de pago',
@@ -293,7 +292,6 @@ const providerText = {
     soporte: 'Support and billing',
     ventas: 'Sales',
     telefono: 'Phone',
-    whatsapp: 'WhatsApp',
     horario: 'Business hours',
     respuesta: 'Response time',
     metodos: 'Payment methods',
@@ -371,21 +369,6 @@ export function ProviderDetails({
               className="underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
             >
               {contacto.telefono}
-            </a>
-          </dd>
-        </div>
-      )}
-      {showPhone && contacto.whatsapp && (
-        <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:justify-between sm:gap-4">
-          <dt className="text-ink-muted">{t.whatsapp}</dt>
-          <dd className="text-ink sm:text-right">
-            <a
-              href={`https://wa.me/${contacto.whatsapp}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
-            >
-              {contacto.whatsappLegible || `+${contacto.whatsapp}`}
             </a>
           </dd>
         </div>

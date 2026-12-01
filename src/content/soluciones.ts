@@ -167,13 +167,13 @@ export const soluciones: Solucion[] = [
     aplica: 'Para comercios con ventas por chat',
     dolor: 'Los pedidos llegan por chat y alguien tiene que anotarlos, sumarlos y cobrarlos.',
     ejemplo:
-      'Doña Marta escribe al minisúper como siempre: dos leches, un arroz y «el café de siempre». La IA sabe cuál es, suma el total y le manda los datos del SINPE.',
+      'Doña Marta escribe al minisúper como siempre: dos leches, un arroz y «el café de siempre». La IA sabe cuál es, suma el total y le manda el enlace de pago.',
     friccion: ['Leer el mensaje', 'Anotar y sumar', 'Mandar el monto'],
     conversacion: [
       {
         pregunta: 'Quiero 2 leches, un arroz y el café de siempre, para recoger a las 5.',
         contestacion:
-          'Tu pedido queda apartado para las 5:00 p. m. Total: ₡6.850. Te envío los datos del SINPE.',
+          'Tu pedido queda apartado para las 5:00 p. m. Total: ₡6.850. Te envío el enlace de pago.',
         pieza: {
           tipo: 'ticket',
           filas: [
@@ -208,12 +208,12 @@ export const soluciones: Solucion[] = [
     conversacion: [
       {
         pregunta: 'Quiero pasar mi cita al viernes y pagar de una vez.',
-        contestacion: 'Listo: viernes a las 3:00 p. m. Te envío los datos para el SINPE.',
+        contestacion: 'Listo: viernes a las 3:00 p. m. Te envío el enlace de pago.',
         pieza: {
           tipo: 'cobro',
           concepto: 'Cita del viernes, 3:00 p. m.',
           monto: '₡10.000',
-          detalle: 'Pago por SINPE Móvil',
+          detalle: 'Enlace de pago con tarjeta',
         },
       },
     ],
@@ -407,21 +407,21 @@ export const soluciones: Solucion[] = [
     tipo: 'instruccion',
     nichos: ['supermercados', 'pedidos'],
     aplica: 'Para comercios con caja',
-    dolor: 'Cerrar la caja es sumar tiquetes y cuadrar cada SINPE contra el efectivo.',
+    dolor: 'Cerrar la caja es sumar tiquetes y cuadrar cada transferencia contra el efectivo.',
     ejemplo:
       'A las 8:00 p. m., doña Marta escribe desde el celular «cierra la caja». Antes de apagar las luces del minisúper ya tiene el resumen del día en su WhatsApp.',
-    friccion: ['Contar el efectivo', 'Revisar cada SINPE', 'Pasar todo a la hoja'],
+    friccion: ['Contar el efectivo', 'Revisar cada transferencia', 'Pasar todo a la hoja'],
     conversacion: [
       {
         pregunta: 'Cierra la caja de hoy y mándame el resumen.',
         contestacion:
-          'Caja cerrada. Todo cuadra: el efectivo y los SINPE coinciden con las ventas.',
+          'Caja cerrada. Todo cuadra: el efectivo, las tarjetas y las transferencias coinciden con las ventas.',
         pieza: {
           tipo: 'proceso',
           pasos: [
             'Sumó las ventas del día',
-            'Cruzó cada SINPE con su venta',
-            'Separó efectivo, tarjeta y SINPE',
+            'Cruzó cada pago digital con su venta',
+            'Separó efectivo, tarjeta y transferencias',
             'Te envió el resumen por WhatsApp',
           ],
         },
@@ -611,13 +611,13 @@ export const soluciones: Solucion[] = [
       {
         pregunta: '¿Cómo va el día?',
         contestacion:
-          'Cuatro citas hoy y una por confirmar. Ya entraron dos pagos por SINPE.',
+          'Cuatro citas hoy y una por confirmar. Ya entraron dos pagos digitales.',
         pieza: {
           tipo: 'resumen',
           filas: [
             { etiqueta: 'Citas', valor: '4' },
             { etiqueta: 'Por confirmar', valor: '1' },
-            { etiqueta: 'Pagos SINPE', valor: '2' },
+            { etiqueta: 'Pagos recibidos', valor: '2' },
           ],
         },
       },

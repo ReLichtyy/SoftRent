@@ -58,14 +58,14 @@ const movimientos: Movimiento[] = [
     nombre: 'Cobra',
     titulo: 'La cita termina y el cobro ya entró.',
     parrafo:
-      'El asistente pide el SINPE al confirmar, la factura electrónica sale al cierre de la visita y el resumen de la semana le llega solo.',
+      'El asistente envía el enlace de pago al confirmar, la factura electrónica sale al cierre de la visita y el resumen de la semana le llega solo.',
     bullets: [
-      'Cobros por SINPE Móvil al confirmar',
+      'Cobros digitales al confirmar',
       'Factura electrónica de cada visita',
       'Resumen semanal con sus propios números',
     ],
     pantalla: <CobrosScreen />,
-    alt: 'Cobros de la semana con SINPE recibido y facturas enviadas',
+    alt: 'Cobros de la semana con pagos recibidos y facturas enviadas',
   },
 ]
 
@@ -115,10 +115,10 @@ function AgendaScreen() {
   )
 }
 
-/* Pantalla de cobros: lo que entra SINPE y lo que sale al cierre. */
+/* Pantalla de cobros: lo que entra en línea y lo que sale al cierre. */
 function CobrosScreen() {
   const movimientos = [
-    { etiqueta: 'SINPE Móvil · corte + barba', monto: '₡8.000', tono: 'success' as const, nota: 'Recibido' },
+    { etiqueta: 'Pago con tarjeta · corte + barba', monto: '₡8.000', tono: 'success' as const, nota: 'Recibido' },
     { etiqueta: 'Abono de reserva · tinte', monto: '₡25.000', tono: 'success' as const, nota: 'Recibido' },
     { etiqueta: 'Factura electrónica · visita 10:30', monto: '', tono: 'info' as const, nota: 'Enviada' },
   ]

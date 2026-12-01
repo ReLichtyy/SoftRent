@@ -1,4 +1,4 @@
-.pricing-page {
+﻿.pricing-page {
   position: relative; isolation: isolate; padding-bottom: 1px;
 & {
   color-scheme: dark;
@@ -228,108 +228,103 @@ svg { display: block; }
 
   #planes { scroll-margin-top: 100px; }
 
+  /* Notas de facturación: una línea discreta, el detalle se abre bajo demanda. */
   .billing-terms {
-    margin-top: 8px;
-    border: 1px solid #ffffff1a;
-    border-radius: var(--radius);
-    background: #1b1614;
-    overflow: hidden;
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px solid #ffffff14;
+    font-size: 12px;
+    color: var(--muted);
   }
-  .billing-terms-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .billing-policy-link {
+  .billing-terms-bar {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 22px 24px;
-    transition: background-color .18s;
-  }
-  .billing-policy-link + .billing-policy-link {
-    border-left: 1px solid #ffffff14;
-  }
-  .billing-policy-link:hover {
-    background: #231c19;
-  }
-  .billing-policy-link:focus-visible {
-    outline-offset: -3px;
-  }
-  .billing-policy-head {
-    display: flex;
-    align-items: baseline;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    font-size: 13px;
-    font-weight: 600;
+    gap: 6px 24px;
+  }
+  .billing-terms-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+  }
+  .billing-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .18s;
+  }
+  .billing-toggle svg {
+    width: 9px;
+    height: 9px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    transition: transform .2s;
+  }
+  .billing-toggle:hover,
+  .billing-toggle[aria-expanded="true"] { color: var(--ink); }
+  .billing-toggle[aria-expanded="true"] svg { transform: rotate(45deg); }
+  .billing-toggle:focus-visible { outline-offset: 4px; border-radius: 4px; }
+  .policy-links-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 16px;
+  }
+  .policy-links-bar a {
+    color: inherit;
+    opacity: .75;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: color .18s, opacity .18s, text-decoration-color .18s;
+  }
+  .policy-links-bar a:hover {
     color: var(--ink);
+    opacity: 1;
+    text-decoration-color: #ffb09a;
   }
-  .billing-policy-head span:last-child {
-    color: var(--muted);
-    transition: color .18s, transform .18s;
+  .billing-detail {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .25s ease;
   }
-  .billing-policy-link:hover .billing-policy-head span:last-child {
-    color: #ffb09a;
-    transform: translate(2px, -2px);
-  }
-  .billing-policy-link p {
+  .billing-detail[data-open="true"] { grid-template-rows: 1fr; }
+  .billing-detail > div { overflow: hidden; }
+  .billing-detail p {
+    max-width: 68ch;
+    padding-top: 10px;
     font-size: 12px;
-    line-height: 1.55;
-    color: var(--muted);
+    line-height: 1.6;
   }
-  .billing-policy-cta {
-    margin-top: auto;
-    padding-top: 4px;
-    font-size: 12px;
-    font-weight: 500;
+  .billing-detail a {
+    margin-left: 6px;
     color: #e6b9a4;
+    white-space: nowrap;
     text-decoration: underline;
     text-decoration-color: transparent;
     text-underline-offset: 4px;
     transition: color .18s, text-decoration-color .18s;
   }
-  .billing-policy-link:hover .billing-policy-cta {
-    color: #ffb09a;
-    text-decoration-color: #ffb09a;
-  }
-  .billing-terms-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 24px;
-    padding: 16px 24px;
-    border-top: 1px solid #ffffff14;
-    font-size: 12px;
-  }
+  .billing-detail a:hover { color: #ffb09a; text-decoration-color: #ffb09a; }
   .payment-methods-line {
-    color: var(--muted);
+    margin-top: 6px;
+    font-size: 11.5px;
+    opacity: .7;
   }
-  .policy-links-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 18px;
+  @media (prefers-reduced-motion: reduce) {
+    .billing-detail, .billing-toggle svg { transition: none; }
   }
-  .policy-links-bar a {
-    color: #ded3cb;
-    text-decoration: underline;
-    text-decoration-color: #ffffff30;
-    text-underline-offset: 4px;
-    transition: color .18s, text-decoration-color .18s;
-  }
-  .policy-links-bar a:hover {
-    color: #ffb09a;
-    text-decoration-color: #ffb09a;
-  }
-  @media (max-width: 900px) {
-    .billing-terms-grid { grid-template-columns: 1fr; }
-    .billing-policy-link { padding: 18px 20px; }
-    .billing-policy-link + .billing-policy-link {
-      border-left: 0;
-      border-top: 1px solid #ffffff14;
-    }
-    .billing-terms-foot { padding: 16px 20px; }
+  @media (max-width: 760px) {
+    .billing-terms-tabs { flex-direction: column; }
   }
 }
 @keyframes pricing-scene-reveal { from { transform: scale(1.02); opacity: .7; } to { transform: scale(1.08); opacity: 1; } }

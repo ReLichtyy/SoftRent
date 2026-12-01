@@ -58,8 +58,8 @@ export const submodulos: Record<DemoId, SubmoduloDemo> = {
           'The customer writes their order on WhatsApp and the system records it with the products, the confirmation and the payment, without writing anything down.',
       },
       {
-        pregunta: 'What if the customer pays with SINPE?',
-        respuesta: 'The assistant reads the SINPE receipt and leaves it ready for you to review and approve with one tap.',
+        pregunta: 'What if the customer pays by link or bank transfer?',
+        respuesta: 'The assistant reads the payment receipt and leaves it ready for you to review and approve with one tap.',
       },
       {
         pregunta: 'Can I see a customer’s history?',

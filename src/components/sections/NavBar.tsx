@@ -7,7 +7,6 @@ import { cn } from '../../lib/cn'
 import * as solucionesEs from '../../content/soluciones'
 import * as solucionesEn from '../../content/en/soluciones'
 import { useT } from '../../i18n/useLocale'
-import { LanguageSwitch } from '../nav/LanguageSwitch'
 import { NosotrosMenu } from '../nav/NosotrosMenu'
 import { SolucionesMenu } from '../nav/SolucionesMenu'
 import { LinkButton } from '../ui/LinkButton'
@@ -240,15 +239,10 @@ export default function NavBar() {
                   </div>
                 )
               })}
-              <div className="flex min-h-[52px] items-center border-t border-border">
-                <LanguageSwitch largo className="text-lg text-ink" />
-              </div>
             </nav>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-        <LanguageSwitch className="nav-glass hidden h-[52px] rounded-full px-4 text-ink md:inline-flex" />
         {/* Comenzar es la píldora; el envoltorio sostiene el halo detrás. */}
         <span className="nav-cta-wrap relative isolate inline-flex shrink-0 rounded-full">
           <span className="nav-cta-halo" aria-hidden="true" />
@@ -259,7 +253,6 @@ export default function NavBar() {
             {t.comenzar}
           </LinkButton>
         </span>
-        </div>
       </Container>
     </header>
   )

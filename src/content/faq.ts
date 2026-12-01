@@ -25,7 +25,7 @@ export const faq: PreguntaFrecuente[] = [
   {
     pregunta: '¿Cómo se pagan los planes y qué métodos aceptan?',
     respuesta:
-      'Una vez que aprueba su propuesta, emitimos una factura o enlace de pago seguro en CRC o USD. Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) con procesamiento cifrado, además de SINPE Móvil y transferencia bancaria en Costa Rica.',
+      'Una vez que aprueba su propuesta, emitimos una factura o enlace de pago seguro en CRC o USD. Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) con procesamiento cifrado, además de transferencia bancaria.',
   },
   {
     pregunta: '¿Los precios incluyen IVA?',

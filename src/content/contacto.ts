@@ -43,12 +43,12 @@ export const contacto: DatosContacto = {
   ubicacionGeneral: 'San José, Costa Rica',
   correo: 'hola@softrent.dev',
   correoSoporte: 'soporte@softrent.dev',
-  whatsapp: '50660255433',
-  whatsappLegible: '+506 6025 5433',
+  whatsapp: '',
+  whatsappLegible: '',
   telefono: '+1 (980) 457-9036',
   horarioAtencion: 'Lunes a viernes, 8:00 a. m. a 6:00 p. m. (hora de Costa Rica, UTC-6)',
   tiempoRespuesta: 'Menos de 1 día hábil (máximo 24 horas hábiles)',
-  metodosPago: ['Visa', 'Mastercard', 'American Express', 'SINPE Móvil'],
+  metodosPago: ['Visa', 'Mastercard', 'American Express'],
   redes: [],
 }
 
