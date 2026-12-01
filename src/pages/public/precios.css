@@ -38,7 +38,6 @@ svg { display: block; }
 .seg button[aria-pressed=true] { color: #2a201c; background: #f5ede5; }
 .seg button span { color: #ffb09a; font-size: 11px; margin-left: 5px; }
 .seg button[aria-pressed=true] span { color: #943c24; }
-.currency button { padding-inline: 11px; font-size: 12px; }
 .plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .plan { --ink: #f1eeea; --muted: #c5b9b0; --line: #ffffff26; color-scheme: dark; color: var(--ink); min-width: 0; padding: 28px 24px; border: 1px solid #ffffff1f; border-radius: var(--radius); background: #211b18; display: flex; flex-direction: column; }
 .plan-2 { background: #30201e; border-color: #9c4a45; }

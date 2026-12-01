@@ -1,38 +1,33 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import type { Locale } from '../../i18n/locale'
 import { validExchange, type Currency } from '../../lib/pricing'
 
-const CURRENCY_KEY = 'softrent-moneda'
 const RATE_KEY = 'softrent-usd-crc-rate-v1'
 
-function initialCurrency(): { currency: Currency; saved: boolean } {
+function timezoneCurrency(): Currency {
   try {
-    const saved = localStorage.getItem(CURRENCY_KEY)
-    if (saved === 'CRC' || saved === 'USD') return { currency: saved, saved: true }
-  } catch (error) {
-    console.warn('No se pudo leer la moneda guardada. Se usará la zona horaria.', error)
+    return Intl.DateTimeFormat().resolvedOptions().timeZone === 'America/Costa_Rica' ? 'CRC' : 'USD'
+  } catch {
+    return 'USD'
   }
-  return { currency: Intl.DateTimeFormat().resolvedOptions().timeZone === 'America/Costa_Rica' ? 'CRC' : 'USD', saved: false }
 }
 
 /* Se lee una vez por carga: getSnapshot se llama en cada render. */
-let inicial: ReturnType<typeof initialCurrency> | null = null
-const leerInicial = () => (inicial ??= initialCurrency())
+let inicial: Currency | null = null
+const leerInicial = () => (inicial ??= timezoneCurrency())
 const sinSuscripcion = () => () => {}
 
-export function usePricingCurrency() {
-  // En el prerender y durante la hidratación la moneda es el colón (el
-  // mercado del sitio); después, la guardada o la de la zona horaria. Leerla
-  // en useState rompía la hidratación de /precios.
-  const deInicio = useSyncExternalStore(sinSuscripcion, () => leerInicial().currency, () => 'CRC' as Currency)
-  const [elegida, setCurrency] = useState<Currency | null>(null)
-  const currency = elegida ?? deInicio
+export function usePricingCurrency(locale: Locale = 'es') {
+  // En el prerender y durante la hidratación: USD en inglés, CRC en español;
+  // en el cliente se ajusta automáticamente por zona horaria y luego por país (IP).
+  const ssrCurrency: Currency = locale === 'en' ? 'USD' : 'CRC'
+  const deInicio = useSyncExternalStore(sinSuscripcion, leerInicial, () => ssrCurrency)
+  const [detectada, setCurrency] = useState<Currency | null>(null)
+  const currency = detectada ?? deInicio
   const [rate, setRate] = useState<number | null>(null)
   const [rateStatus, setRateStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const manual = useRef(false)
 
   useEffect(() => {
-    const initial = leerInicial()
-    manual.current = initial.saved
     let active = true
     const countryController = new AbortController()
     const rateController = new AbortController()
@@ -45,9 +40,9 @@ export function usePricingCurrency() {
         if (!response.ok) throw new Error(`Country lookup: HTTP ${response.status}`)
         const data = await response.json()
         if (typeof data.country !== 'string' || !/^[A-Z]{2}$/.test(data.country)) throw new Error('Invalid country')
-        if (active && !manual.current) setCurrency(data.country === 'CR' ? 'CRC' : 'USD')
+        if (active) setCurrency(data.country === 'CR' ? 'CRC' : 'USD')
       } catch (error) {
-        if (active) console.warn('No se pudo detectar el país. Puede elegir la moneda en los controles.', error)
+        if (active) console.warn('No se pudo detectar el país; se mantiene la moneda por zona horaria.', error)
       } finally {
         clearTimeout(countryTimeout)
       }
@@ -87,8 +82,8 @@ export function usePricingCurrency() {
         clearTimeout(rateTimeout)
       }
     }
-    if (!initial.saved) void country()
-    else clearTimeout(countryTimeout)
+
+    void country()
     void exchange()
     return () => {
       active = false
@@ -99,11 +94,5 @@ export function usePricingCurrency() {
     }
   }, [])
 
-  function chooseCurrency(value: Currency) {
-    manual.current = true
-    setCurrency(value)
-    try { localStorage.setItem(CURRENCY_KEY, value) }
-    catch (error) { console.warn('La moneda se aplicó para esta visita, pero no se pudo guardar.', error) }
-  }
-  return { currency, chooseCurrency, rate, rateStatus }
+  return { currency, rate, rateStatus }
 }

@@ -45,7 +45,6 @@ const textos = {
     mensual: 'Mensual',
     anual: 'Anual',
     gratis: '2 meses gratis',
-    moneda: 'Moneda',
     masElegido: 'Más elegido',
     aCotizar: 'A cotizar',
     porMes: '/mes',
@@ -107,7 +106,6 @@ const textos = {
     mensual: 'Monthly',
     anual: 'Annual',
     gratis: '2 months free',
-    moneda: 'Currency',
     masElegido: 'Most popular',
     aCotizar: 'Quote',
     porMes: '/mo',
@@ -264,7 +262,7 @@ export function Precios() {
   const { planes } = useT({ es: planesEs, en: planesEn })
   const { faq } = useT({ es: faqEs, en: faqEn })
   const [annual, setAnnual] = useState(false)
-  const { currency, chooseCurrency, rate, rateStatus } = usePricingCurrency()
+  const { currency, rate, rateStatus } = usePricingCurrency(locale)
   return <div className="pricing-page">
     <div className="pricing-scene" aria-hidden="true">
       <img src={scene} srcSet={`${sceneSm} 800w, ${scene} 1672w`} sizes="100vw" alt="" width="1672" height="941" fetchPriority="high" />
@@ -282,10 +280,6 @@ export function Precios() {
             <div className="seg" role="group" aria-label={t.periodo}>
               <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>{t.mensual}</button>
               <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>{t.anual} <span>{t.gratis}</span></button>
-            </div>
-            <div className="seg currency" role="group" aria-label={t.moneda}>
-              <button type="button" aria-pressed={currency === 'CRC'} onClick={() => chooseCurrency('CRC')}>CRC ₡</button>
-              <button type="button" aria-pressed={currency === 'USD'} onClick={() => chooseCurrency('USD')}>USD $</button>
             </div>
           </div>
         </div>
