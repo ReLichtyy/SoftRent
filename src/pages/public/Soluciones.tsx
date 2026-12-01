@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
   ArrowDown,
@@ -29,14 +30,9 @@ import siluetaVantageSm from '../../assets/soluciones/vehiculos/cierre-ambiente-
 import { Container } from '../../components/layout/Container'
 import { LinkButton } from '../../components/ui/LinkButton'
 import { SolucionFila } from '../../components/soluciones/SolucionFila'
-import {
-  areas,
-  categorias,
-  nichos,
-  numeroCategoria,
-  soluciones,
-  solucionesOrdenadas,
-} from '../../content/soluciones'
+import * as solucionesEs from '../../content/soluciones'
+import * as solucionesEn from '../../content/en/soluciones'
+import { useT } from '../../i18n/useLocale'
 import type { SolucionArea, SolucionCategoria, SolucionNicho } from '../../content/types'
 import '../../styles/home-business.css'
 import '../../styles/soluciones.css'
@@ -45,10 +41,10 @@ const ordenAreas: SolucionArea[] = ['clientes', 'administracion', 'ventas']
 
 /* Cada carro acompaña el primer texto de su categoría. */
 const siluetasFondo: Partial<Record<SolucionCategoria, { src: string; sm: string }>> = {
-  agenda: { src: siluetaAmg, sm: siluetaAmgSm },
-  'cobros-y-caja': { src: siluetaDbs, sm: siluetaDbsSm },
-  'dia-a-dia': { src: siluetaGtr, sm: siluetaGtrSm },
-  'clientes-nuevos': { src: siluetaSupra, sm: siluetaSupraSm },
+  scheduling: { src: siluetaAmg, sm: siluetaAmgSm },
+  'payments-and-cash': { src: siluetaDbs, sm: siluetaDbsSm },
+  'day-to-day': { src: siluetaGtr, sm: siluetaGtrSm },
+  'new-customers': { src: siluetaSupra, sm: siluetaSupraSm },
 }
 
 type Filtro = 'todos' | SolucionNicho
@@ -62,22 +58,42 @@ const iconosNicho: Record<Filtro, Icon> = {
   chatbot: Robot,
 }
 
-const filtros: { id: Filtro; etiqueta: string }[] = [
-  { id: 'todos', etiqueta: 'Todos' },
-  ...(Object.keys(nichos) as SolucionNicho[]).map((id) => ({
-    id,
-    etiqueta: nichos[id],
-  })),
-]
+const FILTROS: Filtro[] = ['todos', ...(Object.keys(solucionesEs.nichos) as SolucionNicho[])]
 
 function esFiltro(valor: string | null): valor is Filtro {
-  return valor !== null && filtros.some((f) => f.id === valor)
+  return valor !== null && (FILTROS as string[]).includes(valor)
 }
 
 function contar(id: Filtro): number {
+  const { soluciones } = solucionesEs
   return id === 'todos'
     ? soluciones.length
     : soluciones.filter((s) => s.nichos.includes(id)).length
+}
+
+const textos = {
+  es: {
+    todos: 'Todos',
+    heroTitle: <>Lo que haces a mano,<br />resuelto con un mensaje.</>,
+    heroText: 'Tú llevas el negocio. SoftRent se encarga de lo que se repite.',
+    ver: 'Ver soluciones',
+    explorar: 'Explorar demos',
+    filtrar: 'Filtrar por tipo de negocio',
+    cierre: <>Empieza<br />por una.</>,
+    cierreTexto: 'Cuéntanos cuál quieres resolver primero y armamos tu sistema alrededor de ella.',
+    comenzar: 'Comenzar',
+  },
+  en: {
+    todos: 'All',
+    heroTitle: <>What you do by hand,<br />solved with a message.</>,
+    heroText: 'You run the business. SoftRent takes care of what repeats.',
+    ver: 'See solutions',
+    explorar: 'Explore demos',
+    filtrar: 'Filter by type of business',
+    cierre: <>Start<br />with one.</>,
+    cierreTexto: 'Tell us which one you want to solve first and we’ll build your system around it.',
+    comenzar: 'Get started',
+  },
 }
 
 /** Soluciones: cada una con su título, la escena que la explica y el
@@ -88,9 +104,12 @@ function contar(id: Filtro): number {
  * texto → cierre hacia /comenzar con la última silueta.
  * Todos los carros añaden una superficie y ambiente que se funden
  * con el fondo oscuro mediante máscaras suaves.
- * Cada categoría tiene además su página propia (/soluciones/<categoría>,
+ * Cada categoría tiene además su página propia (/solutions/<categoría>,
  * SolucionCategoria.tsx); su título enlaza a ella. */
 export function Soluciones() {
+  const t = useT(textos)
+  const { areas, categorias, nichos, numeroCategoria, solucionesOrdenadas } = useT({ es: solucionesEs, en: solucionesEn })
+  const filtros = FILTROS.map((id) => ({ id, etiqueta: id === 'todos' ? t.todos : nichos[id] }))
   const [searchParams, setSearchParams] = useSearchParams()
   const param = searchParams.get('nicho')
   const filtro: Filtro = esFiltro(param) ? param : 'todos'
@@ -151,13 +170,13 @@ export function Soluciones() {
     <div className="home-business sol" data-theme="dark">
       <section className="sol-hero" aria-labelledby="soluciones-title">
         <Container className="hb-wrap sol-hero-copy">
-          <h1 id="soluciones-title">Lo que haces a mano,<br />resuelto con un mensaje.</h1>
-          <p>Tú llevas el negocio. SoftRent se encarga de lo que se repite.</p>
+          <h1 id="soluciones-title">{t.heroTitle}</h1>
+          <p>{t.heroText}</p>
           <div className="hb-actions">
             <a className="hb-button hb-primary" href="#catalogo">
-              Ver soluciones <ArrowDown size={16} aria-hidden="true" />
+              {t.ver} <ArrowDown size={16} aria-hidden="true" />
             </a>
-            <LinkButton to="/demos" variant="secondary" className="hb-button">Explorar demos</LinkButton>
+            <LinkButton to="/demos" variant="secondary" className="hb-button">{t.explorar}</LinkButton>
           </div>
         </Container>
         <div className="sol-hero-cars" aria-hidden="true">
@@ -171,7 +190,7 @@ export function Soluciones() {
         <div ref={centinelaRef} aria-hidden="true" />
         <div className="sol-filter" data-pegado={pegado || undefined}>
           <Container className="hb-wrap sol-filter-row">
-            <div role="group" aria-label="Filtrar por tipo de negocio" className="sol-chips">
+            <div role="group" aria-label={t.filtrar} className="sol-chips">
               {filtros.map((f) => {
                 const IconoNicho = iconosNicho[f.id]
                 return (
@@ -209,7 +228,7 @@ export function Soluciones() {
                           {String(numeroCategoria.get(c.id) ?? 0).padStart(2, '0')}
                         </span>
                         <h3 id={`cat-${c.id}`}>
-                          <Link to={`/soluciones/${c.id}`} className="transition-colors hover:text-[#ff5a5f]">
+                          <Link to={`/solutions/${c.id}`} className="transition-colors hover:text-[#ff5a5f]">
                             {c.titulo}
                           </Link>
                         </h3>
@@ -240,13 +259,13 @@ export function Soluciones() {
         />
         <Container className="hb-wrap">
           <div className="sol-band-copy">
-            <h2 id="soluciones-closing-title">Empieza<br />por una.</h2>
-            <p>Cuéntanos cuál quieres resolver primero y armamos tu sistema alrededor de ella.</p>
+            <h2 id="soluciones-closing-title">{t.cierre}</h2>
+            <p>{t.cierreTexto}</p>
           <div className="hb-actions">
-            <LinkButton to="/comenzar" className="hb-button hb-primary">
-              Comenzar <ArrowUpRight size={16} aria-hidden="true" />
+            <LinkButton to="/get-started" className="hb-button hb-primary">
+              {t.comenzar} <ArrowUpRight size={16} aria-hidden="true" />
             </LinkButton>
-            <LinkButton to="/demos" variant="secondary" className="hb-button">Explorar demos</LinkButton>
+            <LinkButton to="/demos" variant="secondary" className="hb-button">{t.explorar}</LinkButton>
           </div>
           </div>
         </Container>

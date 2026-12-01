@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink } from '../../i18n/Link'
 import { ArrowRight } from '@phosphor-icons/react'
 import { demos } from '../../content/demos'
 import type { DemoId } from '../../content/types'

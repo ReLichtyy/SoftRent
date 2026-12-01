@@ -1,33 +1,178 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import symbol from '../../assets/brand/softrent-symbol.webp'
 import scene from '../../assets/precios/hero-ferrari-dark.webp'
 import sceneSm from '../../assets/precios/hero-ferrari-dark-800.webp'
 import { contacto } from '../../content/contacto'
-import { faq } from '../../content/faq'
-import { planes, reglas } from '../../content/planes'
+import * as faqEs from '../../content/faq'
+import * as faqEn from '../../content/en/faq'
+import * as planesEs from '../../content/planes'
+import * as planesEn from '../../content/en/planes'
+import { useLocale, useT } from '../../i18n/useLocale'
 import { PreguntasLista } from '../shared'
 import { planPrice, pricingMoney } from '../../lib/pricing'
 import { usePricingCurrency } from './usePricingCurrency'
 import './precios.css'
 
-const services = [
-  { id: 'web', category: 'Presencia', cardTitle: <>Web<br />+ Chatbot.</>, title: <>Página Web<br />+ Chatbot</>, foot: 'Su negocio. Siempre disponible.', description: 'Su presencia en línea y un asistente para atender a sus clientes, en un mismo servicio.', features: ['Página para su negocio', 'Respuestas a preguntas frecuentes', 'Registro de datos de sus clientes'], label: 'Presencia y atención' },
-  { id: 'booking', category: 'Agenda', cardTitle: 'Reservas.', title: 'Reservas', foot: 'Cada cita, en su lugar.', description: 'Cada cita en su lugar. Sus clientes eligen un horario y usted mantiene su agenda organizada.', features: ['Reservas según disponibilidad', 'Agenda centralizada', 'Confirmaciones y recordatorios'], label: 'Agenda y organización' },
-  { id: 'payments', category: 'Pagos', cardTitle: 'Cobros.', title: 'Cobros', foot: 'El siguiente paso, resuelto.', description: 'Dé seguimiento a sus pagos y pendientes desde un solo lugar, con menos tareas manuales.', features: ['Gestión de cobros por SINPE', 'Recordatorios de pago', 'Seguimiento de comprobantes'], label: 'Pagos y seguimiento' },
-  { id: 'invoicing', category: 'Control', cardTitle: 'Facturación.', title: 'Facturación', foot: 'Todo en orden.', description: 'Conecte sus ventas y servicios con la emisión de facturas electrónicas para su negocio.', features: ['Facturación electrónica', 'Facturas de sus ventas y visitas', 'Integración con su operación'], label: 'Facturas y control' },
-]
+type Servicio = {
+  id: string
+  category: string
+  cardTitle: ReactNode
+  title: ReactNode
+  foot: string
+  description: string
+  features: string[]
+  label: string
+}
 
-function GraphiteCard({ category = 'Servicios', title = <>A su<br />elección.</>, foot = 'Un servicio. Usted elige.' }: { category?: string; title?: ReactNode; foot?: string }) {
+const textos = {
+  es: {
+    services: [
+      { id: 'web', category: 'Presencia', cardTitle: <>Web<br />+ Chatbot.</>, title: <>Página Web<br />+ Chatbot</>, foot: 'Su negocio. Siempre disponible.', description: 'Su presencia en línea y un asistente para atender a sus clientes, en un mismo servicio.', features: ['Página para su negocio', 'Respuestas a preguntas frecuentes', 'Registro de datos de sus clientes'], label: 'Presencia y atención' },
+      { id: 'booking', category: 'Agenda', cardTitle: 'Reservas.', title: 'Reservas', foot: 'Cada cita, en su lugar.', description: 'Cada cita en su lugar. Sus clientes eligen un horario y usted mantiene su agenda organizada.', features: ['Reservas según disponibilidad', 'Agenda centralizada', 'Confirmaciones y recordatorios'], label: 'Agenda y organización' },
+      { id: 'payments', category: 'Pagos', cardTitle: 'Cobros.', title: 'Cobros', foot: 'El siguiente paso, resuelto.', description: 'Dé seguimiento a sus pagos y pendientes desde un solo lugar, con menos tareas manuales.', features: ['Gestión de cobros por SINPE', 'Recordatorios de pago', 'Seguimiento de comprobantes'], label: 'Pagos y seguimiento' },
+      { id: 'invoicing', category: 'Control', cardTitle: 'Facturación.', title: 'Facturación', foot: 'Todo en orden.', description: 'Conecte sus ventas y servicios con la emisión de facturas electrónicas para su negocio.', features: ['Facturación electrónica', 'Facturas de sus ventas y visitas', 'Integración con su operación'], label: 'Facturas y control' },
+    ] as Servicio[],
+    graphite: { category: 'Servicios', title: <>A su<br />elección.</>, foot: 'Un servicio. Usted elige.' },
+    catalogTitle: <>Elija sus servicios.<br /><span>Combine lo que necesita.</span></>,
+    catalogText: 'Cada tarjeta representa un servicio. Elija uno, combine dos o reúna tres según su plan. Página Web + Chatbot cuenta como un solo servicio.',
+    catalogBack: 'Volver a elegir mi plan',
+    heroTitle: <>Un plan para cada<br /><span>etapa de su negocio.</span></>,
+    heroText: 'Empiece con lo que necesita hoy. Combine sus servicios en un solo sistema y sume más cuando su negocio lo necesite.',
+    plansTitle: 'Elija su punto de partida',
+    plansText: 'Sus servicios, a su ritmo. Precios transparentes en CRC o USD.',
+    periodo: 'Periodo de pago',
+    mensual: 'Mensual',
+    anual: 'Anual',
+    gratis: '2 meses gratis',
+    moneda: 'Moneda',
+    masElegido: 'Más elegido',
+    aCotizar: 'A cotizar',
+    porMes: '/mes',
+    facturadosAlAnio: 'facturados al año',
+    facturacionMensual: 'Facturación mensual en',
+    consultando: 'Consultando conversión a colones…',
+    sinConversion: 'Conversión no disponible; precio en USD.',
+    eligeUno: 'Elija el servicio que necesita',
+    combina: (n: number) => `Combine ${n} servicios a su elección`,
+    aSuEleccion: (n: number) => `${n} ${n === 1 ? 'servicio' : 'servicios'} a su elección`,
+    servicioN: (n: number) => `Servicio ${n} a su elección`,
+    verServicios: 'Ver servicios disponibles',
+    incluye: 'Lo que incluye su plan',
+    aceptaPoliticas: 'Al contratar acepta los',
+    y: 'y la',
+    condiciones: 'Condiciones de facturación y pagos',
+    impuestos: 'Impuestos e implementación',
+    entregaPagos: 'Entrega y métodos de pago',
+    cancelacion: 'Cancelación y reembolsos',
+    cobroRecurrente: 'El cobro recurrente solo inicia tras aprobar su propuesta.',
+    metodos: 'Métodos de pago aceptados',
+    cifrado: 'Cifrado HTTPS / PCI-DSS',
+    politicas: 'Políticas de facturación',
+    terminos: 'Términos del servicio',
+    reembolsos: 'Política de reembolsos',
+    privacidad: 'Política de privacidad',
+    soporte: 'Soporte de facturación',
+    verTerminos: 'Ver términos de facturación',
+    verEntrega: 'Ver plazos y condiciones',
+    verReembolsos: 'Ver política de reembolsos',
+    estado: (annual: boolean, currency: string, mixto: boolean) =>
+      `Pago ${annual ? 'anual' : 'mensual'}. ${mixto ? 'Primer plan en dólares; otros planes en colones.' : `Precios en ${currency === 'CRC' ? 'colones' : 'dólares'}.`}`,
+    customType: 'A la medida · Desde ₡250.000 CRC/mes',
+    customTitle: <>Su negocio no cabe<br />en un plan. <em>Lo entendemos.</em></>,
+    customText: 'Una solución empresarial diseñada alrededor de sus procesos, su equipo y sus objetivos, con alcance, cronograma e inversión definidos por escrito antes de iniciar.',
+    customCta: 'Diseñemos su solución',
+    premiumSignature: 'A la medida',
+    premiumSub: 'Diseñado para su negocio',
+    customDetailsTitle: 'Una propuesta personalizada.',
+    customDetails: ['Todos sus servicios en un solo sistema', 'Integraciones especiales', 'Varios departamentos o sucursales', 'Acompañamiento dedicado'],
+    customFoot: 'Conversaciones · Agenda · Cobros · Facturación',
+  },
+  en: {
+    services: [
+      { id: 'web', category: 'Presence', cardTitle: <>Web<br />+ Chatbot.</>, title: <>Website<br />+ Chatbot</>, foot: 'Your business. Always available.', description: 'Your online presence and an assistant to serve your customers, in a single service.', features: ['A website for your business', 'Answers to frequent questions', 'Customer details captured'], label: 'Presence and service' },
+      { id: 'booking', category: 'Scheduling', cardTitle: 'Bookings.', title: 'Bookings', foot: 'Every appointment, in its place.', description: 'Every appointment in its place. Your customers pick a time and you keep your calendar organized.', features: ['Bookings based on availability', 'Centralized calendar', 'Confirmations and reminders'], label: 'Scheduling and organization' },
+      { id: 'payments', category: 'Payments', cardTitle: 'Payments.', title: 'Payments', foot: 'The next step, handled.', description: 'Track your payments and outstanding balances from one place, with less manual work.', features: ['SINPE payment collection', 'Payment reminders', 'Receipt tracking'], label: 'Payments and follow-up' },
+      { id: 'invoicing', category: 'Control', cardTitle: 'Invoicing.', title: 'Invoicing', foot: 'Everything in order.', description: 'Connect your sales and services to electronic invoicing for your business.', features: ['Electronic invoicing', 'Invoices for your sales and visits', 'Integrated with your operations'], label: 'Invoices and control' },
+    ] as Servicio[],
+    graphite: { category: 'Services', title: <>Your<br />choice.</>, foot: 'One service. You choose.' },
+    catalogTitle: <>Choose your services.<br /><span>Combine what you need.</span></>,
+    catalogText: 'Each card is one service. Pick one, combine two or bring three together depending on your plan. Website + Chatbot counts as a single service.',
+    catalogBack: 'Back to choosing my plan',
+    heroTitle: <>A plan for every<br /><span>stage of your business.</span></>,
+    heroText: 'Start with what you need today. Combine your services in a single system and add more when your business needs it.',
+    plansTitle: 'Choose your starting point',
+    plansText: 'Your services, at your pace. Transparent pricing in CRC or USD.',
+    periodo: 'Billing period',
+    mensual: 'Monthly',
+    anual: 'Annual',
+    gratis: '2 months free',
+    moneda: 'Currency',
+    masElegido: 'Most popular',
+    aCotizar: 'Quote',
+    porMes: '/mo',
+    facturadosAlAnio: 'billed annually',
+    facturacionMensual: 'Billed monthly in',
+    consultando: 'Fetching the colón exchange rate…',
+    sinConversion: 'Conversion unavailable; price shown in USD.',
+    eligeUno: 'Choose the service you need',
+    combina: (n: number) => `Combine any ${n} services`,
+    aSuEleccion: (n: number) => `${n} ${n === 1 ? 'service' : 'services'} of your choice`,
+    servicioN: (n: number) => `Service ${n} of your choice`,
+    verServicios: 'See available services',
+    incluye: 'What your plan includes',
+    aceptaPoliticas: 'By subscribing you accept the',
+    y: 'and the',
+    condiciones: 'Billing and payment terms',
+    impuestos: 'Taxes and implementation',
+    entregaPagos: 'Delivery and payment methods',
+    cancelacion: 'Cancellation and refunds',
+    cobroRecurrente: 'Recurring billing only starts after you approve your proposal.',
+    metodos: 'Accepted payment methods',
+    cifrado: 'HTTPS encryption / PCI-DSS',
+    politicas: 'Billing policies',
+    terminos: 'Terms of service',
+    reembolsos: 'Refund policy',
+    privacidad: 'Privacy policy',
+    soporte: 'Billing support',
+    verTerminos: 'Read billing terms',
+    verEntrega: 'Read delivery terms',
+    verReembolsos: 'Read refund policy',
+    estado: (annual: boolean, currency: string, mixto: boolean) =>
+      `${annual ? 'Annual' : 'Monthly'} billing. ${mixto ? 'First plan in US dollars; other plans in colones.' : `Prices in ${currency === 'CRC' ? 'colones' : 'US dollars'}.`}`,
+    customType: 'Custom · From ₡250,000 CRC/month',
+    customTitle: <>Your business doesn’t fit<br />in a plan. <em>We get it.</em></>,
+    customText: 'An enterprise solution designed around your processes, your team and your goals, with scope, timeline and investment defined in writing before we start.',
+    customCta: 'Let’s design your solution',
+    premiumSignature: 'Custom',
+    premiumSub: 'Designed for your business',
+    customDetailsTitle: 'A personalized proposal.',
+    customDetails: ['All your services in one system', 'Special integrations', 'Multiple departments or branches', 'Dedicated support'],
+    customFoot: 'Conversations · Scheduling · Payments · Invoicing',
+  },
+}
+
+function GraphiteCard({ category, title, foot }: { category?: string; title?: ReactNode; foot?: string }) {
+  const g = useT(textos).graphite
   return <span className="graphite-face" aria-hidden="true">
-    <span className="graphite-top"><span>SoftRent</span><span>{category}</span></span>
+    <span className="graphite-top"><span>SoftRent</span><span>{category ?? g.category}</span></span>
     <img className="graphite-mark" src={symbol} width="116" height="116" alt="" />
-    <span className="graphite-title">{title}</span>
-    <span className="graphite-foot">{foot}</span>
+    <span className="graphite-title">{title ?? g.title}</span>
+    <span className="graphite-foot">{foot ?? g.foot}</span>
   </span>
 }
 
+/** Enlaces a las políticas junto a cada precio: lo que el cliente acepta
+ * al contratar (Stripe pide que estén visibles donde se ve el precio). */
+function PoliticasPlan() {
+  const t = useT(textos)
+  return <p className="plan-policies">
+    {t.aceptaPoliticas} <Link to="/terms">{t.terminos}</Link>, <Link to="/refunds">{t.reembolsos}</Link> {t.y} <Link to="/privacy">{t.privacidad}</Link>.
+  </p>
+}
+
 function ServiceCatalog() {
+  const t = useT(textos)
   const grid = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const motion = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)')
@@ -66,11 +211,11 @@ function ServiceCatalog() {
   }, [])
   return <section className="service-catalog" id="servicios" aria-labelledby="services-title">
     <div className="catalog-heading">
-      <h2 id="services-title">Elija sus servicios.<br /><span>Combine lo que necesita.</span></h2>
-      <p>Cada tarjeta representa un servicio. Elija uno, combine dos o reúna tres según su plan. Página Web + Chatbot cuenta como un solo servicio.</p>
+      <h2 id="services-title">{t.catalogTitle}</h2>
+      <p>{t.catalogText}</p>
     </div>
     <div className="catalog-grid" ref={grid}>
-      {services.map(service => <article className={`catalog-card catalog-${service.id}`} key={service.id} aria-labelledby={`service-${service.id}-title`}>
+      {t.services.map(service => <article className={`catalog-card catalog-${service.id}`} key={service.id} aria-labelledby={`service-${service.id}-title`}>
         <div className="catalog-visual"><GraphiteCard category={service.category} title={service.cardTitle} foot={service.foot} /></div>
         <h3 id={`service-${service.id}-title`}>{service.title}</h3>
         <p>{service.description}</p>
@@ -78,11 +223,15 @@ function ServiceCatalog() {
         <span className="catalog-card-bottom">{service.label}</span>
       </article>)}
     </div>
-    <a className="catalog-back" href="#planes">Volver a elegir mi plan <span aria-hidden="true">↑</span></a>
+    <a className="catalog-back" href="#planes">{t.catalogBack} <span aria-hidden="true">↑</span></a>
   </section>
 }
 
 export function Precios() {
+  const locale = useLocale()
+  const t = useT(textos)
+  const { planes, reglas } = useT({ es: planesEs, en: planesEn })
+  const { faq } = useT({ es: faqEs, en: faqEn })
   const [annual, setAnnual] = useState(false)
   const { currency, chooseCurrency, rate, rateStatus } = usePricingCurrency()
   return <div className="pricing-page">
@@ -92,18 +241,18 @@ export function Precios() {
     </div>
     <div className="pricing-shell">
       <section className="hero" aria-labelledby="pricing-title">
-        <h1 id="pricing-title">Un plan para cada<br /><span>etapa de su negocio.</span></h1>
-        <p>Empiece con lo que necesita hoy. Combine sus servicios en un solo sistema y sume más cuando su negocio lo necesite.</p>
+        <h1 id="pricing-title">{t.heroTitle}</h1>
+        <p>{t.heroText}</p>
       </section>
       <section className="pricing" id="planes" aria-labelledby="plans-title">
         <div className="section-heading">
-          <div><h2 id="plans-title">Elija su punto de partida</h2><p>Sus servicios, a su ritmo. Precios transparentes en CRC o USD.</p></div>
+          <div><h2 id="plans-title">{t.plansTitle}</h2><p>{t.plansText}</p></div>
           <div className="billing">
-            <div className="seg" role="group" aria-label="Periodo de pago">
-              <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>Mensual</button>
-              <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>Anual <span>2 meses gratis</span></button>
+            <div className="seg" role="group" aria-label={t.periodo}>
+              <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>{t.mensual}</button>
+              <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>{t.anual} <span>{t.gratis}</span></button>
             </div>
-            <div className="seg currency" role="group" aria-label="Moneda">
+            <div className="seg currency" role="group" aria-label={t.moneda}>
               <button type="button" aria-pressed={currency === 'CRC'} onClick={() => chooseCurrency('CRC')}>CRC ₡</button>
               <button type="button" aria-pressed={currency === 'USD'} onClick={() => chooseCurrency('USD')}>USD $</button>
             </div>
@@ -114,65 +263,78 @@ export function Precios() {
             const price = planPrice(plan, currency, annual, rate)
             const count = plan.servicios!
             return <article className={`plan plan-${count}`} key={plan.id} aria-labelledby={`plan-${plan.id}-title`}>
-              <div className="plan-heading"><h3 id={`plan-${plan.id}-title`}>{plan.nombre}</h3>{plan.destacado && <span>Más elegido</span>}</div>
+              <div className="plan-heading"><h3 id={`plan-${plan.id}-title`}>{plan.nombre}</h3>{plan.destacado && <span>{t.masElegido}</span>}</div>
               <p className="plan-description">{plan.paraQuien}</p>
-              <div className="price">{price ? pricingMoney(price.monthly, price.currency) : 'A cotizar'}{price && <small>/mes · {price.currency}</small>}</div>
-              <p className="bill-note">{annual && price ? `${pricingMoney(price.yearly, price.currency)} ${price.currency} facturados al año` : `Facturación mensual en ${price?.currency ?? currency}`}
-                {price?.currency !== currency && <><br />{rateStatus === 'loading' ? 'Consultando conversión a colones…' : 'Conversión no disponible; precio en USD.'}</>}
+              <div className="price">{price ? pricingMoney(price.monthly, price.currency, locale) : t.aCotizar}{price && <small>{t.porMes} · {price.currency}</small>}</div>
+              <p className="bill-note">{annual && price ? `${pricingMoney(price.yearly, price.currency, locale)} ${price.currency} ${t.facturadosAlAnio}` : `${t.facturacionMensual} ${price?.currency ?? currency}`}
+                {price?.currency !== currency && <><br />{rateStatus === 'loading' ? t.consultando : t.sinConversion}</>}
               </p>
               <div className="plan-art">
-                <p>{count === 1 ? 'Elija el servicio que necesita' : `Combine ${count} servicios a su elección`}</p>
-                <ul className="service-stack" data-count={count} aria-label={`${count} ${count === 1 ? 'servicio' : 'servicios'} a su elección`}>
-                  {Array.from({ length: count }, (_, index) => <li className="service-card choice-card" key={index}><span className="sr-only">Servicio {index + 1} a su elección</span><GraphiteCard /></li>)}
+                <p>{count === 1 ? t.eligeUno : t.combina(count)}</p>
+                <ul className="service-stack" data-count={count} aria-label={t.aSuEleccion(count)}>
+                  {Array.from({ length: count }, (_, index) => <li className="service-card choice-card" key={index}><span className="sr-only">{t.servicioN(index + 1)}</span><GraphiteCard /></li>)}
                 </ul>
-                <a className="catalog-link" href="#servicios">Ver servicios disponibles <span aria-hidden="true">↓</span></a>
+                <a className="catalog-link" href="#servicios">{t.verServicios} <span aria-hidden="true">↓</span></a>
               </div>
               <Link className="button" to={plan.ctaRuta}>{plan.cta}<span aria-hidden="true">↗</span></Link>
-              <p className="includes">Lo que incluye su plan</p>
+              <PoliticasPlan />
+              <p className="includes">{t.incluye}</p>
               <ul className="features">{plan.incluye.map(feature => <li key={feature}><svg viewBox="0 0 16 18" aria-hidden="true"><path d="m2 9 4 4 8-9" /></svg><span>{feature}</span></li>)}</ul>
             </article>
           })}
         </div>
-        <div className="billing-terms" aria-label="Condiciones de facturación y pagos">
+        <div className="billing-terms" aria-label={t.condiciones}>
           <div className="billing-terms-grid">
-            <div>
-              <h3>Impuestos e implementación</h3>
+            <Link className="billing-policy-link" to="/terms#precios-y-pagos">
+              <span className="billing-policy-head">
+                <span>{t.impuestos}</span>
+                <span aria-hidden="true">↗</span>
+              </span>
               <p>{reglas.iva} {reglas.implementacionUnica}</p>
-            </div>
-            <div>
-              <h3>Entrega y métodos de pago</h3>
+              <span className="billing-policy-cta">{t.verTerminos}</span>
+            </Link>
+            <Link className="billing-policy-link" to="/terms#entrega">
+              <span className="billing-policy-head">
+                <span>{t.entregaPagos}</span>
+                <span aria-hidden="true">↗</span>
+              </span>
               <p>{reglas.entrega} {reglas.pagos}</p>
-            </div>
-            <div>
-              <h3>Cancelación y reembolsos</h3>
-              <p>{reglas.cancelacion} El cobro recurrente solo inicia tras aprobar su propuesta.</p>
-            </div>
+              <span className="billing-policy-cta">{t.verEntrega}</span>
+            </Link>
+            <Link className="billing-policy-link" to="/refunds">
+              <span className="billing-policy-head">
+                <span>{t.cancelacion}</span>
+                <span aria-hidden="true">↗</span>
+              </span>
+              <p>{reglas.cancelacion} {t.cobroRecurrente}</p>
+              <span className="billing-policy-cta">{t.verReembolsos}</span>
+            </Link>
           </div>
           <div className="billing-terms-foot">
-            <ul className="payment-badges" aria-label="Métodos de pago aceptados">
-              {contacto.metodosPago.map(metodo => <li key={metodo}>{metodo}</li>)}
-              <li>Cifrado HTTPS / PCI-DSS</li>
-            </ul>
-            <nav aria-label="Políticas de facturación" className="billing-legal-links">
-              <Link to="/reembolsos">Política de reembolsos</Link>
-              <Link to="/terminos">Términos del servicio</Link>
-              <Link to="/contacto">Soporte de facturación</Link>
+            <p className="payment-methods-line" aria-label={t.metodos}>
+              {contacto.metodosPago.join(' · ')} · {t.cifrado}
+            </p>
+            <nav aria-label={t.politicas} className="policy-links-bar">
+              <Link to="/terms">{t.terminos}</Link>
+              <Link to="/refunds">{t.reembolsos}</Link>
+              <Link to="/privacy">{t.privacidad}</Link>
+              <Link to="/contact">{t.soporte}</Link>
             </nav>
           </div>
         </div>
-        <p className="sr-only" role="status">Pago {annual ? 'anual' : 'mensual'}. {currency === 'CRC' && rateStatus !== 'ready' ? 'Primer plan en dólares; otros planes en colones.' : `Precios en ${currency === 'CRC' ? 'colones' : 'dólares'}.`}</p>
+        <p className="sr-only" role="status">{t.estado(annual, currency, currency === 'CRC' && rateStatus !== 'ready')}</p>
       </section>
       <section className="custom" aria-labelledby="custom-title">
-        <div className="custom-copy"><span className="custom-type">A la medida · Desde ₡250.000 CRC/mes</span><h2 id="custom-title">Su negocio no cabe<br />en un plan. <em>Lo entendemos.</em></h2><p>Una solución empresarial diseñada alrededor de sus procesos, su equipo y sus objetivos, con alcance, cronograma e inversión definidos por escrito antes de iniciar.</p><Link className="button proposal-button" to="/comenzar?plan=medida">Diseñemos su solución <span aria-hidden="true">↗</span></Link></div>
+        <div className="custom-copy"><span className="custom-type">{t.customType}</span><h2 id="custom-title">{t.customTitle}</h2><p>{t.customText}</p><Link className="button proposal-button" to="/get-started?plan=medida">{t.customCta} <span aria-hidden="true">↗</span></Link><PoliticasPlan /></div>
         <div className="premium-art" aria-hidden="true"><div className="premium-card">
           <span className="premium-brand">SoftRent <span>Premium</span></span>
           <img src={symbol} width="80" height="80" alt="" />
-          <span className="premium-signature">A la medida<span>Diseñado para su negocio</span></span>
+          <span className="premium-signature">{t.premiumSignature}<span>{t.premiumSub}</span></span>
         </div></div>
-        <div className="custom-details"><p>Una propuesta personalizada.</p><ul><li>Todos sus servicios en un solo sistema</li><li>Integraciones especiales</li><li>Varios departamentos o sucursales</li><li>Acompañamiento dedicado</li></ul><span>Conversaciones · Agenda · Cobros · Facturación</span></div>
+        <div className="custom-details"><p>{t.customDetailsTitle}</p><ul>{t.customDetails.map(d => <li key={d}>{d}</li>)}</ul><span>{t.customFoot}</span></div>
       </section>
       <ServiceCatalog />
-      {/* Las mismas preguntas van al JSON-LD FAQPage de /precios. */}
+      {/* Las mismas preguntas van al JSON-LD FAQPage de /pricing. */}
       <div className="pricing-faq" data-theme="dark">
         <PreguntasLista preguntas={faq} />
       </div>

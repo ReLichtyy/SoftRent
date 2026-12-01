@@ -12,6 +12,37 @@
     <title>SoftRent</title>
     <!-- seo:end -->
     <script>
+      // Idioma (src/i18n/locale.ts), antes de pintar: respeta el que el
+      // visitante eligió con el selector; si no eligió y su navegador no
+      // está en español, lo lleva a /en. Un enlace directo a /en se
+      // respeta, y los rastreadores no se redirigen (cada idioma se
+      // indexa con su propia URL y hreflang).
+      ;(function () {
+        try {
+          var p = location.pathname
+          if (/^\/(app|admin)(\/|$)/.test(p)) return
+          var en = p === '/en' || p.indexOf('/en/') === 0
+          var s = null
+          try {
+            s = localStorage.getItem('softrent-lang')
+          } catch (e) {
+            /* sin localStorage se decide por el navegador */
+          }
+          if (s !== 'es' && s !== 'en') {
+            if (en || /bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent)) return
+            var l = ((navigator.languages && navigator.languages[0]) || navigator.language || 'es').toLowerCase()
+            if (l.indexOf('es') === 0) return
+            s = 'en'
+          }
+          var q = location.search + location.hash
+          if (s === 'en' && !en) location.replace('/en' + (p === '/' ? '' : p) + q)
+          else if (s === 'es' && en) location.replace((p.slice(3) || '/') + q)
+        } catch (e) {
+          /* si algo falla, se queda en la página pedida */
+        }
+      })()
+    </script>
+    <script>
       // Tema oscuro por defecto; solo respeta el claro si el usuario
       // lo eligió y quedó guardado (evita el destello al primer render).
       ;(function () {

@@ -20,11 +20,11 @@ type NavItem = {
 }
 
 const adminNav: NavItem[] = [
-  { to: '/admin/clientes', label: 'Clientes', icon: Buildings },
+  { to: '/admin/clients', label: 'Clientes', icon: Buildings },
   { to: '/admin/onboarding', label: 'Onboarding', icon: CheckCircle },
-  { to: '/admin/plantillas', label: 'Plantillas', icon: SquaresFour },
-  { to: '/admin/flujos', label: 'Flujos', icon: Pulse },
-  { to: '/admin/consumo', label: 'Consumo', icon: Gauge },
+  { to: '/admin/templates', label: 'Plantillas', icon: SquaresFour },
+  { to: '/admin/workflows', label: 'Flujos', icon: Pulse },
+  { to: '/admin/usage', label: 'Consumo', icon: Gauge },
   { to: '/admin/briefs', label: 'Briefs', icon: FileText },
 ]
 
@@ -35,7 +35,7 @@ export function AdminLayout() {
     <div className="flex min-h-[100dvh] flex-col bg-bg text-ink">
       <header className="sticky top-0 z-40 border-b border-border bg-bg">
         <Container className="flex h-16 items-center justify-between gap-3">
-          <Link to="/admin/clientes" className="flex min-w-0 items-center gap-2.5">
+          <Link to="/admin/clients" className="flex min-w-0 items-center gap-2.5">
             <span
               aria-hidden="true"
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-surface-inverse text-ink-inverse"

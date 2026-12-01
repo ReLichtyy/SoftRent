@@ -244,7 +244,7 @@ export default function Producto() {
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Button href={demoCitas!.demoUrl!}>Ver demo en vivo</Button>
-              <LinkButton to="/comenzar?demo=citas" variant="secondary">
+              <LinkButton to="/get-started?demo=citas" variant="secondary">
                 Comenzar con Citas
               </LinkButton>
             </div>

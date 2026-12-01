@@ -2,7 +2,7 @@ import type { DemoId, PreguntaFrecuente, SolucionNicho } from './types'
 
 /*
  * Industrias: fuente única de /industrias y de la página de cada una
- * (/industrias/<slug>).
+ * (/industries/<slug>).
  *
  * Cada industria es la búsqueda de un tipo de negocio ("sistema de citas
  * para barberías", "pedidos por WhatsApp para restaurantes"). Su página
@@ -12,7 +12,10 @@ import type { DemoId, PreguntaFrecuente, SolucionNicho } from './types'
  */
 
 export type Industria = {
-  slug: DemoId
+  /** URL de la página (/industries/<slug>). */
+  slug: string
+  /** Demo del paquete de esta industria (demos.ts). */
+  demo: DemoId
   /** Nombre corto, para tarjetas y migas de pan. */
   nombre: string
   /** Nicho de soluciones.ts cuyas soluciones muestra la página. */
@@ -33,7 +36,8 @@ export type Industria = {
 
 export const industrias: Industria[] = [
   {
-    slug: 'citas',
+    slug: 'appointments',
+    demo: 'citas',
     nombre: 'Citas',
     nicho: 'reservas',
     descripcion:
@@ -70,7 +74,8 @@ export const industrias: Industria[] = [
     ],
   },
   {
-    slug: 'pedidos',
+    slug: 'orders',
+    demo: 'pedidos',
     nombre: 'Pedidos',
     nicho: 'pedidos',
     descripcion:
@@ -107,7 +112,8 @@ export const industrias: Industria[] = [
     ],
   },
   {
-    slug: 'servicios',
+    slug: 'services',
+    demo: 'servicios',
     nombre: 'Servicios',
     nicho: 'servicios',
     descripcion: 'Visitas técnicas con fecha, técnico y estado. Su cliente sabe cuándo lo atienden.',

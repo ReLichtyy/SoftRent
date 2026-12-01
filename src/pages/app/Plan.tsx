@@ -65,7 +65,7 @@ export function AppPlan() {
             siguiente mes.
           </p>
         </div>
-        <LinkButton to="/precios" variant="secondary" className="shrink-0">
+        <LinkButton to="/pricing" variant="secondary" className="shrink-0">
           Comparar planes
         </LinkButton>
       </Card>

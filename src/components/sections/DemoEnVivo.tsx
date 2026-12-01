@@ -8,6 +8,7 @@ import {
 import {
   ArrowClockwise,
   ArrowSquareOut,
+  ArrowUpRight,
   ChatsCircle,
   Check,
   Desktop,
@@ -15,8 +16,11 @@ import {
   LockSimple,
   Sparkle,
 } from '@phosphor-icons/react'
+import { Link } from '../../i18n/Link'
 import { Button } from '../ui/Button'
-import { demos } from '../../content/demos'
+import { demos as demosEs } from '../../content/demos'
+import { demos as demosEn } from '../../content/en/demos'
+import { useLocale } from '../../i18n/useLocale'
 import type { DemoId } from '../../content/types'
 import { demoIcon } from '../../lib/demo-icons'
 import { cn } from '../../lib/cn'
@@ -40,14 +44,73 @@ type Dispositivo = 'desktop' | 'mobile'
  * solo en esta sección (todavía sin contenido). */
 const CHATBOT = 'chatbot'
 type Pestana = DemoId | typeof CHATBOT
-const pestanas: Pestana[] = [...demos.map((d) => d.id), CHATBOT]
+const pestanas: Pestana[] = [...demosEs.map((d) => d.id), CHATBOT]
 
 const dispositivos = [
-  { id: 'desktop', label: 'Escritorio', Icono: Desktop },
-  { id: 'mobile', label: 'Móvil', Icono: DeviceMobile },
+  { id: 'desktop', label: 'Escritorio', en: 'Desktop', Icono: Desktop },
+  { id: 'mobile', label: 'Móvil', en: 'Mobile', Icono: DeviceMobile },
 ] as const
 
-const publicada = (d: (typeof demos)[number]) =>
+const TEXTOS = {
+  es: {
+    enVivo: 'Demo en vivo',
+    titulo: 'Pruebe el sistema real, aquí mismo.',
+    sub: 'No es un video: navegue la demo dentro de la página o ábrala completa en otra pestaña.',
+    tamano: 'Tamaño de la vista previa',
+    sistemas: 'Sistemas',
+    bajoPedido: 'Bajo pedido',
+    chatbot: 'ChatBot de Prueba',
+    pruebe: 'Pruebe esto',
+    completo: 'Recorrido completo',
+    de: (a: number, b: number) => `${a} de ${b}`,
+    recargarDemo: 'Recargar la demo',
+    recargar: 'Recargar',
+    abrirNueva: 'Abrir la demo en una pestaña nueva',
+    abrirNuevaCorto: 'Abrir en pestaña nueva',
+    iframe: (n: string) => `Demo en vivo de ${n}`,
+    cargandoDemo: 'Cargando la demo',
+    cargando: (n: string) => `Cargando ${n}…`,
+    captura: (n: string) => `Captura de ${n}`,
+    mejor: 'Esta demo se abre mejor en su propia pestaña.',
+    completa: 'Abrir en pantalla completa',
+    guiada: (n: string) => `Demostración guiada de ${n}`,
+    modulo: 'Este módulo se configura según el catálogo y flujo de su negocio.',
+    pedirGuiada: 'Solicitar demostración guiada',
+    asistente: 'Asistente interactivo disponible',
+    asistenteTexto: 'Puede probar nuestro asistente de atención ahora mismo desde el botón «¿Tiene una pregunta?» en la esquina inferior derecha de esta pantalla.',
+    sinVer: ', sin ver',
+  },
+  en: {
+    enVivo: 'Live demo',
+    titulo: 'Try the real system, right here.',
+    sub: 'It’s not a video: browse the demo inside the page or open it in full in another tab.',
+    tamano: 'Preview size',
+    sistemas: 'Systems',
+    bajoPedido: 'On request',
+    chatbot: 'Test ChatBot',
+    pruebe: 'Try this',
+    completo: 'Walkthrough complete',
+    de: (a: number, b: number) => `${a} of ${b}`,
+    recargarDemo: 'Reload the demo',
+    recargar: 'Reload',
+    abrirNueva: 'Open the demo in a new tab',
+    abrirNuevaCorto: 'Open in new tab',
+    iframe: (n: string) => `Live demo of ${n}`,
+    cargandoDemo: 'Loading the demo',
+    cargando: (n: string) => `Loading ${n}…`,
+    captura: (n: string) => `Screenshot of ${n}`,
+    mejor: 'This demo works best in its own tab.',
+    completa: 'Open full screen',
+    guiada: (n: string) => `Guided demo of ${n}`,
+    modulo: 'This module is configured around your business’s catalog and workflow.',
+    pedirGuiada: 'Request a guided demo',
+    asistente: 'Interactive assistant available',
+    asistenteTexto: 'You can try our customer service assistant right now from the “Have a question?” button in the bottom-right corner of this screen.',
+    sinVer: ', not viewed',
+  },
+}
+
+const publicada = (d: (typeof demosEs)[number]) =>
   d.estado === 'publicada' && d.demoUrl !== null
 
 /** Sigue el ancho de un elemento con ResizeObserver. */
@@ -72,6 +135,9 @@ export function DemoEnVivo({
 }: {
   demoInicial?: DemoId
 }) {
+  const locale = useLocale()
+  const t = TEXTOS[locale]
+  const demos = locale === 'en' ? demosEn : demosEs
   const uid = useId()
   const titleId = `${uid}-titulo`
   const panelId = `${uid}-panel`
@@ -212,7 +278,7 @@ export function DemoEnVivo({
         <header className="max-w-[600px]">
           <p className="flex items-center gap-2 text-eyebrow uppercase text-ink-muted">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand" />
-            Demo en vivo
+            {t.enVivo}
           </p>
           <h1
             id={titleId}
@@ -221,21 +287,20 @@ export function DemoEnVivo({
               angosto ? 'text-display-sm' : 'text-display-md',
             )}
           >
-            Pruebe el sistema real, aquí mismo.
+            {t.titulo}
           </h1>
           <p className="mt-3 text-base leading-relaxed text-pretty text-ink-muted">
-            No es un video: navegue la demo dentro de la página o ábrala
-            completa en otra pestaña.
+            {t.sub}
           </p>
         </header>
 
         {!angosto && enVivo && !chat && (
           <div
             role="group"
-            aria-label="Tamaño de la vista previa"
+            aria-label={t.tamano}
             className="inline-flex gap-0.5 rounded-sm border border-border bg-surface-sunken p-1"
           >
-            {dispositivos.map(({ id, label, Icono }) => {
+            {dispositivos.map(({ id, label, en, Icono }) => {
               const activo = dispositivo === id
               return (
                 <button
@@ -251,7 +316,7 @@ export function DemoEnVivo({
                   )}
                 >
                   <Icono className="h-4 w-4" aria-hidden="true" />
-                  {label}
+                  {locale === 'en' ? en : label}
                 </button>
               )
             })}
@@ -262,7 +327,7 @@ export function DemoEnVivo({
       <div
         ref={tabsRef}
         role="tablist"
-        aria-label="Sistemas"
+        aria-label={t.sistemas}
         onKeyDown={onTabsKey}
         className="mt-8 flex gap-6 overflow-x-auto border-b border-border"
       >
@@ -290,7 +355,7 @@ export function DemoEnVivo({
               {d.nombre.replace(/^SoftRent\s+/, '')}
               {!publicada(d) && (
                 <span className="rounded-full bg-surface-sunken px-2 py-px text-[11px] font-medium text-ink-muted">
-                  Bajo pedido
+                  {t.bajoPedido}
                 </span>
               )}
               {!sel && !vistas.includes(d.id) && <PuntoNuevo />}
@@ -320,7 +385,7 @@ export function DemoEnVivo({
             weight={chat ? 'fill' : 'regular'}
             aria-hidden="true"
           />
-          ChatBot de Prueba
+          {t.chatbot}
           {!chat && !vistas.includes(CHATBOT) && <PuntoNuevo />}
         </button>
       </div>
@@ -339,15 +404,15 @@ export function DemoEnVivo({
           <div className="mb-4 flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-4">
               <h2 className="text-heading-sm text-ink">
-                Pruebe esto
+                {t.pruebe}
               </h2>
               <p
                 aria-live="polite"
                 className="text-xs font-medium tabular-nums text-ink-muted"
               >
                 {hechos.length === recorrido.length
-                  ? 'Recorrido completo'
-                  : `${hechos.length} de ${recorrido.length}`}
+                  ? t.completo
+                  : t.de(hechos.length, recorrido.length)}
               </p>
             </div>
             <ol className="grid gap-2 sm:grid-cols-3">
@@ -421,8 +486,8 @@ export function DemoEnVivo({
                     <button
                       type="button"
                       onClick={recargar}
-                      aria-label="Recargar la demo"
-                      title="Recargar"
+                      aria-label={t.recargarDemo}
+                      title={t.recargar}
                       className="grid h-7 w-7 place-items-center rounded-xs text-ink-muted transition-colors duration-[var(--duration-fast)] hover:bg-border hover:text-ink"
                     >
                       <ArrowClockwise className="h-4 w-4" aria-hidden="true" />
@@ -432,8 +497,8 @@ export function DemoEnVivo({
                     href={demo.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Abrir la demo en una pestaña nueva"
-                    title="Abrir en pestaña nueva"
+                    aria-label={t.abrirNueva}
+                    title={t.abrirNuevaCorto}
                     className="grid h-7 w-7 place-items-center rounded-xs text-ink-muted transition-colors duration-[var(--duration-fast)] hover:bg-border hover:text-ink"
                   >
                     <ArrowSquareOut className="h-4 w-4" aria-hidden="true" />
@@ -448,7 +513,7 @@ export function DemoEnVivo({
                 <iframe
                   key={`${demo.id}-${recargas}`}
                   src={demo.demoUrl}
-                  title={`Demo en vivo de ${demo.nombre}`}
+                  title={t.iframe(demo.nombre)}
                   loading="lazy"
                   onLoad={() => {
                     window.clearTimeout(timer.current)
@@ -469,7 +534,7 @@ export function DemoEnVivo({
                   aria-live="polite"
                   className="absolute inset-0 flex flex-col gap-3.5 bg-surface p-6"
                 >
-                  <span className="sr-only">Cargando la demo</span>
+                  <span className="sr-only">{t.cargandoDemo}</span>
                   <div aria-hidden="true" className="flex items-center justify-between">
                     <div className="h-5 w-[120px] animate-pulse rounded-sm bg-surface-sunken" />
                     <div className="h-7 w-[84px] animate-pulse rounded-sm bg-surface-sunken" />
@@ -486,7 +551,7 @@ export function DemoEnVivo({
                   </div>
                   <div aria-hidden="true" className="flex-1 animate-pulse rounded-md bg-surface-sunken" />
                   <p className="absolute inset-x-0 bottom-5 text-center text-xs font-medium text-ink-muted">
-                    Cargando {demo.nombre}…
+                    {t.cargando(demo.nombre)}
                   </p>
                 </div>
               )}
@@ -496,7 +561,7 @@ export function DemoEnVivo({
                   {demo.captura ? (
                     <img
                       src={demo.captura}
-                      alt={`Captura de ${demo.nombre}`}
+                      alt={t.captura(demo.nombre)}
                       className="h-full w-full object-cover object-top"
                     />
                   ) : (
@@ -505,14 +570,14 @@ export function DemoEnVivo({
                   <div className="pointer-events-none absolute inset-0 grid place-items-center bg-scrim p-5">
                     <div className="pointer-events-auto flex max-w-[320px] flex-col items-center gap-3.5 rounded-md border border-border bg-surface px-[22px] py-5 text-center shadow-md">
                       <p className="text-sm text-ink-muted">
-                        Esta demo se abre mejor en su propia pestaña.
+                        {t.mejor}
                       </p>
                       <Button
                         href={demo.demoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Abrir en pantalla completa
+                        {t.completa}
                         <ArrowSquareOut className="h-4 w-4" aria-hidden="true" />
                       </Button>
                     </div>
@@ -527,12 +592,18 @@ export function DemoEnVivo({
                       <IconoDemo className="h-[22px] w-[22px]" aria-hidden="true" />
                     </span>
                     <p className="text-[15px] font-semibold text-ink">
-                      Demostración guiada de {demo.nombre}
+                      {t.guiada(demo.nombre)}
                     </p>
                     <p className="text-sm text-ink-muted">
-                      Este módulo se configura según el catálogo y flujo de su negocio. Solicite una
-                      demostración guiada en /comenzar para verlo adaptado a su operación.
+                      {t.modulo}
                     </p>
+                    <Link
+                      to={demo.cta}
+                      className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                    >
+                      {t.pedirGuiada}
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
                   </div>
                 </div>
               )}
@@ -557,10 +628,9 @@ export function DemoEnVivo({
             <span className="grid h-11 w-11 place-items-center rounded-full border border-border bg-surface text-accent-text">
               <ChatsCircle className="h-[22px] w-[22px]" aria-hidden="true" />
             </span>
-            <p className="text-[15px] font-semibold text-ink">Asistente interactivo disponible</p>
+            <p className="text-[15px] font-semibold text-ink">{t.asistente}</p>
             <p className="text-sm text-ink-muted">
-              Puede probar nuestro asistente de atención ahora mismo desde el botón «¿Tiene una
-              pregunta?» en la esquina inferior derecha de esta pantalla.
+              {t.asistenteTexto}
             </p>
           </div>
         </div>
@@ -571,6 +641,7 @@ export function DemoEnVivo({
 
 /** Punto de marca que late para invitar a abrir una pestaña nueva. */
 function PuntoNuevo() {
+  const sinVer = TEXTOS[useLocale()].sinVer
   return (
     <span className="relative flex h-2 w-2 flex-none">
       <span
@@ -578,7 +649,7 @@ function PuntoNuevo() {
         className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-60"
       />
       <span aria-hidden="true" className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
-      <span className="sr-only">, sin ver</span>
+      <span className="sr-only">{sinVer}</span>
     </span>
   )
 }

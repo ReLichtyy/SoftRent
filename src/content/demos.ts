@@ -36,7 +36,7 @@ export const demos: Demo[] = [
       'Agenda dentro del horario realmente disponible',
     ],
     planRecomendado: 'crecimiento',
-    cta: '/comenzar?demo=citas',
+    cta: '/get-started?demo=citas',
   },
   {
     id: 'pedidos',
@@ -61,7 +61,7 @@ export const demos: Demo[] = [
       'Lee el comprobante de SINPE y lo deja listo para revisar',
     ],
     planRecomendado: 'crecimiento',
-    cta: '/comenzar?demo=pedidos',
+    cta: '/get-started?demo=pedidos',
   },
   {
     id: 'servicios',
@@ -86,7 +86,7 @@ export const demos: Demo[] = [
       'Resume la semana en lenguaje claro',
     ],
     planRecomendado: 'pro',
-    cta: '/comenzar?demo=servicios',
+    cta: '/get-started?demo=servicios',
   },
 ]
 

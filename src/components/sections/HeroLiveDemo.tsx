@@ -12,6 +12,7 @@ import { Badge } from '../ui/Badge'
 import { cn } from '../../lib/cn'
 import { HeroAsk } from './HeroAsk'
 import '../../styles/hero-demo.css'
+import { useLocale } from '../../i18n/useLocale'
 
 /* Demo interactivo del hero: una ventana del producto que el visitante
  * puede recorrer. Vocabulario estándar a propósito — negocio, servicio,
@@ -34,74 +35,189 @@ type Cita = {
   nueva?: boolean
 }
 
-const SALUDO = '¡Hola! Soy el asistente de citas del negocio. ¿En qué le ayudo?'
+/* Textos del demo en los dos idiomas. Los chips se comparan por su
+ * texto, así que cada idioma lleva los suyos completos. */
+const TEXTOS = {
+  es: {
+    SALUDO: '¡Hola! Soy el asistente de citas del negocio. ¿En qué le ayudo?',
+    CHIP_CITA: 'Agendar una cita',
+    CHIP_HORARIOS: 'Ver horarios',
+    CHIP_AGENDA: 'Ver en la agenda',
+    CHIP_OTRA: 'Agendar otra cita',
+    CHIP_REPETIR: 'Repetir demo',
+    /* Guion del arranque: la conversación ya completa, como una sesión
+     * real que el visitante encuentra en curso. */
+    GUION_CLIENTE_1: 'Hola, quiero agendar una cita',
+    GUION_CONFIRMACION: 'Listo. Su cita de servicio principal quedó agendada para mañana a las 10:30. Le enviaré el recordatorio por WhatsApp.',
+    SERVICIOS: [
+      { etiqueta: 'Servicio principal · 45 min', nombre: 'Servicio principal' },
+      { etiqueta: 'Servicio adicional · 30 min', nombre: 'Servicio adicional' },
+    ],
+    vistas: [
+      { id: 'preguntar', icono: Sparkle, etiqueta: 'Preguntar' },
+      { id: 'inicio', icono: HouseSimple, etiqueta: 'Inicio' },
+      { id: 'chat', icono: ChatsCircle, etiqueta: 'Chat' },
+      { id: 'agenda', icono: CalendarBlank, etiqueta: 'Agenda' },
+      { id: 'clientes', icono: Users, etiqueta: 'Clientes' },
+    ] as const,
+    principal: 'Servicio principal',
+    adicional: 'Servicio adicional',
+    dias: [
+      { id: 'hoy', corto: 'Hoy' },
+      { id: 'manana', corto: 'Mañana' },
+      { id: 'lun', corto: 'Lun 5' },
+      { id: 'mar', corto: 'Mar 6' },
+    ],
+    clientesBase: [
+      { nombre: 'Carlos Rojas', iniciales: 'CR', estado: 'Frecuente', ultima: '26 sept', proxima: 'Hoy · 09:30' },
+      { nombre: 'Paula Méndez', iniciales: 'PM', estado: 'Nueva', ultima: '29 sept', proxima: 'Lunes · 10:00' },
+      { nombre: 'Jorge Vindas', iniciales: 'JV', estado: 'Frecuente', ultima: '20 sept', proxima: 'Hoy · 14:00' },
+      { nombre: 'Andrea Solano', iniciales: 'AS', estado: 'Frecuente', ultima: '1 oct', proxima: 'Hoy · 16:30' },
+    ],
+    queServicio: 'Con gusto. ¿Qué servicio necesita?',
+    horasManana: (a: string, b: string) => `Perfecto. Para mañana tengo libre ${a} y ${b}. ¿Cuál le viene mejor?`,
+    clienteManana: 'Mañana 10:30',
+    mananaPrefijo: 'Mañana ',
+    agendadaSistema: 'Cita agendada · visible en la Agenda',
+    horariosRespuesta: 'Claro. Mañana tengo libre 10:30 y 15:00; el lunes, 9:00 y 16:00.',
+    confirmacion: (servicio: string, hora: string) =>
+      `Listo. Su cita de ${servicio.toLowerCase()} quedó agendada para mañana a las ${hora}. Le enviaré el recordatorio por WhatsApp.`,
+    descPreguntar: 'Consulta tus datos',
+    descChat: 'Atiende a tus clientes',
+    descAgenda: 'Organiza cada cita',
+    preguntarIa: 'Preguntar a la IA',
+    novedad: 'Nueva actividad disponible',
+    suNegocio: 'Su Negocio',
+    panelCitas: 'Panel de citas · demo',
+    demoInteractiva: 'Demo interactiva',
+    pruebaIa: 'Prueba la IA de SoftRent',
+    vistasDemo: 'Vistas del demo',
+    enLinea: 'WhatsApp · en línea',
+    conversacion: 'Conversación con el asistente',
+    rapidas: 'Respuestas rápidas',
+    respondiendo: 'Asistente IA respondiendo por usted',
+    buenasTardes: 'Buenas tardes',
+    citasHoy: 'Citas de hoy',
+    ocupacion: 'Ocupación',
+    nuevosClientes: 'Nuevos clientes',
+    iaAgendo: 'La IA agendó una cita',
+    proximas: 'Próximas citas',
+    agendadaIa: 'Agendada por IA',
+    citasAparecen: 'Las citas que la IA agenda en el chat aparecen aquí al',
+    citaDe: (servicio: string) => `Cita de ${servicio.toLowerCase()} · mañana`,
+    manana: 'Mañana',
+    pie: 'Demo en vivo: pregúntele al sistema, responda en el chat o explore el panel.',
+    manana2: 'mañana',
+    exito: 'Cita agendada con éxito',
+    instante: 'instante.',
+  },
+  en: {
+    SALUDO: 'Hi! I’m the business’s booking assistant. How can I help you?',
+    CHIP_CITA: 'Book an appointment',
+    CHIP_HORARIOS: 'See times',
+    CHIP_AGENDA: 'See it on the calendar',
+    CHIP_OTRA: 'Book another appointment',
+    CHIP_REPETIR: 'Replay demo',
+    GUION_CLIENTE_1: 'Hi, I’d like to book an appointment',
+    GUION_CONFIRMACION: 'Done. Your main service appointment is booked for tomorrow at 10:30. I’ll send you a reminder on WhatsApp.',
+    SERVICIOS: [
+      { etiqueta: 'Main service · 45 min', nombre: 'Main service' },
+      { etiqueta: 'Add-on service · 30 min', nombre: 'Add-on service' },
+    ],
+    vistas: [
+      { id: 'preguntar', icono: Sparkle, etiqueta: 'Ask' },
+      { id: 'inicio', icono: HouseSimple, etiqueta: 'Home' },
+      { id: 'chat', icono: ChatsCircle, etiqueta: 'Chat' },
+      { id: 'agenda', icono: CalendarBlank, etiqueta: 'Calendar' },
+      { id: 'clientes', icono: Users, etiqueta: 'Customers' },
+    ] as const,
+    principal: 'Main service',
+    adicional: 'Add-on service',
+    dias: [
+      { id: 'hoy', corto: 'Today' },
+      { id: 'manana', corto: 'Tomorrow' },
+      { id: 'lun', corto: 'Mon 5' },
+      { id: 'mar', corto: 'Tue 6' },
+    ],
+    clientesBase: [
+      { nombre: 'Carlos Rojas', iniciales: 'CR', estado: 'Regular', ultima: 'Sep 26', proxima: 'Today · 09:30' },
+      { nombre: 'Paula Méndez', iniciales: 'PM', estado: 'New', ultima: 'Sep 29', proxima: 'Monday · 10:00' },
+      { nombre: 'Jorge Vindas', iniciales: 'JV', estado: 'Regular', ultima: 'Sep 20', proxima: 'Today · 14:00' },
+      { nombre: 'Andrea Solano', iniciales: 'AS', estado: 'Regular', ultima: 'Oct 1', proxima: 'Today · 16:30' },
+    ],
+    queServicio: 'Happy to help. Which service do you need?',
+    horasManana: (a: string, b: string) => `Perfect. Tomorrow I have ${a} and ${b} open. Which works best for you?`,
+    clienteManana: 'Tomorrow 10:30',
+    mananaPrefijo: 'Tomorrow ',
+    agendadaSistema: 'Appointment booked · visible on the Calendar',
+    horariosRespuesta: 'Sure. Tomorrow I have 10:30 and 15:00 open; on Monday, 9:00 and 16:00.',
+    confirmacion: (servicio: string, hora: string) =>
+      `Done. Your ${servicio.toLowerCase()} appointment is booked for tomorrow at ${hora}. I’ll send you a reminder on WhatsApp.`,
+    descPreguntar: 'Query your data',
+    descChat: 'Serve your customers',
+    descAgenda: 'Organize every appointment',
+    preguntarIa: 'Ask the AI',
+    novedad: 'New activity available',
+    suNegocio: 'Your Business',
+    panelCitas: 'Appointments dashboard · demo',
+    demoInteractiva: 'Interactive demo',
+    pruebaIa: 'Try SoftRent’s AI',
+    vistasDemo: 'Demo views',
+    enLinea: 'WhatsApp · online',
+    conversacion: 'Conversation with the assistant',
+    rapidas: 'Quick replies',
+    respondiendo: 'AI assistant replying for you',
+    buenasTardes: 'Good afternoon',
+    citasHoy: 'Today’s appointments',
+    ocupacion: 'Occupancy',
+    nuevosClientes: 'New customers',
+    iaAgendo: 'The AI booked an appointment',
+    proximas: 'Upcoming appointments',
+    agendadaIa: 'Booked by AI',
+    citasAparecen: 'Appointments the AI books in the chat show up here',
+    citaDe: (servicio: string) => `${servicio} appointment · tomorrow`,
+    manana: 'Tomorrow',
+    pie: 'Live demo: ask the system, reply in the chat or explore the dashboard.',
+    manana2: 'tomorrow',
+    exito: 'Appointment booked successfully',
+    instante: 'instantly.',
+  },
+}
 
-const CHIP_CITA = 'Agendar una cita'
-const CHIP_HORARIOS = 'Ver horarios'
-const CHIP_AGENDA = 'Ver en la agenda'
-const CHIP_OTRA = 'Agendar otra cita'
-const CHIP_REPETIR = 'Repetir demo'
-
-/* Guion del arranque: la conversación ya completa, como una sesión
- * real que el visitante encuentra en curso — la IA saluda, el cliente
- * pide la cita y queda agendada. Después, el visitante toma el control. */
-const GUION_CLIENTE_1 = 'Hola, quiero agendar una cita'
-const GUION_CONFIRMACION = 'Listo. Su cita de servicio principal quedó agendada para mañana a las 10:30. Le enviaré el recordatorio por WhatsApp.'
-
-const SERVICIOS = [
-  { etiqueta: 'Servicio principal · 45 min', nombre: 'Servicio principal' },
-  { etiqueta: 'Servicio adicional · 30 min', nombre: 'Servicio adicional' },
-]
+type Textos = (typeof TEXTOS)['es'] | (typeof TEXTOS)['en']
 
 const HORAS = ['10:30', '15:00']
 
-const vistas = [
-  { id: 'preguntar', icono: Sparkle, etiqueta: 'Preguntar' },
-  { id: 'inicio', icono: HouseSimple, etiqueta: 'Inicio' },
-  { id: 'chat', icono: ChatsCircle, etiqueta: 'Chat' },
-  { id: 'agenda', icono: CalendarBlank, etiqueta: 'Agenda' },
-  { id: 'clientes', icono: Users, etiqueta: 'Clientes' },
-] as const
-
-const agendaBase: Record<string, Cita[]> = {
-  hoy: [
-    { hora: '09:30', cliente: 'Carlos Rojas', iniciales: 'CR', servicio: 'Servicio principal', profesional: 'Ana Torres' },
-    { hora: '11:00', cliente: 'Paula Méndez', iniciales: 'PM', servicio: 'Servicio adicional', profesional: 'Luis Ramírez' },
-    { hora: '14:00', cliente: 'Jorge Vindas', iniciales: 'JV', servicio: 'Servicio principal', profesional: 'Ana Torres' },
-    { hora: '16:30', cliente: 'Andrea Solano', iniciales: 'AS', servicio: 'Servicio adicional', profesional: 'Ana Torres' },
-  ],
-  manana: [
-    { hora: '09:00', cliente: 'Sofía Chaves', iniciales: 'SC', servicio: 'Servicio principal', profesional: 'Luis Ramírez' },
-    { hora: '13:00', cliente: 'Marco Díaz', iniciales: 'MD', servicio: 'Servicio principal', profesional: 'Ana Torres' },
-  ],
-  lun: [
-    { hora: '10:00', cliente: 'Paula Méndez', iniciales: 'PM', servicio: 'Servicio principal', profesional: 'Ana Torres' },
-    { hora: '15:30', cliente: 'Carlos Rojas', iniciales: 'CR', servicio: 'Servicio adicional', profesional: 'Luis Ramírez' },
-  ],
-  mar: [
-    { hora: '09:00', cliente: 'Andrea Solano', iniciales: 'AS', servicio: 'Servicio principal', profesional: 'Ana Torres' },
-  ],
+function agendaBaseDe(t: Textos): Record<string, Cita[]> {
+  const P = t.principal
+  const A = t.adicional
+  return {
+    hoy: [
+      { hora: '09:30', cliente: 'Carlos Rojas', iniciales: 'CR', servicio: P, profesional: 'Ana Torres' },
+      { hora: '11:00', cliente: 'Paula Méndez', iniciales: 'PM', servicio: A, profesional: 'Luis Ramírez' },
+      { hora: '14:00', cliente: 'Jorge Vindas', iniciales: 'JV', servicio: P, profesional: 'Ana Torres' },
+      { hora: '16:30', cliente: 'Andrea Solano', iniciales: 'AS', servicio: A, profesional: 'Ana Torres' },
+    ],
+    manana: [
+      { hora: '09:00', cliente: 'Sofía Chaves', iniciales: 'SC', servicio: P, profesional: 'Luis Ramírez' },
+      { hora: '13:00', cliente: 'Marco Díaz', iniciales: 'MD', servicio: P, profesional: 'Ana Torres' },
+    ],
+    lun: [
+      { hora: '10:00', cliente: 'Paula Méndez', iniciales: 'PM', servicio: P, profesional: 'Ana Torres' },
+      { hora: '15:30', cliente: 'Carlos Rojas', iniciales: 'CR', servicio: A, profesional: 'Luis Ramírez' },
+    ],
+    mar: [{ hora: '09:00', cliente: 'Andrea Solano', iniciales: 'AS', servicio: P, profesional: 'Ana Torres' }],
+  }
 }
-
-const dias = [
-  { id: 'hoy', corto: 'Hoy' },
-  { id: 'manana', corto: 'Mañana' },
-  { id: 'lun', corto: 'Lun 5' },
-  { id: 'mar', corto: 'Mar 6' },
-]
-
-const clientesBase = [
-  { nombre: 'Carlos Rojas', iniciales: 'CR', estado: 'Frecuente', ultima: '26 sept', proxima: 'Hoy · 09:30' },
-  { nombre: 'Paula Méndez', iniciales: 'PM', estado: 'Nueva', ultima: '29 sept', proxima: 'Lunes · 10:00' },
-  { nombre: 'Jorge Vindas', iniciales: 'JV', estado: 'Frecuente', ultima: '20 sept', proxima: 'Hoy · 14:00' },
-  { nombre: 'Andrea Solano', iniciales: 'AS', estado: 'Frecuente', ultima: '1 oct', proxima: 'Hoy · 16:30' },
-]
 
 /** Ventana del producto en vivo: al cargar, la conversación ya está
  * completa — la IA agendó la cita — y el visitante puede responder,
  * agendar otra, repetir el guion o recorrer las demás vistas, donde
  * la cita queda reflejada al instante. */
 export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
+  const t = TEXTOS[useLocale()]
+  const { SALUDO, CHIP_CITA, CHIP_HORARIOS, CHIP_AGENDA, CHIP_OTRA, CHIP_REPETIR, GUION_CLIENTE_1, GUION_CONFIRMACION, SERVICIOS, vistas, dias, clientesBase } = t
+  const agendaBase = agendaBaseDe(t)
   const demoId = useId()
   const visibleViews = showcase
     ? vistas.filter((view) => ['preguntar', 'chat', 'agenda'].includes(view.id))
@@ -160,15 +276,15 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
     setMensajes([])
     setChips([])
     setCita(null)
-    setServicioSel('Servicio principal')
+    setServicioSel(t.principal)
     setDia('hoy')
     setPaso('listo')
     setEscribiendo(true)
 
-    let t = 0
+    let reloj = 0
     const at = (ms: number, fn: () => void) => {
-      t += ms
-      programar(fn, t)
+      reloj += ms
+      programar(fn, reloj)
     }
 
     at(700, () => {
@@ -181,7 +297,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
     at(450, () => setEscribiendo(true))
     at(1000, () => {
       setEscribiendo(false)
-      ia('Con gusto. ¿Qué servicio necesita?')
+      ia(t.queServicio)
     })
     at(1500, () =>
       setMensajes((m) => [
@@ -192,18 +308,18 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
     at(450, () => setEscribiendo(true))
     at(1000, () => {
       setEscribiendo(false)
-      ia('Perfecto. Para mañana tengo libre 10:30 y 15:00. ¿Cuál le viene mejor?')
+      ia(t.horasManana('10:30', '15:00'))
     })
     at(1600, () =>
-      setMensajes((m) => [...m, { autor: 'cliente', texto: 'Mañana 10:30' }]),
+      setMensajes((m) => [...m, { autor: 'cliente', texto: t.clienteManana }]),
     )
     at(450, () => setEscribiendo(true))
     at(1000, () => {
       setEscribiendo(false)
-      setCita({ servicio: 'Servicio principal', hora: '10:30' })
+      setCita({ servicio: t.principal, hora: '10:30' })
       ia(GUION_CONFIRMACION)
     })
-    at(350, () => sistema('Cita agendada · visible en la Agenda'))
+    at(350, () => sistema(t.agendadaSistema))
     at(450, () =>
       setChips([CHIP_AGENDA, CHIP_OTRA, CHIP_HORARIOS, CHIP_REPETIR]),
     )
@@ -220,7 +336,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
       return
     }
     if (opcion === CHIP_OTRA) {
-      ia('Con gusto. ¿Qué servicio necesita?')
+      ia(t.queServicio)
       setChips(SERVICIOS.map((s) => s.etiqueta))
       setPaso('servicio')
       return
@@ -235,11 +351,11 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
       case 'horarios':
       case 'listo':
         if (opcion === CHIP_CITA) {
-          ia('Con gusto. ¿Qué servicio necesita?')
+          ia(t.queServicio)
           setChips(SERVICIOS.map((s) => s.etiqueta))
           setPaso('servicio')
         } else {
-          ia('Claro. Mañana tengo libre 10:30 y 15:00; el lunes, 9:00 y 16:00.')
+          ia(t.horariosRespuesta)
           setChips([CHIP_CITA, CHIP_REPETIR])
           setPaso('horarios')
         }
@@ -247,16 +363,16 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
       case 'servicio': {
         const s = SERVICIOS.find((x) => x.etiqueta === opcion) ?? SERVICIOS[0]
         setServicioSel(s.nombre)
-        ia(`Perfecto. Para mañana tengo libre ${HORAS[0]} y ${HORAS[1]}. ¿Cuál le viene mejor?`)
-        setChips(HORAS.map((h) => `Mañana ${h}`))
+        ia(t.horasManana(HORAS[0], HORAS[1]))
+        setChips(HORAS.map((h) => `${t.mananaPrefijo}${h}`))
         setPaso('hora')
         break
       }
       case 'hora': {
-        const hora = opcion.replace('Mañana ', '')
+        const hora = opcion.replace(t.mananaPrefijo, '')
         setCita({ servicio: servicioSel, hora })
-        ia(`Listo. Su cita de ${servicioSel.toLowerCase()} quedó agendada para mañana a las ${hora}. Le enviaré el recordatorio por WhatsApp.`)
-        sistema('Cita agendada · visible en la Agenda')
+        ia(t.confirmacion(servicioSel, hora))
+        sistema(t.agendadaSistema)
         setChips([CHIP_AGENDA, CHIP_OTRA, CHIP_HORARIOS, CHIP_REPETIR])
         setPaso('listo')
         break
@@ -297,8 +413,8 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
     const activo = vista === v.id
     const novedad = (v.id === 'agenda' && cita !== null && vista !== 'agenda') ||
       (v.id === 'chat' && mensajes.some((mensaje) => mensaje.autor === 'ia') && vista !== 'chat')
-    const description = v.id === 'preguntar' ? 'Consulta tus datos'
-      : v.id === 'chat' ? 'Atiende a tus clientes' : 'Organiza cada cita'
+    const description = v.id === 'preguntar' ? t.descPreguntar
+      : v.id === 'chat' ? t.descChat : t.descAgenda
     return (
       <button
         key={v.id}
@@ -307,8 +423,8 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
         id={showcase ? `${demoId}-${v.id}` : undefined}
         aria-selected={showcase ? activo : undefined}
         aria-controls={showcase ? `${demoId}-panel` : undefined}
-        aria-label={showcase ? v.id === 'preguntar' ? 'Preguntar a la IA' : v.etiqueta : undefined}
-        aria-description={novedad ? 'Nueva actividad disponible' : showcase ? description : undefined}
+        aria-label={showcase ? v.id === 'preguntar' ? t.preguntarIa : v.etiqueta : undefined}
+        aria-description={novedad ? t.novedad : showcase ? description : undefined}
         tabIndex={showcase && !activo ? -1 : 0}
         onKeyDown={showcase ? (event) => {
           const index = visibleViews.findIndex((view) => view.id === v.id)
@@ -344,7 +460,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
           weight={activo ? 'fill' : 'regular'}
           aria-hidden="true"
         />
-        {showcase ? <span className="showcase-tab-copy"><span>{v.id === 'preguntar' ? 'Preguntar a la IA' : v.etiqueta}</span><small>{description}</small></span> : v.etiqueta}
+        {showcase ? <span className="showcase-tab-copy"><span>{v.id === 'preguntar' ? t.preguntarIa : v.etiqueta}</span><small>{description}</small></span> : v.etiqueta}
       </button>
     )
   }
@@ -363,9 +479,9 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
           {/* Encabezado de la ventana */}
           {!showcase && <div className="demo-window-heading flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
             <div className="min-w-0">
-              <p className="text-sm font-semibold">Su Negocio</p>
+              <p className="text-sm font-semibold">{t.suNegocio}</p>
               <p className="truncate text-xs text-ink-muted">
-                Panel de citas · demo
+                {t.panelCitas}
               </p>
             </div>
             <span className="demo-status inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-text">
@@ -373,12 +489,12 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                 aria-hidden="true"
                 className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand"
               />
-              Demo interactiva
+              {t.demoInteractiva}
             </span>
           </div>}
 
           {showcase && (
-            <div className="showcase-tabs" role="tablist" aria-label="Prueba la IA de SoftRent">
+            <div className="showcase-tabs" role="tablist" aria-label={t.pruebaIa}>
               {visibleViews.map(botonVista)}
             </div>
           )}
@@ -386,7 +502,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
           <div className="demo-content flex min-h-0 flex-1">
             {/* Riel de vistas (escritorio) */}
             {!showcase && <nav
-              aria-label="Vistas del demo"
+              aria-label={t.vistasDemo}
               className="hidden w-16 shrink-0 flex-col gap-1 border-e border-border bg-surface-sunken p-2 sm:flex"
             >
               {vistas.map(botonVista)}
@@ -411,7 +527,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                         Mariana Quesada
                       </p>
                       <p className="text-xs text-ink-muted">
-                        WhatsApp · en línea
+                        {t.enLinea}
                       </p>
                     </div>
                   </div>
@@ -419,7 +535,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                   <ul
                     ref={chatEl}
                     aria-live="polite"
-                    aria-label="Conversación con el asistente"
+                    aria-label={t.conversacion}
                     className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-4"
                   >
                     {mensajes.map((m, i) =>
@@ -462,7 +578,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                   {chips.length > 0 && !escribiendo && (
                     <div
                       role="group"
-                      aria-label="Respuestas rápidas"
+                      aria-label={t.rapidas}
                       className="flex shrink-0 flex-wrap gap-2 border-t border-border px-4 py-3"
                     >
                       {chips.map((c, idx) => (
@@ -486,7 +602,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                         weight="fill"
                         aria-hidden="true"
                       />
-                      Asistente IA respondiendo por usted
+                      {t.respondiendo}
                     </div>
                   </div>
                 </>
@@ -496,7 +612,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                 <div className="demo-enter flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5">
                   <p className="text-xs text-ink-muted">Sábado 3 de octubre</p>
                   <p className="mt-1 font-display text-heading-lg italic text-ink">
-                    Buenas tardes
+                    {t.buenasTardes}
                   </p>
 
                   <dl className="mt-5 grid grid-cols-3 gap-2.5">
@@ -505,19 +621,19 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                         {agendaBase.hoy.length}
                       </dd>
                       <dt className="mt-0.5 text-xs text-ink-muted">
-                        Citas de hoy
+                        {t.citasHoy}
                       </dt>
                     </div>
                     <div className="rounded-sm bg-surface-sunken px-3 py-3">
                       <dd className="font-display text-2xl text-ink">82%</dd>
                       <dt className="mt-0.5 text-xs text-ink-muted">
-                        Ocupación
+                        {t.ocupacion}
                       </dt>
                     </div>
                     <div className="rounded-sm bg-surface-sunken px-3 py-3">
                       <dd className="font-display text-2xl text-ink">2</dd>
                       <dt className="mt-0.5 text-xs text-ink-muted">
-                        Nuevos clientes
+                        {t.nuevosClientes}
                       </dt>
                     </div>
                   </dl>
@@ -535,10 +651,10 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                       />
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold text-ink">
-                          La IA agendó una cita
+                          {t.iaAgendo}
                         </span>
                         <span className="block text-xs text-ink-muted">
-                          {cita.servicio} · mañana {cita.hora}
+                          {cita.servicio} · {t.manana2} {cita.hora}
                         </span>
                       </span>
                       <ArrowRight
@@ -549,7 +665,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                   )}
 
                   <p className="mt-6 text-heading-sm text-ink">
-                    Próximas citas
+                    {t.proximas}
                   </p>
                   <ul className="mt-3 space-y-2">
                     {agendaBase.hoy.slice(0, 3).map((c) => (
@@ -644,7 +760,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                             tone="success"
                             className="ms-auto shrink-0"
                           >
-                            Agendada por IA
+                            {t.agendadaIa}
                           </Badge>
                         )}
                       </li>
@@ -652,8 +768,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                   </ul>
 
                   <p className="mt-3 shrink-0 text-xs text-ink-muted">
-                    Las citas que la IA agenda en el chat aparecen aquí al
-                    instante.
+                    {t.citasAparecen} {t.instante}
                   </p>
                 </div>
               )}
@@ -672,12 +787,11 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
                             Mariana Quesada
                           </p>
                           <p className="truncate text-xs text-ink-muted">
-                            Cita de {cita.servicio.toLowerCase()} · mañana{' '}
-                            {cita.hora}
+                            {t.citaDe(cita.servicio)} {cita.hora}
                           </p>
                         </div>
                         <Badge tone="success" className="ms-auto shrink-0">
-                          Agendada por IA
+                          {t.agendadaIa}
                         </Badge>
                       </li>
                     )}
@@ -710,7 +824,7 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
 
           {/* Vistas en móvil */}
           {!showcase && <nav
-            aria-label="Vistas del demo"
+            aria-label={t.vistasDemo}
             className="grid shrink-0 grid-cols-5 border-t border-border bg-surface-sunken sm:hidden"
           >
             {vistas.map(botonVista)}
@@ -729,16 +843,16 @@ export function HeroLiveDemo({ showcase = false }: { showcase?: boolean }) {
             <CheckCircle className="h-5 w-5" weight="fill" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-sm font-semibold">Cita agendada con éxito</p>
+            <p className="text-sm font-semibold">{t.exito}</p>
             <p className="text-xs text-ink-muted">
-              Mañana · {cita.hora} · {cita.servicio}
+              {t.manana} · {cita.hora} · {cita.servicio}
             </p>
           </div>
         </div>
       )}
 
       {!showcase && <p className="mt-6 text-center text-xs text-ink-inverse/60">
-        Demo en vivo: pregúntele al sistema, responda en el chat o explore el panel.
+        {t.pie}
       </p>}
     </div>
   )

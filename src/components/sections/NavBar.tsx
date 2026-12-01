@@ -1,22 +1,55 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink } from '../../i18n/Link'
 import { CaretDown, List, X } from '@phosphor-icons/react'
 import { Logo } from '../brand/Logo'
 import { Container } from '../layout/Container'
 import { cn } from '../../lib/cn'
-import { soluciones, solucionesPorArea } from '../../content/soluciones'
+import * as solucionesEs from '../../content/soluciones'
+import * as solucionesEn from '../../content/en/soluciones'
+import { useT } from '../../i18n/useLocale'
+import { LanguageSwitch } from '../nav/LanguageSwitch'
 import { NosotrosMenu } from '../nav/NosotrosMenu'
 import { SolucionesMenu } from '../nav/SolucionesMenu'
 import { LinkButton } from '../ui/LinkButton'
 
 /* `foco`: enlace con la lámpara siempre encendida. Demos y Precios
  * son las páginas que más acercan a una venta. */
-const links = [
-  { to: '/soluciones', label: 'Soluciones', foco: false },
-  { to: '/demos', label: 'Demos', foco: true },
-  { to: '/precios', label: 'Precios', foco: true },
-  { to: '/nosotros', label: 'Nosotros', foco: false },
-]
+const textos = {
+  es: {
+    links: [
+      { to: '/solutions', label: 'Soluciones', foco: false },
+      { to: '/demos', label: 'Demos', foco: true },
+      { to: '/pricing', label: 'Precios', foco: true },
+      { to: '/about', label: 'Nosotros', foco: false },
+    ],
+    cerrar: 'Cerrar menú',
+    abrir: 'Abrir menú',
+    inicio: 'SoftRent, inicio',
+    principal: 'Principal',
+    principalMovil: 'Principal, móvil',
+    nSoluciones: 'soluciones',
+    ocultarLista: 'Ocultar la lista de soluciones',
+    verLista: 'Ver la lista de soluciones',
+    comenzar: 'Comenzar',
+  },
+  en: {
+    links: [
+      { to: '/solutions', label: 'Solutions', foco: false },
+      { to: '/demos', label: 'Demos', foco: true },
+      { to: '/pricing', label: 'Pricing', foco: true },
+      { to: '/about', label: 'About', foco: false },
+    ],
+    cerrar: 'Close menu',
+    abrir: 'Open menu',
+    inicio: 'SoftRent, home',
+    principal: 'Main',
+    principalMovil: 'Main, mobile',
+    nSoluciones: 'solutions',
+    ocultarLista: 'Hide the list of solutions',
+    verLista: 'Show the list of solutions',
+    comenzar: 'Get started',
+  },
+}
 
 /** Barra superior "dos píldoras" (estilos en styles/navbar.css).
  * Izquierda: una píldora de vidrio con logo y enlaces; en móvil, el
@@ -24,6 +57,9 @@ const links = [
  * acción primaria, como píldora propia. El tema se cambia desde el
  * footer. */
 export default function NavBar() {
+  const t = useT(textos)
+  const links = t.links
+  const { soluciones, solucionesPorArea } = useT({ es: solucionesEs, en: solucionesEn })
   const [open, setOpen] = useState(false)
   /* Lista de soluciones dentro del menú móvil. */
   const [lista, setLista] = useState(false)
@@ -76,7 +112,7 @@ export default function NavBar() {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-controls={menuId}
-              aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+              aria-label={open ? t.cerrar : t.abrir}
               className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-sunken md:hidden"
             >
               {open ? (
@@ -88,7 +124,7 @@ export default function NavBar() {
 
             <Link
               to="/"
-              aria-label="SoftRent, inicio"
+              aria-label={t.inicio}
               onClick={() => setOpen(false)}
               className="flex shrink-0 items-center rounded-full"
             >
@@ -98,13 +134,13 @@ export default function NavBar() {
             <span aria-hidden="true" className="hidden h-5 w-px bg-border md:block" />
 
             <nav
-              aria-label="Principal"
+              aria-label={t.principal}
               className="hidden h-full items-center gap-1 text-sm md:flex"
             >
               {links.map((link) =>
-                link.to === '/soluciones' ? (
+                link.to === '/solutions' ? (
                   <SolucionesMenu key={link.to} />
-                ) : link.to === '/nosotros' ? (
+                ) : link.to === '/about' ? (
                   <NosotrosMenu key={link.to} />
                 ) : (
                   <NavLink
@@ -133,7 +169,7 @@ export default function NavBar() {
                 : 'pointer-events-none invisible -translate-y-1 opacity-0',
             )}
           >
-            <nav aria-label="Principal, móvil">
+            <nav aria-label={t.principalMovil}>
               {links.map((link) => {
                 const enlace = (
                   <NavLink
@@ -148,15 +184,15 @@ export default function NavBar() {
                     }
                   >
                     {link.label}
-                    {link.to === '/soluciones' && (
+                    {link.to === '/solutions' && (
                       <>
                         <span className="nav-dot nav-dot-inline" aria-hidden="true" />
-                        <span className="sr-only">, {soluciones.length} soluciones</span>
+                        <span className="sr-only">, {soluciones.length} {t.nSoluciones}</span>
                       </>
                     )}
                   </NavLink>
                 )
-                if (link.to !== '/soluciones') {
+                if (link.to !== '/solutions') {
                   return (
                     <div key={link.to} className="flex border-b border-border last:border-b-0">
                       {enlace}
@@ -172,7 +208,7 @@ export default function NavBar() {
                         onClick={() => setLista((v) => !v)}
                         aria-expanded={lista}
                         aria-controls={listaId}
-                        aria-label={lista ? 'Ocultar la lista de soluciones' : 'Ver la lista de soluciones'}
+                        aria-label={lista ? t.ocultarLista : t.verLista}
                         className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-sunken"
                       >
                         <CaretDown
@@ -189,7 +225,7 @@ export default function NavBar() {
                             {area.categorias.map((c) => (
                               <li key={c.id}>
                                 <Link
-                                  to={`/soluciones/${c.id}`}
+                                  to={`/solutions/${c.id}`}
                                   onClick={() => setOpen(false)}
                                   className="flex min-h-11 items-center text-sm leading-snug text-ink"
                                 >
@@ -204,20 +240,26 @@ export default function NavBar() {
                   </div>
                 )
               })}
+              <div className="flex min-h-[52px] items-center border-t border-border">
+                <LanguageSwitch largo className="text-lg text-ink" />
+              </div>
             </nav>
           </div>
         </div>
 
+        <div className="flex shrink-0 items-center gap-2">
+        <LanguageSwitch className="nav-glass hidden h-[52px] rounded-full px-4 text-ink md:inline-flex" />
         {/* Comenzar es la píldora; el envoltorio sostiene el halo detrás. */}
         <span className="nav-cta-wrap relative isolate inline-flex shrink-0 rounded-full">
           <span className="nav-cta-halo" aria-hidden="true" />
           <LinkButton
-            to="/comenzar"
+            to="/get-started"
             className="nav-cta h-[52px] rounded-full px-5 text-[0.9375rem] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),var(--elev-sm)] sm:px-6"
           >
-            Comenzar
+            {t.comenzar}
           </LinkButton>
         </span>
+        </div>
       </Container>
     </header>
   )

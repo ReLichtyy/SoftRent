@@ -1,31 +1,29 @@
 /*
  * Contacto directo e identidad comercial de SoftRent.
- * Fuente única para el footer, las páginas legales (/terminos, /privacidad,
- * /reembolsos, /contacto), el chatbot y el JSON-LD de src/seo/site.ts.
- *
- * Para completar la verificación de Stripe Business, actualice los campos
- * opcionales (razonSocial, identificacionLegal, direccionFisica, whatsapp
- * y telefono) exactamente como figuren en su entidad registrada.
+ * Fuente única para el footer, las páginas legales (/terms, /privacy,
+ * /refunds, /contact), el chatbot y el JSON-LD de src/seo/site.ts.
  */
 
 export type DatosContacto = {
   /** Marca comercial (DBA) visible en el sitio. */
   marca: string
-  /** Razón social legal exacta (ej. "SoftRent LLC" o sociedad en CR). Si está vacío se usa `marca`. */
+  /** Nombre legal del titular u operador (se muestra como "SoftRent (operado por …)"). */
   razonSocial: string
-  /** Identificación legal o registro mercantil (opcional, ej. EIN o cédula jurídica si aplica mostrarlo). */
+  /** Identificación legal o registro mercantil (opcional; vacío = no se publica). */
   identificacionLegal: string
-  /** Dirección operativa/comercial del negocio (ej. calle, ciudad, estado/provincia, país). */
+  /** Dirección operativa/comercial del negocio visible en el sitio. */
   direccionFisica: string
-  /** Jurisdicción / región principal visible en la ficha de empresa. */
+  /** Jurisdicción / región general de respaldo. */
   ubicacionGeneral: string
   /** Correo comercial y de diagnóstico. */
   correo: string
   /** Correo dedicado a soporte, facturación, cancelaciones y reembolsos. */
   correoSoporte: string
-  /** Número real de WhatsApp en formato internacional sin + (ej. "50688888888"). Vacío = no se muestra enlace roto. */
+  /** Número real de WhatsApp en formato internacional sin + (ej. "50688888888"). Vacío = no se muestra. */
   whatsapp: string
-  /** Teléfono legible para soporte (ej. "+506 8888-8888"). Vacío = no se muestra. */
+  /** Número de WhatsApp legible para mostrar junto al enlace. */
+  whatsappLegible: string
+  /** Teléfono legible para soporte (ej. "+1 (980) 457-9036"). Vacío = no se muestra. */
   telefono: string
   /** Horario oficial de atención al cliente. */
   horarioAtencion: string
@@ -39,21 +37,22 @@ export type DatosContacto = {
 
 export const contacto: DatosContacto = {
   marca: 'SoftRent',
-  razonSocial: '',
+  razonSocial: 'Heymi Calero Jimenez',
   identificacionLegal: '',
-  direccionFisica: '',
+  direccionFisica: 'Charlotte, North Carolina',
   ubicacionGeneral: 'San José, Costa Rica',
   correo: 'hola@softrent.dev',
   correoSoporte: 'soporte@softrent.dev',
   whatsapp: '50660255433',
-  telefono: '+506 6025 5433',
+  whatsappLegible: '+506 6025 5433',
+  telefono: '+1 (980) 457-9036',
   horarioAtencion: 'Lunes a viernes, 8:00 a. m. a 6:00 p. m. (hora de Costa Rica, UTC-6)',
   tiempoRespuesta: 'Menos de 1 día hábil (máximo 24 horas hábiles)',
   metodosPago: ['Visa', 'Mastercard', 'American Express', 'SINPE Móvil'],
   redes: [],
 }
 
-/** Nombre legal a mostrar en cláusulas y avisos: razón social si existe, o marca comercial. */
+/** Nombre legal a mostrar en registros: razón social si existe, o marca comercial. */
 export function nombreLegal(): string {
   return contacto.razonSocial.trim() || contacto.marca
 }

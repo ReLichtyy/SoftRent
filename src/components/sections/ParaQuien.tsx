@@ -88,7 +88,7 @@ export default function ParaQuien() {
         </p>
 
         <div data-reveal className="mt-10 flex flex-wrap items-center gap-4">
-          <LinkButton to="/comenzar" size="lg">
+          <LinkButton to="/get-started" size="lg">
             Comenzar
           </LinkButton>
           <LinkButton to="/demos" variant="secondary" size="lg">
