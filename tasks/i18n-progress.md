@@ -42,3 +42,8 @@ all routes/slugs in English (public, /app, /admin) with 301s from old Spanish UR
   FlechaSolucion, SolucionFila; NavMegaMenu/ThemeToggle/PageTransition strings; pages NotFound, Blog, BlogArticulo,
   Casos, Comenzar, Contacto, Demos, Home, Industria, Industrias, Nosotros, Privacidad, Reembolsos, SolucionCategoria,
   Soluciones, Terminos, shared.tsx; lib/format es-CR.
+
+## Status 2026-11-30 (end of session)
+- ALL reachable public UI translated; build + prerender pass (52 pages, 46 OG cards, 56 legacy redirects).
+- Verified in browser: switcher, /en routes, policy links per plan, saved-preference redirect; detect script unit-tested.
+- Pending: legal data from user (contacto.ts razonSocial/direccionFisica/identificacionLegal); /app & /admin UI still Spanish.
