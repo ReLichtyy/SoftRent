@@ -8,7 +8,7 @@ export function useLocale(): Locale {
 }
 
 /** Textos de un componente en los dos idiomas: devuelve los del actual. */
-export function useT<T>(textos: Record<Locale, T>): T {
+export function useT<A, B = A>(textos: { es: A; en: B }): A | B {
   return textos[useLocale()]
 }
 

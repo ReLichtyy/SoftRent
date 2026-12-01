@@ -30,3 +30,15 @@ all routes/slugs in English (public, /app, /admin) with 301s from old Spanish UR
 7. Text references to old paths inside strings (e.g. faq '/reembolsos' -> '/refunds').
 8. Currency: en defaults; prerender mixed currency note.
 9. Build (npm run build), check preview, commit, report. Ask user for legal data.
+
+## Status update
+- DONE: NavBar (+LanguageSwitch desktop/mobile), Footer (+switch), nav menus, Precios.tsx (policy links under every
+  plan CTA + policy-buttons row in billing terms + custom plan), precios.css. useT now returns A | B.
+- Unused (not reachable from routes; skip): PlanesGrid, Faq, ComoTrabajamos, Problemas, Producto, ExecutiveBento,
+  ParaQuien, Industrias(section), PorQue, Seguridad, Resultados, ProblemaDatos, MarqueeCards, InteractiveStudio,
+  ChatMockup, DemoHoverCard, BookingSimulator, GalleryLightbox, reservasGallery, StaffAgendaBoard.
+- TODO UI (reachable): chatbot (Chat.tsx, lib/chat/engine.ts, useChat.ts, knowledge/*), sections Hero, HeroAsk,
+  HeroLiveDemo, HomeBusiness, HomePreviews, RubrosCarousel, DemoEnVivo, MarqueeRow; soluciones/ArtefactoSolucion,
+  FlechaSolucion, SolucionFila; NavMegaMenu/ThemeToggle/PageTransition strings; pages NotFound, Blog, BlogArticulo,
+  Casos, Comenzar, Contacto, Demos, Home, Industria, Industrias, Nosotros, Privacidad, Reembolsos, SolucionCategoria,
+  Soluciones, Terminos, shared.tsx; lib/format es-CR.

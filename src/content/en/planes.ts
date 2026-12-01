@@ -56,3 +56,5 @@ export const reglas = {
     'You can cancel your subscription at any time before the next billing cycle with no penalty; your data is exported and delivered on request.',
   addOns: ['Additional automation', 'Additional WhatsApp number', 'Additional user'],
 } as const
+
+export { precioAnualMensual } from '../planes'
