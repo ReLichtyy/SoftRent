@@ -5,8 +5,11 @@ import { ArrowUpRight } from '@phosphor-icons/react'
 import { Container } from '../../components/layout/Container'
 import { LinkButton } from '../../components/ui/LinkButton'
 import { SolucionFila } from '../../components/soluciones/SolucionFila'
-import { areas, categorias, numeroCategoria, soluciones } from '../../content/soluciones'
-import { categoriasDetalle } from '../../content/solucionesCategorias'
+import * as solucionesEs from '../../content/soluciones'
+import * as solucionesEn from '../../content/en/soluciones'
+import * as detalleEs from '../../content/solucionesCategorias'
+import * as detalleEn from '../../content/en/solucionesCategorias'
+import { useT } from '../../i18n/useLocale'
 import { NotFound } from '../NotFound'
 import { Migas, PreguntasLista } from '../shared'
 import '../../styles/home-business.css'
@@ -19,7 +22,29 @@ import '../../styles/soluciones.css'
  * Las URL viejas de una solución suelta (/solutions/<id>) llevan a su
  * categoría con la fila como ancla; en producción eso lo hace un 308 de
  * vercel.json y aquí solo queda para la navegación interna. */
+const textos = {
+  es: {
+    soluciones: 'Soluciones',
+    comenzar: 'Comenzar',
+    demos: 'Ver demos',
+    titulo: (n: number, cat: string) => `${n === 1 ? 'La solución' : `${n} soluciones`} de ${cat.toLowerCase()}`,
+    preguntasYOtras: 'Preguntas y otras soluciones',
+    otras: 'Otras soluciones',
+  },
+  en: {
+    soluciones: 'Solutions',
+    comenzar: 'Get started',
+    demos: 'See demos',
+    titulo: (n: number, cat: string) => `${n === 1 ? 'The solution' : `${n} solutions`} for ${cat.toLowerCase()}`,
+    preguntasYOtras: 'Questions and other solutions',
+    otras: 'Other solutions',
+  },
+}
+
 export function SolucionCategoria() {
+  const t = useT(textos)
+  const { areas, categorias, numeroCategoria, soluciones } = useT({ es: solucionesEs, en: solucionesEn })
+  const { categoriasDetalle } = useT({ es: detalleEs, en: detalleEn })
   const { id } = useParams()
   const { hash } = useLocation()
   const categoria = categorias.find((c) => c.id === id)
@@ -48,7 +73,7 @@ export function SolucionCategoria() {
         <Container className="hb-wrap sol-hero-copy pb-16 sm:pb-20">
           <Migas
             className="mb-8"
-            niveles={[{ nombre: 'Soluciones', to: '/solutions' }, { nombre: categoria.titulo }]}
+            niveles={[{ nombre: t.soluciones, to: '/solutions' }, { nombre: categoria.titulo }]}
           />
           <p className="text-xs uppercase tracking-[0.2em] text-ink-muted">
             {areas[categoria.area]} · {String(numeroCategoria.get(categoria.id) ?? 0).padStart(2, '0')}
@@ -57,9 +82,9 @@ export function SolucionCategoria() {
           <p className="!max-w-xl">{detalle.intro}</p>
           <div className="hb-actions">
             <LinkButton to="/get-started" className="hb-button hb-primary">
-              Comenzar <ArrowUpRight size={16} aria-hidden="true" />
+              {t.comenzar} <ArrowUpRight size={16} aria-hidden="true" />
             </LinkButton>
-            <LinkButton to="/demos" variant="secondary" className="hb-button">Ver demos</LinkButton>
+            <LinkButton to="/demos" variant="secondary" className="hb-button">{t.demos}</LinkButton>
           </div>
         </Container>
       </section>
@@ -67,7 +92,7 @@ export function SolucionCategoria() {
       <section className="sol-area" aria-labelledby="categoria-soluciones">
         <Container className="hb-wrap">
           <h2 id="categoria-soluciones" className="sol-area-title">
-            {items.length === 1 ? 'La solución' : `${items.length} soluciones`} de {categoria.titulo.toLowerCase()}
+            {t.titulo(items.length, categoria.titulo)}
           </h2>
           <section className="sol-cat" aria-label={categoria.titulo}>
             {items.map((item) => (
@@ -77,11 +102,11 @@ export function SolucionCategoria() {
         </Container>
       </section>
 
-      <section className="py-20 sm:py-28" aria-label="Preguntas y otras soluciones">
+      <section className="py-20 sm:py-28" aria-label={t.preguntasYOtras}>
         <Container className="hb-wrap grid gap-16 lg:grid-cols-[minmax(0,1fr)_320px]">
           <PreguntasLista preguntas={detalle.preguntas} />
           <nav aria-labelledby="otras-categorias">
-            <h2 id="otras-categorias" className="text-sm text-ink-muted">Otras soluciones</h2>
+            <h2 id="otras-categorias" className="text-sm text-ink-muted">{t.otras}</h2>
             <ul className="mt-4 divide-y divide-border border-y border-border">
               {otras.map((c) => (
                 <li key={c.id}>
