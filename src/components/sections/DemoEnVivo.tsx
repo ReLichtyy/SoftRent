@@ -8,6 +8,7 @@ import {
 import {
   ArrowClockwise,
   ArrowSquareOut,
+  ArrowUpRight,
   ChatsCircle,
   Check,
   Desktop,
@@ -15,6 +16,7 @@ import {
   LockSimple,
   Sparkle,
 } from '@phosphor-icons/react'
+import { Link } from '../../i18n/Link'
 import { Button } from '../ui/Button'
 import { demos as demosEs } from '../../content/demos'
 import { demos as demosEn } from '../../content/en/demos'
@@ -66,12 +68,14 @@ const TEXTOS = {
     abrirNueva: 'Abrir la demo en una pestaña nueva',
     abrirNuevaCorto: 'Abrir en pestaña nueva',
     iframe: (n: string) => `Demo en vivo de ${n}`,
+    cargandoDemo: 'Cargando la demo',
     cargando: (n: string) => `Cargando ${n}…`,
     captura: (n: string) => `Captura de ${n}`,
     mejor: 'Esta demo se abre mejor en su propia pestaña.',
     completa: 'Abrir en pantalla completa',
     guiada: (n: string) => `Demostración guiada de ${n}`,
-    modulo: 'Este módulo se configura según el catálogo y flujo de su negocio. Solicite una demostración guiada en /get-started para verlo adaptado a su operación.',
+    modulo: 'Este módulo se configura según el catálogo y flujo de su negocio.',
+    pedirGuiada: 'Solicitar demostración guiada',
     asistente: 'Asistente interactivo disponible',
     asistenteTexto: 'Puede probar nuestro asistente de atención ahora mismo desde el botón «¿Tiene una pregunta?» en la esquina inferior derecha de esta pantalla.',
     sinVer: ', sin ver',
@@ -92,12 +96,14 @@ const TEXTOS = {
     abrirNueva: 'Open the demo in a new tab',
     abrirNuevaCorto: 'Open in new tab',
     iframe: (n: string) => `Live demo of ${n}`,
+    cargandoDemo: 'Loading the demo',
     cargando: (n: string) => `Loading ${n}…`,
     captura: (n: string) => `Screenshot of ${n}`,
     mejor: 'This demo works best in its own tab.',
     completa: 'Open full screen',
     guiada: (n: string) => `Guided demo of ${n}`,
-    modulo: 'This module is configured around your business’s catalog and workflow. Request a guided demo at /en/get-started to see it adapted to your operation.',
+    modulo: 'This module is configured around your business’s catalog and workflow.',
+    pedirGuiada: 'Request a guided demo',
     asistente: 'Interactive assistant available',
     asistenteTexto: 'You can try our customer service assistant right now from the “Have a question?” button in the bottom-right corner of this screen.',
     sinVer: ', not viewed',
@@ -528,7 +534,7 @@ export function DemoEnVivo({
                   aria-live="polite"
                   className="absolute inset-0 flex flex-col gap-3.5 bg-surface p-6"
                 >
-                  <span className="sr-only">Cargando la demo</span>
+                  <span className="sr-only">{t.cargandoDemo}</span>
                   <div aria-hidden="true" className="flex items-center justify-between">
                     <div className="h-5 w-[120px] animate-pulse rounded-sm bg-surface-sunken" />
                     <div className="h-7 w-[84px] animate-pulse rounded-sm bg-surface-sunken" />
@@ -591,6 +597,13 @@ export function DemoEnVivo({
                     <p className="text-sm text-ink-muted">
                       {t.modulo}
                     </p>
+                    <Link
+                      to={demo.cta}
+                      className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                    >
+                      {t.pedirGuiada}
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
                   </div>
                 </div>
               )}

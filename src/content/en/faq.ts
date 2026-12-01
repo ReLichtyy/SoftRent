@@ -31,7 +31,8 @@ export const faq: PreguntaFrecuente[] = [
   {
     pregunta: 'What happens if I cancel or request a refund?',
     respuesta:
-      'You can cancel your subscription at any time by writing to soporte@softrent.dev before your next billing date, and you keep access until the end of the paid period. Implementation payments are refunded 100% if you cancel before setup begins; all terms and timelines are in our refund policy at /en/refunds.',
+      'You can cancel your subscription at any time by writing to soporte@softrent.dev before your next billing date, and you keep access until the end of the paid period. Implementation payments are refunded 100% if you cancel before setup begins; all terms and timelines are detailed in our refund policy.',
+    enlace: { texto: 'Read refund policy', to: '/refunds' },
   },
   {
     pregunta: 'Can I use my current WhatsApp number?',

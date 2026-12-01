@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import gsap from 'gsap'
 import {
   ArrowLeft,
@@ -902,17 +903,26 @@ ${descripcion.trim()}` : '',
                   </div>
                   <p className="text-xs leading-relaxed text-ink-muted">
                     {t.seAbre}{' '}
-                    <LinkButton to="/privacy" variant="link" size="sm" className="text-xs">
+                    <Link
+                      to="/privacy"
+                      className="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                    >
                       {t.privacidad}
-                    </LinkButton>
+                    </Link>
                     ,{' '}
-                    <LinkButton to="/terms" variant="link" size="sm" className="text-xs">
+                    <Link
+                      to="/terms"
+                      className="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                    >
                       {t.terminos}
-                    </LinkButton>{' '}
+                    </Link>{' '}
                     {t.y}{' '}
-                    <LinkButton to="/refunds" variant="link" size="sm" className="text-xs">
+                    <Link
+                      to="/refunds"
+                      className="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                    >
                       {t.reembolsos}
-                    </LinkButton>
+                    </Link>
                     .
                   </p>
                 </Card>

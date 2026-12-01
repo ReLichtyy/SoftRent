@@ -228,4 +228,6 @@ export type Plan = {
 export type PreguntaFrecuente = {
   pregunta: string
   respuesta: string
+  /** Enlace opcional que se muestra en la UI bajo la respuesta (el JSON-LD conserva solo texto limpio). */
+  enlace?: { texto: string; to: string }
 }

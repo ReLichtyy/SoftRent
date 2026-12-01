@@ -73,6 +73,9 @@ const textos = {
     reembolsos: 'Política de reembolsos',
     privacidad: 'Política de privacidad',
     soporte: 'Soporte de facturación',
+    verTerminos: 'Ver términos de facturación',
+    verEntrega: 'Ver plazos y condiciones',
+    verReembolsos: 'Ver política de reembolsos',
     estado: (annual: boolean, currency: string, mixto: boolean) =>
       `Pago ${annual ? 'anual' : 'mensual'}. ${mixto ? 'Primer plan en dólares; otros planes en colones.' : `Precios en ${currency === 'CRC' ? 'colones' : 'dólares'}.`}`,
     customType: 'A la medida · Desde ₡250.000 CRC/mes',
@@ -132,6 +135,9 @@ const textos = {
     reembolsos: 'Refund policy',
     privacidad: 'Privacy policy',
     soporte: 'Billing support',
+    verTerminos: 'Read billing terms',
+    verEntrega: 'Read delivery terms',
+    verReembolsos: 'Read refund policy',
     estado: (annual: boolean, currency: string, mixto: boolean) =>
       `${annual ? 'Annual' : 'Monthly'} billing. ${mixto ? 'First plan in US dollars; other plans in colones.' : `Prices in ${currency === 'CRC' ? 'colones' : 'US dollars'}.`}`,
     customType: 'Custom · From ₡250,000 CRC/month',
@@ -278,31 +284,42 @@ export function Precios() {
           })}
         </div>
         <div className="billing-terms" aria-label={t.condiciones}>
-          <nav aria-label={t.politicas} className="policy-buttons">
-            <Link to="/terms">{t.terminos}</Link>
-            <Link to="/refunds">{t.reembolsos}</Link>
-            <Link to="/privacy">{t.privacidad}</Link>
-            <Link to="/contact">{t.soporte}</Link>
-          </nav>
           <div className="billing-terms-grid">
-            <div>
-              <h3>{t.impuestos}</h3>
+            <Link className="billing-policy-link" to="/terms#precios-y-pagos">
+              <span className="billing-policy-head">
+                <span>{t.impuestos}</span>
+                <span aria-hidden="true">↗</span>
+              </span>
               <p>{reglas.iva} {reglas.implementacionUnica}</p>
-            </div>
-            <div>
-              <h3>{t.entregaPagos}</h3>
+              <span className="billing-policy-cta">{t.verTerminos}</span>
+            </Link>
+            <Link className="billing-policy-link" to="/terms#entrega">
+              <span className="billing-policy-head">
+                <span>{t.entregaPagos}</span>
+                <span aria-hidden="true">↗</span>
+              </span>
               <p>{reglas.entrega} {reglas.pagos}</p>
-            </div>
-            <div>
-              <h3>{t.cancelacion}</h3>
+              <span className="billing-policy-cta">{t.verEntrega}</span>
+            </Link>
+            <Link className="billing-policy-link" to="/refunds">
+              <span className="billing-policy-head">
+                <span>{t.cancelacion}</span>
+                <span aria-hidden="true">↗</span>
+              </span>
               <p>{reglas.cancelacion} {t.cobroRecurrente}</p>
-            </div>
+              <span className="billing-policy-cta">{t.verReembolsos}</span>
+            </Link>
           </div>
           <div className="billing-terms-foot">
-            <ul className="payment-badges" aria-label={t.metodos}>
-              {contacto.metodosPago.map(metodo => <li key={metodo}>{metodo}</li>)}
-              <li>{t.cifrado}</li>
-            </ul>
+            <p className="payment-methods-line" aria-label={t.metodos}>
+              {contacto.metodosPago.join(' · ')} · {t.cifrado}
+            </p>
+            <nav aria-label={t.politicas} className="policy-links-bar">
+              <Link to="/terms">{t.terminos}</Link>
+              <Link to="/refunds">{t.reembolsos}</Link>
+              <Link to="/privacy">{t.privacidad}</Link>
+              <Link to="/contact">{t.soporte}</Link>
+            </nav>
           </div>
         </div>
         <p className="sr-only" role="status">{t.estado(annual, currency, currency === 'CRC' && rateStatus !== 'ready')}</p>
