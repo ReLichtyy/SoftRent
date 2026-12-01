@@ -107,7 +107,7 @@ function LeadCapture({
       t.origen,
     ].join('\n')
     onEnviado(t.gracias)
-    window.location.href = `mailto:hola@softrent.dev?subject=${encodeURIComponent(
+    window.location.href = `mailto:support@softrent.dev?subject=${encodeURIComponent(
       `${t.asunto} - ${negocio || nombre}`,
     )}&body=${encodeURIComponent(brief)}`
   }

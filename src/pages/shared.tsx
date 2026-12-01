@@ -347,7 +347,7 @@ export function ProviderDetails({
           </a>
         </dd>
       </div>
-      {showSales && (
+      {showSales && contacto.correo !== contacto.correoSoporte && (
         <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:justify-between sm:gap-4">
           <dt className="text-ink-muted">{t.ventas}</dt>
           <dd className="text-ink sm:text-right">

@@ -35,7 +35,7 @@ export const faq: PreguntaFrecuente[] = [
   {
     pregunta: '¿Qué pasa si cancelo o solicito un reembolso?',
     respuesta:
-      'Puede cancelar su suscripción en cualquier momento escribiendo a soporte@softrent.dev antes de su próxima fecha de cobro y conservará acceso hasta el cierre del periodo pagado. Los pagos de implementación se reembolsan al 100% si solicita cancelar antes de iniciar la configuración; todos los plazos y condiciones están detallados en nuestra política de reembolsos.',
+      'Puede cancelar su suscripción en cualquier momento escribiendo a support@softrent.dev antes de su próxima fecha de cobro y conservará acceso hasta el cierre del periodo pagado. Los pagos de implementación se reembolsan al 100% si solicita cancelar antes de iniciar la configuración; todos los plazos y condiciones están detallados en nuestra política de reembolsos.',
     enlace: { texto: 'Ver política de reembolsos', to: '/refunds' },
   },
   {

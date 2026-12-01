@@ -22,6 +22,8 @@ const textos = {
     ventasTexto: 'Para solicitar un diagnóstico, cotizar un plan o consultar sobre implementaciones a la medida.',
     soporte: 'Soporte, facturación y reembolsos',
     soporteTexto: 'Atención a clientes activos, cambios de plan, cancelaciones, reembolsos y consultas sobre facturas o cobros.',
+    correoUnico: 'Ventas, soporte y facturación',
+    correoUnicoTexto: 'Propuestas, soporte a clientes activos, cambios de plan, cancelaciones, reembolsos y consultas sobre facturas o cobros.',
     telefono: 'Teléfono de soporte',
     telefonoTexto: 'Línea telefónica de atención a clientes durante el horario comercial.',
     info: 'Información del negocio',
@@ -37,6 +39,8 @@ const textos = {
     ventasTexto: 'To request a discovery call, get a quote for a plan or ask about custom implementations.',
     soporte: 'Support, billing and refunds',
     soporteTexto: 'Help for active customers, plan changes, cancellations, refunds and questions about invoices or charges.',
+    correoUnico: 'Sales, support and billing',
+    correoUnicoTexto: 'Proposals, help for active customers, plan changes, cancellations, refunds and questions about invoices or charges.',
     telefono: 'Support phone',
     telefonoTexto: 'Customer support phone line during business hours.',
     info: 'Business information',
@@ -50,7 +54,8 @@ const textos = {
 export function Contacto() {
   const t = useT(textos)
   const { contacto } = useT({ es: contactoEs, en: contactoEn })
-  const tieneTelefono = Boolean(contacto.telefono)
+  const dosCorreos = contacto.correo !== contacto.correoSoporte
+  const totalCanales = (dosCorreos ? 2 : 1) + (contacto.telefono ? 1 : 0)
 
   return (
     <Section className="py-16 sm:py-24">
@@ -63,38 +68,58 @@ export function Contacto() {
           />
         </div>
 
-        <div className={cn('grid gap-5', tieneTelefono ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
-          <Card className="flex flex-col gap-3">
-            <span className="text-accent-text">
-              <EnvelopeSimple className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <h2 className="text-heading-md text-ink">{t.ventas}</h2>
-            <p className="text-sm leading-relaxed text-ink-muted">
-              {t.ventasTexto}
-            </p>
-            <a
-              href={`mailto:${contacto.correo}`}
-              className="mt-auto pt-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
-            >
-              {contacto.correo}
-            </a>
-          </Card>
+        <div className={cn('grid gap-5', totalCanales === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+          {dosCorreos ? (
+            <>
+              <Card className="flex flex-col gap-3">
+                <span className="text-accent-text">
+                  <EnvelopeSimple className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h2 className="text-heading-md text-ink">{t.ventas}</h2>
+                <p className="text-sm leading-relaxed text-ink-muted">
+                  {t.ventasTexto}
+                </p>
+                <a
+                  href={`mailto:${contacto.correo}`}
+                  className="mt-auto pt-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                >
+                  {contacto.correo}
+                </a>
+              </Card>
 
-          <Card className="flex flex-col gap-3">
-            <span className="text-accent-text">
-              <Lifebuoy className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <h2 className="text-heading-md text-ink">{t.soporte}</h2>
-            <p className="text-sm leading-relaxed text-ink-muted">
-              {t.soporteTexto}
-            </p>
-            <a
-              href={`mailto:${contacto.correoSoporte}`}
-              className="mt-auto pt-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
-            >
-              {contacto.correoSoporte}
-            </a>
-          </Card>
+              <Card className="flex flex-col gap-3">
+                <span className="text-accent-text">
+                  <Lifebuoy className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h2 className="text-heading-md text-ink">{t.soporte}</h2>
+                <p className="text-sm leading-relaxed text-ink-muted">
+                  {t.soporteTexto}
+                </p>
+                <a
+                  href={`mailto:${contacto.correoSoporte}`}
+                  className="mt-auto pt-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+                >
+                  {contacto.correoSoporte}
+                </a>
+              </Card>
+            </>
+          ) : (
+            <Card className="flex flex-col gap-3">
+              <span className="text-accent-text">
+                <EnvelopeSimple className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h2 className="text-heading-md text-ink">{t.correoUnico}</h2>
+              <p className="text-sm leading-relaxed text-ink-muted">
+                {t.correoUnicoTexto}
+              </p>
+              <a
+                href={`mailto:${contacto.correoSoporte}`}
+                className="mt-auto pt-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+              >
+                {contacto.correoSoporte}
+              </a>
+            </Card>
+          )}
 
           {contacto.telefono && (
             <Card className="flex flex-col gap-3">

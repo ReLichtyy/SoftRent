@@ -112,14 +112,14 @@ function reglasCore(texto: string): RespuestaChat | null {
 
   if (/(humano|persona|alguien de carne|hablar con ustedes|agente real|asesor)/.test(t)) {
     return {
-      texto: 'Con gusto le atiende una persona. Puede escribirnos a hola@softrent.dev y le respondemos en menos de un día hábil. Si prefiere, déjeme sus datos y le escribimos nosotros.',
+      texto: 'Con gusto le atiende una persona. Puede escribirnos a support@softrent.dev y le respondemos en menos de un día hábil. Si prefiere, déjeme sus datos y le escribimos nosotros.',
       acciones: [{ tipo: 'handoff' }],
     }
   }
 
   if (/(reembols|devoluci|cancel|disput|contracarg)/.test(t)) {
     return {
-      texto: `Puede cancelar su suscripción en cualquier momento antes del próximo ciclo escribiendo a soporte@softrent.dev. Los reembolsos aprobados se procesan al mismo método de pago en 5 a 10 días hábiles. Todos los detalles están en softrent.dev/refunds.`,
+      texto: `Puede cancelar su suscripción en cualquier momento antes del próximo ciclo escribiendo a support@softrent.dev. Los reembolsos aprobados se procesan al mismo método de pago en 5 a 10 días hábiles. Todos los detalles están en softrent.dev/refunds.`,
       acciones: [{ tipo: 'quickReplies', opciones: ['¿Cuánto cuesta?', 'Hablar con alguien'] }],
     }
   }
@@ -136,7 +136,7 @@ function reglasCore(texto: string): RespuestaChat | null {
 
   if (/(contacto|correo|email|telefono|whatsapp de ustedes)/.test(t)) {
     return {
-      texto: `Puede escribirnos a ${core.contacto.correo} para ventas o a soporte@softrent.dev para soporte y facturación. Le respondemos en menos de un día hábil.`,
+      texto: `Puede escribirnos a ${core.contacto.correo} para ventas, soporte y facturación. Le respondemos en menos de un día hábil.`,
       acciones: [{ tipo: 'quickReplies', opciones: ['¿Cómo funciona?', 'Ver demos'] }],
     }
   }

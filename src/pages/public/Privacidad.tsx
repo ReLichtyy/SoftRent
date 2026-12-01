@@ -75,14 +75,18 @@ function PrivacidadEs() {
             className="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
           >
             {contacto.correoSoporte}
-          </a>{' '}
-          o{' '}
-          <a
-            href={`mailto:${contacto.correo}`}
-            className="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
-          >
-            {contacto.correo}
           </a>
+          {contacto.correo !== contacto.correoSoporte && (
+            <>
+              {' '}o{' '}
+              <a
+                href={`mailto:${contacto.correo}`}
+                className="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+              >
+                {contacto.correo}
+              </a>
+            </>
+          )}
           . Respondemos toda solicitud en un plazo máximo de 5 días hábiles.
         </p>
       </div>
@@ -162,14 +166,18 @@ function PrivacidadEn() {
             className="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
           >
             {contactoActual.correoSoporte}
-          </a>{' '}
-          or{' '}
-          <a
-            href={`mailto:${contactoActual.correo}`}
-            className="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
-          >
-            {contactoActual.correo}
           </a>
+          {contactoActual.correo !== contactoActual.correoSoporte && (
+            <>
+              {' '}or{' '}
+              <a
+                href={`mailto:${contactoActual.correo}`}
+                className="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+              >
+                {contactoActual.correo}
+              </a>
+            </>
+          )}
           . We answer every request within 5 business days at most.
         </p>
       </div>

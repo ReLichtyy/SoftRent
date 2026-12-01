@@ -191,15 +191,17 @@ export default function Footer() {
                   {contacto.correoSoporte}
                 </a>
               </li>
-              <li>
-                <a
-                  href={`mailto:${contacto.correo}`}
-                  className="inline-flex items-center gap-2 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
-                >
-                  <EnvelopeSimple className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
-                  {contacto.correo}
-                </a>
-              </li>
+              {contacto.correo !== contacto.correoSoporte && (
+                <li>
+                  <a
+                    href={`mailto:${contacto.correo}`}
+                    className="inline-flex items-center gap-2 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
+                  >
+                    <EnvelopeSimple className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
+                    {contacto.correo}
+                  </a>
+                </li>
+              )}
               {contacto.telefono && (
                 <li>
                   <a

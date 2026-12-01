@@ -104,7 +104,7 @@ function reglasCore(texto: string): RespuestaChat | null {
   if (/(human|person|someone|talk to you|real agent|advisor|sales rep)/.test(t)) {
     return {
       texto:
-        'Happy to connect you with a person. You can write to us at hola@softrent.dev and we’ll reply within one business day. If you prefer, leave me your details and we’ll write to you.',
+        'Happy to connect you with a person. You can write to us at support@softrent.dev and we’ll reply within one business day. If you prefer, leave me your details and we’ll write to you.',
       acciones: [{ tipo: 'handoff' }],
     }
   }
@@ -112,7 +112,7 @@ function reglasCore(texto: string): RespuestaChat | null {
   if (/(refund|money back|cancel|dispute|chargeback)/.test(t)) {
     return {
       texto:
-        'You can cancel your subscription at any time before the next billing cycle by writing to soporte@softrent.dev. Approved refunds go back to the same payment method within 5 to 10 business days. All the details are at softrent.dev/en/refunds.',
+        'You can cancel your subscription at any time before the next billing cycle by writing to support@softrent.dev. Approved refunds go back to the same payment method within 5 to 10 business days. All the details are at softrent.dev/en/refunds.',
       acciones: [{ tipo: 'quickReplies', opciones: [RESPUESTAS.precio, RESPUESTAS.humano] }],
     }
   }
@@ -127,7 +127,7 @@ function reglasCore(texto: string): RespuestaChat | null {
 
   if (/(contact|email|phone|your whatsapp)/.test(t)) {
     return {
-      texto: `You can write to us at ${core.contacto.correo} for sales or soporte@softrent.dev for support and billing. We reply within one business day.`,
+      texto: `You can write to us at ${core.contacto.correo} for sales, support and billing. We reply within one business day.`,
       acciones: [{ tipo: 'quickReplies', opciones: [RESPUESTAS.comoFunciona, RESPUESTAS.demos] }],
     }
   }

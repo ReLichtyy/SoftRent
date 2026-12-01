@@ -119,7 +119,7 @@ const TEXTOS = {
     atras: 'Atrás',
     listoNombre: (n: string) => `Listo, ${n}`,
     correoAbierto: (canal: string) =>
-      `Su correo se abrió con el mensaje completo. Si no se abrió, envíelo a hola@softrent.dev. Le escribimos por ${canal} en menos de un día hábil.`,
+      `Su correo se abrió con el mensaje completo. Si no se abrió, envíelo a support@softrent.dev. Le escribimos por ${canal} en menos de un día hábil.`,
     revise: 'Listo, revise para terminar',
     registrado: 'Su contacto ya quedó registrado. Revise que todo esté bien y envíelo.',
     leEscribimos: 'Le escribimos por',
@@ -196,7 +196,7 @@ const TEXTOS = {
     atras: 'Back',
     listoNombre: (n: string) => `All set, ${n}`,
     correoAbierto: (canal: string) =>
-      `Your email app opened with the full message. If it didn’t, send it to hola@softrent.dev. We’ll contact you by ${canal} within one business day.`,
+      `Your email app opened with the full message. If it didn’t, send it to support@softrent.dev. We’ll contact you by ${canal} within one business day.`,
     revise: 'Almost done, review to finish',
     registrado: 'Your contact details are saved. Check that everything is right and send it.',
     leEscribimos: 'We’ll contact you by',
@@ -468,7 +468,7 @@ ${descripcion.trim()}` : '',
     b.origen,
   ].filter((linea) => linea !== '')
 
-  const mailto = `mailto:hola@softrent.dev?subject=${encodeURIComponent(
+  const mailto = `mailto:support@softrent.dev?subject=${encodeURIComponent(
     `${b.asunto} - ${datos.negocio || b.nuevo}`,
   )}&body=${encodeURIComponent(briefLineas.join('\n'))}`
 
