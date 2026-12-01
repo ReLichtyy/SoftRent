@@ -4,9 +4,12 @@ import { Section } from '../../components/layout/Section'
 import { Card } from '../../components/ui/Card'
 import { LinkButton } from '../../components/ui/LinkButton'
 import { contacto, nombreLegal, titularidadLegal } from '../../content/contacto'
+import { contacto as contactoEn, titularidadLegal as titularidadLegalEn } from '../../content/en/contacto'
+import { useLocale } from '../../i18n/useLocale'
+import { Link as RouterLink } from 'react-router-dom'
 import { PageIntro } from '../shared'
 
-export function Terminos() {
+function TerminosEs() {
   const legal = nombreLegal()
 
   return (
@@ -178,4 +181,175 @@ export function Terminos() {
       </Container>
     </Section>
   )
+}
+
+function TerminosEn() {
+  const legal = nombreLegal()
+  const contacto = contactoEn
+
+  return (
+    <Section className="py-16 sm:py-24">
+      <Container className="max-w-2xl space-y-8">
+        <PageIntro
+          title="Terms of service"
+          description="The clear rules for how we contract, implement, bill and support your business."
+        />
+
+        <p className="text-xs text-ink-muted">
+          Last updated: November 2026 · Provider: {titularidadLegalEn()}
+          {contacto.identificacionLegal ? ` · ${contacto.identificacionLegal}` : ''}
+        </p>
+
+        <p className="text-xs text-ink-muted">
+          This English version is provided for convenience. If there is any discrepancy, the{' '}
+          <RouterLink to="/terms" hrefLang="es" className="text-ink underline underline-offset-4 hover:text-accent-text">
+            Spanish version
+          </RouterLink>{' '}
+          prevails.
+        </p>
+
+        <div className="space-y-6 text-sm leading-relaxed text-ink-muted">
+          <div id="alcance">
+            <h2 className="text-heading-md text-ink">1. Scope of the service</h2>
+            <p className="mt-2">
+              {legal} designs, implements and maintains business software (SaaS) and automated
+              workflows with artificial intelligence for service businesses: scheduling and
+              bookings, WhatsApp and web customer service, payment follow-up and electronic
+              invoicing.
+            </p>
+            <p className="mt-2">
+              The subscription covers ongoing use of the platform, hosting, updates and support in
+              Spanish. Initial implementation is charged once, according to the scope specified in
+              writing in your commercial proposal.
+            </p>
+          </div>
+
+          <div id="entrega">
+            <h2 className="text-heading-md text-ink">2. Implementation and delivery timelines</h2>
+            <p className="mt-2">
+              The service is delivered 100% digitally. Once the proposal is approved and we receive
+              your business’s operating information (services, prices, hours and required
+              access), implementation usually takes 5 to 15 business days. Custom projects define
+              their schedule and delivery milestones in the signed proposal.
+            </p>
+          </div>
+
+          <div id="precios-y-pagos">
+            <h2 className="text-heading-md text-ink">3. Prices, currencies and recurring billing</h2>
+            <p className="mt-2">
+              Prices are expressed in Costa Rican colones (CRC) or US dollars (USD) and do not
+              include VAT (13% in Costa Rica where applicable). The subscription is billed in
+              advance, monthly or annually; on annual billing, 10 months are billed in advance
+              (equivalent to 2 months free).
+            </p>
+            <p className="mt-2">
+              Recurring billing only starts after you approve your proposal and authorize your
+              payment method. We accept credit and debit cards (Visa, Mastercard and American
+              Express) processed through encrypted, PCI-DSS compliant payment gateways, plus SINPE
+              Móvil and bank transfer in Costa Rica. {legal} does not store full card numbers on its
+              servers.
+            </p>
+            <p className="mt-2">
+              If a recurring charge fails, we notify you by email and the system stays active for a
+              grace period of 10 calendar days before it is suspended. Any future change to our
+              rates is announced at least 30 days in advance.
+            </p>
+          </div>
+
+          <div id="cancelacion-y-reembolsos">
+            <h2 className="text-heading-md text-ink">4. Cancellation, refunds and disputes</h2>
+            <p className="mt-2">
+              You can cancel your subscription at any time before the next billing cycle with no
+              penalty by writing to{' '}
+              <a href={`mailto:${contacto.correoSoporte}`} className="text-ink underline underline-offset-4 hover:text-accent-text">
+                {contacto.correoSoporte}
+              </a>
+              . Detailed refund terms for monthly and annual subscriptions, initial implementation
+              and dispute resolution are governed by our{' '}
+              <Link to="/refunds" className="text-ink underline underline-offset-4 hover:text-accent-text">
+                refund and cancellation policy
+              </Link>
+              .
+            </p>
+          </div>
+
+          <div id="uso-aceptable">
+            <h2 className="text-heading-md text-ink">5. Acceptable use and platform limits</h2>
+            <p className="mt-2">
+              The customer agrees to use the system only for lawful business activities and to
+              comply with applicable messaging and data protection policies. The platform may not be
+              used for fraudulent, illegal or restricted activities.
+            </p>
+            <p className="mt-2">
+              The AI assistant operates strictly with the information provided by the business to
+              answer inquiries, book appointments and record orders. It does not replace
+              professional judgment and does not provide medical or veterinary diagnoses, legal
+              advice or financial advice.
+            </p>
+            <p className="mt-2">
+              {legal} provides management and administrative tracking software. It does not act as a
+              bank, financial institution or intermediary of funds between your business and your
+              end customers.
+            </p>
+          </div>
+
+          <div id="datos">
+            <h2 className="text-heading-md text-ink">6. Data ownership</h2>
+            <p className="mt-2">
+              Your business’s and your customers’ data belong to you. You can request an export at
+              any time; when you cancel the service we deliver it exported and the copy is securely
+              deleted after 30 calendar days. See the full details in our{' '}
+              <Link to="/privacy" className="text-ink underline underline-offset-4 hover:text-accent-text">
+                privacy policy
+              </Link>
+              .
+            </p>
+          </div>
+
+          <div id="garantia">
+            <h2 className="text-heading-md text-ink">7. Scope guarantee and support</h2>
+            <p className="mt-2">
+              The specific goals of each implementation are documented in writing in the proposal.
+              If the delivered system does not meet what was agreed, we fix it at no additional cost
+              until it does, or apply the corresponding adjustment under our refund policy. Official
+              support is provided {contacto.horarioAtencion}.
+            </p>
+          </div>
+        </div>
+
+        <Card className="space-y-1.5 text-sm text-ink-muted">
+          <p className="font-medium text-ink">Provider details</p>
+          <p>{titularidadLegalEn()}</p>
+          <p>{contacto.direccionFisica || contacto.ubicacionGeneral}</p>
+          <p>
+            Support and billing:{' '}
+            <a href={`mailto:${contacto.correoSoporte}`} className="text-ink underline underline-offset-4 hover:text-accent-text">
+              {contacto.correoSoporte}
+            </a>
+            {' · '}
+            Sales:{' '}
+            <a href={`mailto:${contacto.correo}`} className="text-ink underline underline-offset-4 hover:text-accent-text">
+              {contacto.correo}
+            </a>
+          </p>
+        </Card>
+
+        <div className="flex flex-wrap gap-3">
+          <LinkButton to="/refunds" variant="secondary" size="sm">
+            See refund policy
+          </LinkButton>
+          <LinkButton to="/privacy" variant="secondary" size="sm">
+            See privacy policy
+          </LinkButton>
+          <LinkButton to="/contact" variant="secondary" size="sm">
+            Contact and support
+          </LinkButton>
+        </div>
+      </Container>
+    </Section>
+  )
+}
+
+export function Terminos() {
+  return useLocale() === 'en' ? <TerminosEn /> : <TerminosEs />
 }
