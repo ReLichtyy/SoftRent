@@ -33,9 +33,13 @@ import { demoIcon } from '../../lib/demo-icons'
 import { bytes } from '../../lib/format'
 import { cn } from '../../lib/cn'
 import { track } from '../../lib/analytics'
-import { demoPorId, demos } from '../../content/demos'
-import { planPorId } from '../../content/planes'
-import { soluciones } from '../../content/soluciones'
+import * as demosEs from '../../content/demos'
+import * as demosEn from '../../content/en/demos'
+import * as planesEs from '../../content/planes'
+import * as planesEn from '../../content/en/planes'
+import * as solucionesEs from '../../content/soluciones'
+import * as solucionesEn from '../../content/en/soluciones'
+import { useLocale } from '../../i18n/useLocale'
 import type { DemoId } from '../../content/types'
 
 type Industria = DemoId | 'otro'
@@ -50,10 +54,164 @@ type Datos = {
 }
 type CampoContacto = 'nombre' | 'negocio' | 'whatsapp' | 'canal' | 'correo'
 
-const TAMANOS = ['Solo yo', '2 a 3 personas', '4 a 9 personas', '10 o más']
 const CANALES: Canal[] = ['WhatsApp', 'Correo']
 
-const PASOS = ['Contacto', 'Su negocio', 'Listo'] as const
+const TEXTOS = {
+  es: {
+    tamanos: ['Solo yo', '2 a 3 personas', '4 a 9 personas', '10 o más'],
+    pasos: ['Contacto', 'Su negocio', 'Listo'],
+    canal: { WhatsApp: 'WhatsApp', Correo: 'Correo' } as Record<Canal, string>,
+    errCanal: 'Elija por dónde le escribimos.',
+    errObligatorio: 'Este campo es obligatorio.',
+    errNombre: 'Díganos su nombre.',
+    errNegocio: 'Díganos el nombre del negocio.',
+    errWhatsapp: 'Escriba un número válido, con código de país si es de fuera.',
+    errCorreo: 'Escriba un correo válido.',
+    errIndustria: 'Elija la opción que más se parezca.',
+    errDolores: 'Elija al menos una para empezar.',
+    errDescMin: (n: number) => `Escriba al menos ${n} caracteres o borre el texto.`,
+    errDesc: 'Cuéntenos cómo funciona su negocio o agregue un archivo.',
+    errConsentimiento: 'Necesitamos su permiso para responderle por estos medios.',
+    porDefinir: 'Por definir',
+    otro: 'Otro',
+    brief: {
+      nombre: 'Nombre',
+      negocio: 'Negocio',
+      industria: 'Industria',
+      canal: 'Canal preferido',
+      correo: 'Correo',
+      tamano: 'Tamaño del equipo',
+      como: 'Cómo funciona el negocio',
+      resolver: 'Qué quiere resolver:',
+      contexto: 'Contexto compartido:',
+      plan: 'Plan de interés',
+      origen: 'Origen: sitio web, flujo Comenzar',
+      asunto: 'Diagnóstico SoftRent',
+      nuevo: 'nuevo interés',
+    },
+    titulo: 'Cuéntenos de su negocio y le armamos la propuesta',
+    progreso: 'Progreso del formulario',
+    pasoDe: (n: number, total: number, nombre: string) => `Paso ${n} de ${total}: ${nombre}`,
+    armamos: '¿Le armamos su Sistema con IA?',
+    planInteres: 'Plan de interés',
+    suNombre: 'Su nombre',
+    nombreNegocio: 'Nombre del negocio',
+    dondeEscribimos: '¿Dónde prefiere que le escribimos?',
+    suCorreo: 'Su correo',
+    seguir: 'Seguir con mi negocio',
+    faltan: (n: number) => `Faltan ${n} pasos.`,
+    ahora: 'Ahora, su negocio',
+    queHace: '¿A qué se dedica su negocio?',
+    otroTexto: 'Escriba a qué se dedica y lo vemos juntos.',
+    ejemplo: 'Ejemplo: taller de motos, asesoría',
+    prefiere: '¿Prefiere ver ejemplos funcionando primero?',
+    veaDemos: 'Vea las demos',
+    resolverPrimero: '¿Qué le gustaría resolver primero?',
+    tamanoEquipo: 'Tamaño del equipo',
+    intro: 'Introducción de su negocio',
+    cuentenos: 'Cuéntenos cómo funciona su negocio',
+    opcional: 'Opcional',
+    completado: (n: number) => `Completado ${n} de 2`,
+    completadoCorto: (n: number) => `Completado ${n}/2`,
+    agregarArchivo: 'Agregar archivo (opcional)',
+    terminar: 'Terminar',
+    atras: 'Atrás',
+    listoNombre: (n: string) => `Listo, ${n}`,
+    correoAbierto: (canal: string) =>
+      `Su correo se abrió con el mensaje completo. Si no se abrió, envíelo a hola@softrent.dev. Le escribimos por ${canal} en menos de un día hábil.`,
+    revise: 'Listo, revise para terminar',
+    registrado: 'Su contacto ya quedó registrado. Revise que todo esté bien y envíelo.',
+    leEscribimos: 'Le escribimos por',
+    suNegocio: 'Su negocio',
+    sinTexto: 'Sin texto',
+    sinArchivos: 'Sin archivos',
+    archivos: (n: number) => `${n} ${n === 1 ? 'archivo' : 'archivos'}`,
+    acepto: 'Acepto que SoftRent use estos datos solo para responder mi consulta.',
+    enviarCorreo: 'Enviar por correo',
+    seAbre: 'Se abre su correo con el mensaje ya redactado. Le respondemos en menos de un día hábil. Al enviar, aplican nuestra',
+    privacidad: 'política de privacidad',
+    terminos: 'términos del servicio',
+    y: 'y',
+    reembolsos: 'política de reembolsos',
+  },
+  en: {
+    tamanos: ['Just me', '2 to 3 people', '4 to 9 people', '10 or more'],
+    pasos: ['Contact', 'Your business', 'Done'],
+    canal: { WhatsApp: 'WhatsApp', Correo: 'Email' } as Record<Canal, string>,
+    errCanal: 'Choose how we should contact you.',
+    errObligatorio: 'This field is required.',
+    errNombre: 'Tell us your name.',
+    errNegocio: 'Tell us the name of your business.',
+    errWhatsapp: 'Enter a valid number, with the country code if you’re outside Costa Rica.',
+    errCorreo: 'Enter a valid email.',
+    errIndustria: 'Choose the closest option.',
+    errDolores: 'Choose at least one to start.',
+    errDescMin: (n: number) => `Write at least ${n} characters or clear the text.`,
+    errDesc: 'Tell us how your business works or add a file.',
+    errConsentimiento: 'We need your permission to reply through these channels.',
+    porDefinir: 'To be defined',
+    otro: 'Other',
+    brief: {
+      nombre: 'Name',
+      negocio: 'Business',
+      industria: 'Industry',
+      canal: 'Preferred channel',
+      correo: 'Email',
+      tamano: 'Team size',
+      como: 'How the business works',
+      resolver: 'What they want to solve:',
+      contexto: 'Shared context:',
+      plan: 'Plan of interest',
+      origen: 'Source: website, Get started flow (English)',
+      asunto: 'SoftRent discovery',
+      nuevo: 'new lead',
+    },
+    titulo: 'Tell us about your business and we’ll put together a proposal',
+    progreso: 'Form progress',
+    pasoDe: (n: number, total: number, nombre: string) => `Step ${n} of ${total}: ${nombre}`,
+    armamos: 'Shall we build your AI system?',
+    planInteres: 'Plan of interest',
+    suNombre: 'Your name',
+    nombreNegocio: 'Business name',
+    dondeEscribimos: 'How would you like us to contact you?',
+    suCorreo: 'Your email',
+    seguir: 'Continue with my business',
+    faltan: (n: number) => `${n} steps left.`,
+    ahora: 'Now, your business',
+    queHace: 'What does your business do?',
+    otroTexto: 'Tell us what you do and we’ll figure it out together.',
+    ejemplo: 'Example: motorcycle repair shop, consulting',
+    prefiere: 'Prefer to see working examples first?',
+    veaDemos: 'See the demos',
+    resolverPrimero: 'What would you like to solve first?',
+    tamanoEquipo: 'Team size',
+    intro: 'About your business',
+    cuentenos: 'Tell us how your business works',
+    opcional: 'Optional',
+    completado: (n: number) => `Completed ${n} of 2`,
+    completadoCorto: (n: number) => `Completed ${n}/2`,
+    agregarArchivo: 'Add a file (optional)',
+    terminar: 'Finish',
+    atras: 'Back',
+    listoNombre: (n: string) => `All set, ${n}`,
+    correoAbierto: (canal: string) =>
+      `Your email app opened with the full message. If it didn’t, send it to hola@softrent.dev. We’ll contact you by ${canal} within one business day.`,
+    revise: 'Almost done, review to finish',
+    registrado: 'Your contact details are saved. Check that everything is right and send it.',
+    leEscribimos: 'We’ll contact you by',
+    suNegocio: 'Your business',
+    sinTexto: 'No text',
+    sinArchivos: 'No files',
+    archivos: (n: number) => `${n} ${n === 1 ? 'file' : 'files'}`,
+    acepto: 'I agree that SoftRent may use this information only to answer my inquiry.',
+    enviarCorreo: 'Send by email',
+    seAbre: 'Your email app opens with the message already written. We reply within one business day. By sending, our',
+    privacidad: 'privacy policy',
+    terminos: 'terms of service',
+    y: 'and',
+    reembolsos: 'refund policy',
+  },
+}
 
 /** Los 6 dolores generales que se muestran: aplican a cualquier negocio.
  * Si llega uno distinto por ?problema, se agrega marcado. */
@@ -69,14 +227,14 @@ const DOLORES_GENERALES = [
   'tied-to-the-computer',
 ]
 
-const datosIniciales: Datos = {
+const datosIniciales = (tamano: string): Datos => ({
   nombre: '',
   negocio: '',
   whatsapp: '',
   canal: '',
   correo: '',
-  tamano: TAMANOS[0],
-}
+  tamano,
+})
 
 const fichaBase =
   'rounded-md border p-4 text-left outline-none transition-[color,background-color,border-color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]'
@@ -113,6 +271,13 @@ function Pregunta({
  * ?problema (id de una solución, llega marcado) para precargar; el
  * brief viaja por correo a SoftRent. */
 export function Comenzar() {
+  const locale = useLocale()
+  const t = TEXTOS[locale]
+  const TAMANOS = t.tamanos
+  const PASOS = t.pasos
+  const { demoPorId, demos } = locale === 'en' ? demosEn : demosEs
+  const { planPorId } = locale === 'en' ? planesEn : planesEs
+  const { soluciones } = locale === 'en' ? solucionesEn : solucionesEs
   const [searchParams] = useSearchParams()
 
   const demoParam = searchParams.get('demo')
@@ -130,7 +295,7 @@ export function Comenzar() {
       ? [problemaParam]
       : [],
   )
-  const [datos, setDatos] = useState<Datos>(datosIniciales)
+  const [datos, setDatos] = useState<Datos>(() => datosIniciales(TAMANOS[0]))
   const [consentimiento, setConsentimiento] = useState(false)
   const [archivos, setArchivos] = useState<ArchivoContexto[]>([])
   const [errores, setErrores] = useState<Record<string, string>>({})
@@ -161,7 +326,7 @@ export function Comenzar() {
   }, [paso])
 
   function irA(nuevo: number) {
-    if (nuevo > paso) track('comenzar_paso', { paso: PASOS[nuevo - 1] })
+    if (nuevo > paso) track('comenzar_paso', { paso: nuevo })
     setPaso(nuevo)
   }
 
@@ -189,15 +354,15 @@ export function Comenzar() {
 
   function validarCampo(campo: CampoContacto, valor: string): string {
     const v = valor.trim()
-    if (campo === 'canal') return v === '' ? 'Elija por dónde le escribimos.' : ''
+    if (campo === 'canal') return v === '' ? t.errCanal : ''
     if (campo === 'correo' && datos.canal !== 'Correo' && v === '') return ''
-    if (v === '') return 'Este campo es obligatorio.'
-    if (campo === 'nombre' && v.length < 2) return 'Díganos su nombre.'
-    if (campo === 'negocio' && v.length < 2) return 'Díganos el nombre del negocio.'
+    if (v === '') return t.errObligatorio
+    if (campo === 'nombre' && v.length < 2) return t.errNombre
+    if (campo === 'negocio' && v.length < 2) return t.errNegocio
     if (campo === 'whatsapp' && !/^[+0-9][0-9\s-]{7,}$/.test(v))
-      return 'Escriba un número válido, con código de país si es de fuera.'
+      return t.errWhatsapp
     if (campo === 'correo' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
-      return 'Escriba un correo válido.'
+      return t.errCorreo
     return ''
   }
 
@@ -245,13 +410,12 @@ export function Comenzar() {
 
   function validarNegocio(): boolean {
     const nuevos: Record<string, string> = {}
-    if (industria === null) nuevos.industria = 'Elija la opción que más se parezca.'
-    if (dolores.length === 0) nuevos.dolores = 'Elija al menos una para empezar.'
+    if (industria === null) nuevos.industria = t.errIndustria
+    if (dolores.length === 0) nuevos.dolores = t.errDolores
     if (descripcionLargo > 0 && descripcionLargo < DESCRIPCION_MIN)
-      nuevos.descripcion = `Escriba al menos ${DESCRIPCION_MIN} caracteres o borre el texto.`
+      nuevos.descripcion = t.errDescMin(DESCRIPCION_MIN)
     else if (descripcionLargo === 0 && archivos.length === 0)
-      nuevos.descripcion =
-        'Cuéntenos cómo funciona su negocio o agregue un archivo.'
+      nuevos.descripcion = t.errDesc
     setErrores(nuevos)
     return Object.keys(nuevos).length === 0
   }
@@ -277,39 +441,40 @@ export function Comenzar() {
   const doloresElegidos = soluciones.filter((s) => dolores.includes(s.id))
   const industriaNombre =
     industria === null
-      ? 'Por definir'
+      ? t.porDefinir
       : industria === 'otro'
-        ? industriaOtra.trim() || 'Otro'
-        : (demoPorId(industria)?.nombre.replace('SoftRent ', '') ?? 'Por definir')
+        ? industriaOtra.trim() || t.otro
+        : (demoPorId(industria)?.nombre.replace('SoftRent ', '') ?? t.porDefinir)
 
+  const b = t.brief
+  const canalNombre = datos.canal ? t.canal[datos.canal] : ''
   const briefLineas = [
-    `Nombre: ${datos.nombre}`,
-    `Negocio: ${datos.negocio}`,
-    `Industria: ${industriaNombre}`,
+    `${b.nombre}: ${datos.nombre}`,
+    `${b.negocio}: ${datos.negocio}`,
+    `${b.industria}: ${industriaNombre}`,
     `WhatsApp: ${datos.whatsapp}`,
-    `Canal preferido: ${datos.canal}`,
-    datos.correo.trim() ? `Correo: ${datos.correo}` : '',
-    datos.tamano ? `Tamaño del equipo: ${datos.tamano}` : '',
-    descripcion.trim() ? `Cómo funciona el negocio:
+    `${b.canal}: ${canalNombre}`,
+    datos.correo.trim() ? `${b.correo}: ${datos.correo}` : '',
+    datos.tamano ? `${b.tamano}: ${datos.tamano}` : '',
+    descripcion.trim() ? `${b.como}:
 ${descripcion.trim()}` : '',
-    `Qué quiere resolver:`,
+    b.resolver,
     ...doloresElegidos.map((d) => `- ${d.dolor}`),
     ...(archivos.length > 0
-      ? ['Contexto compartido:', ...archivos.map((a) => `- ${a.nombre} (${bytes(a.tamano)})`)]
+      ? [b.contexto, ...archivos.map((a) => `- ${a.nombre} (${bytes(a.tamano)})`)]
       : []),
-    plan ? `Plan de interés: ${plan.nombre}` : '',
-    'Origen: sitio web, flujo Comenzar',
+    plan ? `${b.plan}: ${plan.nombre}` : '',
+    b.origen,
   ].filter((linea) => linea !== '')
 
   const mailto = `mailto:hola@softrent.dev?subject=${encodeURIComponent(
-    `Diagnóstico SoftRent - ${datos.negocio || 'nuevo interés'}`,
+    `${b.asunto} - ${datos.negocio || b.nuevo}`,
   )}&body=${encodeURIComponent(briefLineas.join('\n'))}`
 
   function enviar() {
     if (!consentimiento) {
       setErrores({
-        consentimiento:
-          'Necesitamos su permiso para responderle por estos medios.',
+        consentimiento: t.errConsentimiento,
       })
       return
     }
@@ -334,7 +499,7 @@ ${descripcion.trim()}` : '',
           <div className="min-w-0">
             <header className="max-w-2xl">
               <h1 className="font-display text-display-sm tracking-tight text-ink sm:text-display-md">
-                Cuéntenos de su negocio y le armamos la propuesta
+                {t.titulo}
               </h1>
             </header>
 
@@ -343,11 +508,11 @@ ${descripcion.trim()}` : '',
               <div
                 className="h-1.5 overflow-hidden rounded-full bg-surface-sunken"
                 role="progressbar"
-                aria-label="Progreso del formulario"
+                aria-label={t.progreso}
                 aria-valuemin={1}
                 aria-valuemax={PASOS.length}
                 aria-valuenow={paso}
-                aria-valuetext={`Paso ${paso} de ${PASOS.length}: ${PASOS[paso - 1]}`}
+                aria-valuetext={t.pasoDe(paso, PASOS.length, PASOS[paso - 1])}
               >
                 <div
                   className="h-full rounded-full bg-accent transition-[width] duration-500 ease-[var(--ease-out)]"
@@ -387,18 +552,18 @@ ${descripcion.trim()}` : '',
                 <Card className="flex flex-col gap-5 sm:p-7">
                   <div>
                     <h2 className="text-heading-lg text-ink">
-                      ¿Le armamos su Sistema con IA?
+                      {t.armamos}
                     </h2>
                     {plan && (
                       <p className="mt-2">
-                        <Badge tone="brand">Plan de interés: {plan.nombre}</Badge>
+                        <Badge tone="brand">{t.planInteres}: {plan.nombre}</Badge>
                       </p>
                     )}
                   </div>
 
                   <div className="grid gap-5 sm:grid-cols-2">
                     <Input
-                      label="Su nombre"
+                      label={t.suNombre}
                       value={datos.nombre}
                       onChange={(e) => cambiarDato('nombre', e)}
                       onBlur={() => validarAlSalir('nombre')}
@@ -406,7 +571,7 @@ ${descripcion.trim()}` : '',
                       autoComplete="name"
                     />
                     <Input
-                      label="Nombre del negocio"
+                      label={t.nombreNegocio}
                       value={datos.negocio}
                       onChange={(e) => cambiarDato('negocio', e)}
                       onBlur={() => validarAlSalir('negocio')}
@@ -426,7 +591,7 @@ ${descripcion.trim()}` : '',
                   />
 
                   <Pregunta
-                    titulo="¿Dónde prefiere que le escribimos?"
+                    titulo={t.dondeEscribimos}
                   >
                     <div className="mt-3 grid grid-cols-2 gap-3">
                       {CANALES.map((canal) => (
@@ -441,7 +606,7 @@ ${descripcion.trim()}` : '',
                             fichaEstado(datos.canal === canal),
                           )}
                         >
-                          {canal}
+                          {t.canal[canal]}
                           {datos.canal === canal && (
                             <Check
                               className="size-4 text-accent-text"
@@ -457,7 +622,7 @@ ${descripcion.trim()}` : '',
 
                   {datos.canal === 'Correo' && (
                     <Input
-                      label="Su correo"
+                      label={t.suCorreo}
                       type="email"
                       value={datos.correo}
                       onChange={(e) => cambiarDato('correo', e)}
@@ -469,11 +634,11 @@ ${descripcion.trim()}` : '',
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <Button type="button" size="lg" onClick={continuar}>
-                      Seguir con mi negocio
+                      {t.seguir}
                       <ArrowRight className="size-4" aria-hidden="true" />
                     </Button>
                     <span className="text-sm text-ink-muted">
-                      Faltan {faltan} pasos.
+                      {t.faltan(faltan)}
                     </span>
                   </div>
                 </Card>
@@ -483,12 +648,12 @@ ${descripcion.trim()}` : '',
                 <Card className="flex flex-col gap-7 sm:p-7">
                   <div>
                     <h2 className="text-heading-lg text-ink">
-                      Ahora, su negocio
+                      {t.ahora}
                     </h2>
                   </div>
 
                   <Pregunta
-                    titulo="¿A qué se dedica su negocio?"
+                    titulo={t.queHace}
                   >
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       {demos.map((demo) => {
@@ -528,33 +693,33 @@ ${descripcion.trim()}` : '',
                           <Question className="size-6" aria-hidden="true" />
                         </span>
                         <span className="block text-heading-md text-ink">
-                          Otro
+                          {t.otro}
                         </span>
                         <span className="block text-xs leading-relaxed text-ink-muted">
-                          Escriba a qué se dedica y lo vemos juntos.
+                          {t.otroTexto}
                         </span>
                       </button>
                     </div>
                     {industria === 'otro' && (
                       <Input
                         className="mt-4"
-                        label="¿A qué se dedica su negocio?"
-                        placeholder="Ejemplo: taller de motos, asesoría"
+                        label={t.queHace}
+                        placeholder={t.ejemplo}
                         value={industriaOtra}
                         onChange={(e) => setIndustriaOtra(e.target.value)}
                       />
                     )}
                     <FieldError id="industria-error" error={errores.industria || undefined} className="mt-2" />
                     <p className="mt-3 text-sm text-ink-muted">
-                      ¿Prefiere ver ejemplos funcionando primero?{' '}
+                      {t.prefiere}{' '}
                       <LinkButton to="/demos" variant="link" size="sm">
-                        Vea las demos
+                        {t.veaDemos}
                       </LinkButton>
                     </p>
                   </Pregunta>
 
                   <Pregunta
-                    titulo="¿Qué le gustaría resolver primero?"
+                    titulo={t.resolverPrimero}
                   >
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       {visibles.map((s) => (
@@ -579,21 +744,21 @@ ${descripcion.trim()}` : '',
                   </Pregunta>
 
                   <Select
-                    label="Tamaño del equipo"
+                    label={t.tamanoEquipo}
                     value={datos.tamano}
                     onChange={(e) => cambiarDato('tamano', e)}
                   >
-                    {TAMANOS.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
+                    {TAMANOS.map((tamano) => (
+                      <option key={tamano} value={tamano}>
+                        {tamano}
                       </option>
                     ))}
                   </Select>
 
-                  <Pregunta titulo="Introducción de su negocio">
+                  <Pregunta titulo={t.intro}>
                     <div className="mt-3 flex flex-col gap-1.5">
                       <label htmlFor="descripcion-negocio" className={labelStyles}>
-                        Cuéntenos cómo funciona su negocio
+                        {t.cuentenos}
                       </label>
                       <div className="relative">
                         <textarea
@@ -603,7 +768,7 @@ ${descripcion.trim()}` : '',
                             controlStyles,
                             'h-auto min-h-24 resize-none overflow-hidden py-2.5 pb-9 leading-6',
                           )}
-                          placeholder="Opcional"
+                          placeholder={t.opcional}
                           rows={3}
                           maxLength={DESCRIPCION_MAX}
                           value={descripcion}
@@ -634,13 +799,13 @@ ${descripcion.trim()}` : '',
                     </div>
                     <p
                       className="mt-3 text-sm text-ink-muted tabular-nums"
-                      aria-label={`Completado ${completados} de 2`}
+                      aria-label={t.completado(completados)}
                     >
-                      Completado {completados}/2
+                      {t.completadoCorto(completados)}
                     </p>
                     <DragAndDrop
                       compacto
-                      textoBoton="Agregar archivo (opcional)"
+                      textoBoton={t.agregarArchivo}
                       className="mt-3"
                       archivos={archivos}
                       onAgregar={(nuevos) => {
@@ -653,12 +818,12 @@ ${descripcion.trim()}` : '',
 
                   <div className="flex flex-wrap items-center gap-3">
                     <Button type="button" size="lg" onClick={continuar}>
-                      Terminar
+                      {t.terminar}
                       <ArrowRight className="size-4" aria-hidden="true" />
                     </Button>
                     <Button type="button" variant="ghost" onClick={() => irA(1)}>
                       <ArrowLeft className="size-4" aria-hidden="true" />
-                      Atrás
+                      {t.atras}
                     </Button>
                   </div>
                 </Card>
@@ -676,12 +841,10 @@ ${descripcion.trim()}` : '',
                   />
                   <div>
                     <h2 className="text-heading-md text-ink">
-                      Listo, {datos.nombre.trim().split(' ')[0]}
+                      {t.listoNombre(datos.nombre.trim().split(' ')[0])}
                     </h2>
                     <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-                      Su correo se abrió con el mensaje completo. Si no se
-                      abrió, envíelo a hola@softrent.dev. Le escribimos por{' '}
-                      {datos.canal} en menos de un día hábil.
+                      {t.correoAbierto(canalNombre)}
                     </p>
                   </div>
                 </div>
@@ -691,39 +854,36 @@ ${descripcion.trim()}` : '',
                 <Card className="flex flex-col gap-5 sm:p-7">
                   <div>
                     <h2 className="text-heading-lg text-ink">
-                      Listo, revise para terminar
+                      {t.revise}
                     </h2>
                     <p className="mt-1 text-sm text-ink-muted">
-                      Su contacto ya quedó registrado. Revise que todo esté
-                      bien y envíelo.
+                      {t.registrado}
                     </p>
                   </div>
                   <dl className="divide-y divide-border rounded-md border border-border text-sm">
-                    <Fila etiqueta="Nombre" valor={datos.nombre} />
-                    <Fila etiqueta="Negocio" valor={datos.negocio} />
+                    <Fila etiqueta={b.nombre} valor={datos.nombre} />
+                    <Fila etiqueta={b.negocio} valor={datos.negocio} />
                     <Fila etiqueta="WhatsApp" valor={datos.whatsapp} />
                     <Fila
-                      etiqueta="Le escribimos por"
-                      valor={datos.canal === 'Correo' && datos.correo.trim() ? `Correo (${datos.correo.trim()})` : datos.canal}
+                      etiqueta={t.leEscribimos}
+                      valor={datos.canal === 'Correo' && datos.correo.trim() ? `${canalNombre} (${datos.correo.trim()})` : canalNombre}
                     />
-                    <Fila etiqueta="Industria" valor={industriaNombre} />
-                    {plan && <Fila etiqueta="Plan de interés" valor={plan.nombre} />}
+                    <Fila etiqueta={b.industria} valor={industriaNombre} />
+                    {plan && <Fila etiqueta={b.plan} valor={plan.nombre} />}
                     <div className="gap-4 px-4 py-3 sm:flex sm:justify-between">
-                      <dt className="text-ink-muted">Su negocio</dt>
+                      <dt className="text-ink-muted">{t.suNegocio}</dt>
                       <dd className="mt-2 text-ink sm:mt-0 sm:max-w-[60%] sm:text-right">
                         <span className="block whitespace-pre-wrap break-words">
-                          {descripcion.trim() || 'Sin texto'}
+                          {descripcion.trim() || t.sinTexto}
                         </span>
                         <span className="mt-1 block text-ink-muted">
-                          {archivos.length === 0
-                            ? 'Sin archivos'
-                            : `${archivos.length} ${archivos.length === 1 ? 'archivo' : 'archivos'}`}
+                          {archivos.length === 0 ? t.sinArchivos : t.archivos(archivos.length)}
                         </span>
                       </dd>
                     </div>
                   </dl>
                   <Checkbox
-                    label="Acepto que SoftRent use estos datos solo para responder mi consulta."
+                    label={t.acepto}
                     checked={consentimiento}
                     onChange={(e) => {
                       setConsentimiento(e.target.checked)
@@ -733,26 +893,25 @@ ${descripcion.trim()}` : '',
                   />
                   <div className="flex flex-wrap items-center gap-3">
                     <Button type="button" size="lg" onClick={enviar}>
-                      Enviar por correo
+                      {t.enviarCorreo}
                     </Button>
                     <Button type="button" variant="ghost" onClick={() => irA(2)}>
                       <ArrowLeft className="size-4" aria-hidden="true" />
-                      Atrás
+                      {t.atras}
                     </Button>
                   </div>
                   <p className="text-xs leading-relaxed text-ink-muted">
-                    Se abre su correo con el mensaje ya redactado. Le respondemos en menos de un
-                    día hábil. Al enviar, aplican nuestra{' '}
+                    {t.seAbre}{' '}
                     <LinkButton to="/privacy" variant="link" size="sm" className="text-xs">
-                      política de privacidad
+                      {t.privacidad}
                     </LinkButton>
                     ,{' '}
                     <LinkButton to="/terms" variant="link" size="sm" className="text-xs">
-                      términos del servicio
+                      {t.terminos}
                     </LinkButton>{' '}
-                    y{' '}
+                    {t.y}{' '}
                     <LinkButton to="/refunds" variant="link" size="sm" className="text-xs">
-                      política de reembolsos
+                      {t.reembolsos}
                     </LinkButton>
                     .
                   </p>
