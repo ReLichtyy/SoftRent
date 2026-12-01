@@ -218,6 +218,15 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                   <EnvelopeSimple className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   {contacto.correoSoporte}
                 </a>
+                {contacto.telefono && (
+                  <a
+                    href={`tel:${contacto.telefono.replace(/[^\d+]/g, '')}`}
+                    className="inline-flex items-center gap-1.5 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
+                  >
+                    <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {contacto.telefono}
+                  </a>
+                )}
                 {contacto.whatsapp && (
                   <a
                     href={`https://wa.me/${contacto.whatsapp}`}
@@ -226,7 +235,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                     className="inline-flex items-center gap-1.5 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
                   >
                     <WhatsappLogo className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    {contacto.telefono || 'WhatsApp'}
+                    {contacto.whatsappLegible || 'WhatsApp'}
                   </a>
                 )}
                 <span>{pagosLine}</span>
@@ -274,6 +283,17 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                   {contacto.correo}
                 </a>
               </li>
+              {contacto.telefono && (
+                <li>
+                  <a
+                    href={`tel:${contacto.telefono.replace(/[^\d+]/g, '')}`}
+                    className="inline-flex items-center gap-2 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
+                  >
+                    <Phone className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
+                    {contacto.telefono}
+                  </a>
+                </li>
+              )}
               {contacto.whatsapp && (
                 <li>
                   <a
@@ -283,18 +303,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                     className="inline-flex items-center gap-2 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
                   >
                     <WhatsappLogo className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
-                    {contacto.telefono || t.whatsapp}
-                  </a>
-                </li>
-              )}
-              {contacto.telefono && !contacto.whatsapp && (
-                <li>
-                  <a
-                    href={`tel:${contacto.telefono.replace(/\s+/g, '')}`}
-                    className="inline-flex items-center gap-2 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
-                  >
-                    <Phone className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
-                    {contacto.telefono}
+                    {contacto.whatsappLegible || t.whatsapp}
                   </a>
                 </li>
               )}

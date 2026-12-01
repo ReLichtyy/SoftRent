@@ -5,7 +5,8 @@ import { contacto as contactoEs, type DatosContacto } from '../contacto'
 
 export const contacto: DatosContacto = {
   ...contactoEs,
-  ubicacionGeneral: 'San José, Costa Rica',
+  direccionFisica: 'Charlotte, North Carolina',
+  ubicacionGeneral: 'Charlotte, North Carolina',
   horarioAtencion: 'Monday to Friday, 8:00 a.m. to 6:00 p.m. (Costa Rica time, UTC-6)',
   tiempoRespuesta: 'Less than 1 business day (24 business hours at most)',
 }

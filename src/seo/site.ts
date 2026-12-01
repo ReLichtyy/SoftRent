@@ -321,10 +321,22 @@ function organizacion(locale: Locale): Record<string, unknown> {
     image: absolute(cardUrl(enRuta(locale, '/'))),
     email: contacto.correo,
     ...(contacto.telefono ? { telephone: contacto.telefono } : {}),
-    ...(contacto.direccionFisica ? { address: contacto.direccionFisica } : {}),
+    ...(contacto.direccionFisica
+      ? {
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Charlotte',
+            addressRegion: 'NC',
+            addressCountry: 'US',
+          },
+        }
+      : {}),
     slogan: t.slogan,
     description: t.orgDescripcion,
-    areaServed: { '@type': 'Country', name: 'Costa Rica' },
+    areaServed: [
+      { '@type': 'Country', name: 'Costa Rica' },
+      { '@type': 'Country', name: 'United States' },
+    ],
     knowsLanguage: ['es', 'en'],
     contactPoint: [
       { contactType: 'sales', email: contacto.correo, phone: true },
@@ -335,7 +347,7 @@ function organizacion(locale: Locale): Record<string, unknown> {
       contactType: c.contactType,
       email: c.email,
       ...(c.phone && contacto.telefono ? { telephone: contacto.telefono } : {}),
-      areaServed: 'CR',
+      areaServed: ['CR', 'US'],
       availableLanguage: ['es', 'en'],
     })),
     // Los perfiles oficiales: con ellos Google une la marca con sus redes

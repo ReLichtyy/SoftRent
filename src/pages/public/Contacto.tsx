@@ -55,7 +55,7 @@ const textos = {
 export function Contacto() {
   const t = useT(textos)
   const { contacto } = useT({ es: contactoEs, en: contactoEn })
-  const tieneTercerCanal = Boolean(contacto.whatsapp || contacto.telefono)
+  const canalesExtra = Number(Boolean(contacto.telefono)) + Number(Boolean(contacto.whatsapp))
 
   return (
     <Section className="py-16 sm:py-24">
@@ -68,7 +68,7 @@ export function Contacto() {
           />
         </div>
 
-        <div className={cn('grid gap-5', tieneTercerCanal ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+        <div className={cn('grid gap-5', canalesExtra === 1 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
           <Card className="flex flex-col gap-3">
             <span className="text-accent-text">
               <EnvelopeSimple className="h-6 w-6" aria-hidden="true" />
@@ -101,6 +101,24 @@ export function Contacto() {
             </a>
           </Card>
 
+          {contacto.telefono && (
+            <Card className="flex flex-col gap-3">
+              <span className="text-accent-text">
+                <Phone className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h2 className="text-heading-md text-ink">{t.telefono}</h2>
+              <p className="text-sm leading-relaxed text-ink-muted">
+                {t.telefonoTexto}
+              </p>
+              <a
+                href={`tel:${contacto.telefono.replace(/[^\d+]/g, '')}`}
+                className="mt-auto pt-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
+              >
+                {contacto.telefono}
+              </a>
+            </Card>
+          )}
+
           {contacto.whatsapp && (
             <Card className="flex flex-col gap-3">
               <span className="text-accent-text">
@@ -116,25 +134,7 @@ export function Contacto() {
                 rel="noopener noreferrer"
                 className="mt-auto pt-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
               >
-                {contacto.telefono || `+${contacto.whatsapp}`}
-              </a>
-            </Card>
-          )}
-
-          {contacto.telefono && !contacto.whatsapp && (
-            <Card className="flex flex-col gap-3">
-              <span className="text-accent-text">
-                <Phone className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h2 className="text-heading-md text-ink">{t.telefono}</h2>
-              <p className="text-sm leading-relaxed text-ink-muted">
-                {t.telefonoTexto}
-              </p>
-              <a
-                href={`tel:${contacto.telefono.replace(/\s+/g, '')}`}
-                className="mt-auto pt-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent-text hover:decoration-accent-text"
-              >
-                {contacto.telefono}
+                {contacto.whatsappLegible || `+${contacto.whatsapp}`}
               </a>
             </Card>
           )}

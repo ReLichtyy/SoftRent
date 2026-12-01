@@ -1,11 +1,11 @@
 import { Link } from '../../i18n/Link'
-import { contacto, nombreLegal } from '../../content/contacto'
+import { contacto } from '../../content/contacto'
 import { contacto as contactoEn } from '../../content/en/contacto'
 import { useLocale } from '../../i18n/useLocale'
 import { LegalDocument } from '../shared'
 
 function TerminosEs() {
-  const legal = nombreLegal()
+  const legal = contacto.marca
 
   return (
     <LegalDocument
@@ -138,7 +138,7 @@ function TerminosEs() {
 }
 
 function TerminosEn() {
-  const legal = nombreLegal()
+  const legal = contacto.marca
   const contactoActual = contactoEn
 
   return (

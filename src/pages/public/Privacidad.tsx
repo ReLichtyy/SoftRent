@@ -1,10 +1,10 @@
-import { contacto, nombreLegal } from '../../content/contacto'
+import { contacto } from '../../content/contacto'
 import { contacto as contactoEn } from '../../content/en/contacto'
 import { useLocale } from '../../i18n/useLocale'
 import { LegalDocument } from '../shared'
 
 function PrivacidadEs() {
-  const legal = nombreLegal()
+  const legal = contacto.marca
 
   return (
     <LegalDocument
@@ -91,7 +91,7 @@ function PrivacidadEs() {
 }
 
 function PrivacidadEn() {
-  const legal = nombreLegal()
+  const legal = contacto.marca
   const contactoActual = contactoEn
 
   return (
