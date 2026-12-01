@@ -111,6 +111,8 @@ const PREGUNTAS_POR_IDIOMA: Record<'es' | 'en', Pregunta[]> = {
 
 const UI = {
   es: {
+    titulo: 'Pregúntele a su negocio',
+    vacio: 'Escriba como le hablaría a un empleado. El sistema busca por usted.',
     preguntasYRespuestas: 'Preguntas y respuestas',
     agenda: 'Agenda',
     clientes: 'Clientes',
@@ -121,6 +123,8 @@ const UI = {
     simple: 'Así de simple: pregunta, respuesta y, si quiere, acción.',
   },
   en: {
+    titulo: 'Ask your business',
+    vacio: 'Write the way you would talk to an employee. The system looks it up for you.',
     preguntasYRespuestas: 'Questions and answers',
     agenda: 'Calendar',
     clientes: 'Customers',
@@ -193,7 +197,7 @@ export function HeroAsk({ showcase = false }: { showcase?: boolean }) {
           weight="fill"
           aria-hidden="true"
         />
-        <p className="text-sm font-semibold">Pregúntele a su negocio</p>
+        <p className="text-sm font-semibold">{ui.titulo}</p>
       </div>
 
       <ul
@@ -204,7 +208,7 @@ export function HeroAsk({ showcase = false }: { showcase?: boolean }) {
       >
         {turnos.length === 0 && !pensando && (
           <li className="text-sm text-ink-muted">
-            Escriba como le hablaría a un empleado. El sistema busca por usted.
+            {ui.vacio}
           </li>
         )}
         {turnos.map((t, i) => {
