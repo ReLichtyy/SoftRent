@@ -119,7 +119,7 @@ function reglasCore(texto: string): RespuestaChat | null {
 
   if (/(reembols|devoluci|cancel|disput|contracarg)/.test(t)) {
     return {
-      texto: `Puede cancelar su suscripción en cualquier momento antes del próximo ciclo escribiendo a soporte@softrent.dev. Los reembolsos aprobados se procesan al mismo método de pago en 5 a 10 días hábiles. Todos los detalles están en softrent.dev/reembolsos.`,
+      texto: `Puede cancelar su suscripción en cualquier momento antes del próximo ciclo escribiendo a soporte@softrent.dev. Los reembolsos aprobados se procesan al mismo método de pago en 5 a 10 días hábiles. Todos los detalles están en softrent.dev/refunds.`,
       acciones: [{ tipo: 'quickReplies', opciones: ['¿Cuánto cuesta?', 'Hablar con alguien'] }],
     }
   }

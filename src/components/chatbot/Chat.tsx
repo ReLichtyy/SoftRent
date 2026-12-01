@@ -2,18 +2,76 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { X } from '@phosphor-icons/react'
 import { useChat } from '../../lib/chat/useChat'
-import { nombreDemo, avisoPrivacidad } from '../../lib/chat/engine'
+import * as motorEs from '../../lib/chat/engine'
+import * as motorEn from '../../lib/chat/engine.en'
+import { useLocale } from '../../i18n/useLocale'
 import { Input } from '../ui/Input'
 import { Button } from '../ui/Button'
 import { Checkbox } from '../ui/Checkbox'
 import { Container } from '../layout/Container'
 import { cn } from '../../lib/cn'
 
+const TEXTOS = {
+  es: {
+    hablando: 'Hablando de',
+    faltan: 'Necesitamos su nombre y un WhatsApp o correo para responderle.',
+    permiso: 'Necesitamos su permiso para escribirle.',
+    nombre: 'Nombre',
+    negocio: 'Negocio',
+    contacto: 'Contacto',
+    necesidad: 'Necesidad',
+    porDefinir: 'Por definir en la conversación',
+    origen: 'Origen: chatbot del sitio',
+    gracias: 'Gracias. Su solicitud quedó lista para que una persona de SoftRent le escriba en menos de un día hábil.',
+    asunto: 'Diagnóstico SoftRent',
+    suNombre: 'Su nombre',
+    whatsappCorreo: 'WhatsApp o correo',
+    queNecesita: 'Qué necesita, en una línea',
+    acepto: 'Acepto que SoftRent use estos datos para escribirme.',
+    enviar: 'Enviar',
+    abrir: 'Abrir el asistente de SoftRent',
+    pregunta: '¿Tiene una pregunta?',
+    asistente: 'Asistente de SoftRent',
+    asistenteCorto: 'Asistente SoftRent',
+    cerrar: 'Cerrar el chat',
+    enviada: 'Solicitud enviada. Le respondemos en menos de un día hábil.',
+    cerrarAviso: 'Cerrar el aviso de privacidad',
+    escriba: 'Escriba su pregunta',
+  },
+  en: {
+    hablando: 'Talking about',
+    faltan: 'We need your name and a WhatsApp number or email to reply.',
+    permiso: 'We need your permission to write to you.',
+    nombre: 'Name',
+    negocio: 'Business',
+    contacto: 'Contact',
+    necesidad: 'Need',
+    porDefinir: 'To be defined in the conversation',
+    origen: 'Source: website chatbot',
+    gracias: 'Thank you. Your request is ready for a person from SoftRent to write to you within one business day.',
+    asunto: 'SoftRent discovery',
+    suNombre: 'Your name',
+    whatsappCorreo: 'WhatsApp or email',
+    queNecesita: 'What you need, in one line',
+    acepto: 'I agree that SoftRent may use this information to contact me.',
+    enviar: 'Send',
+    abrir: 'Open the SoftRent assistant',
+    pregunta: 'Have a question?',
+    asistente: 'SoftRent assistant',
+    asistenteCorto: 'SoftRent Assistant',
+    cerrar: 'Close the chat',
+    enviada: 'Request sent. We’ll reply within one business day.',
+    cerrarAviso: 'Close the privacy notice',
+    escriba: 'Type your question',
+  },
+}
+
 /** Chip del submódulo activo (regla 2): "Hablando de: Citas". */
 function ModuleChip({ modulo }: { modulo: string }) {
+  const t = TEXTOS[useLocale()]
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-medium text-info">
-      Hablando de: {modulo}
+      {t.hablando}: {modulo}
     </span>
   )
 }
@@ -24,6 +82,7 @@ function LeadCapture({
 }: {
   onEnviado: (resumen: string) => void
 }) {
+  const t = TEXTOS[useLocale()]
   const [nombre, setNombre] = useState('')
   const [negocio, setNegocio] = useState('')
   const [contacto, setContacto] = useState('')
@@ -33,23 +92,23 @@ function LeadCapture({
 
   function enviar() {
     if (!nombre.trim() || !contacto.trim()) {
-      setError('Necesitamos su nombre y un WhatsApp o correo para responderle.')
+      setError(t.faltan)
       return
     }
     if (!consentimiento) {
-      setError('Necesitamos su permiso para escribirle.')
+      setError(t.permiso)
       return
     }
     const brief = [
-      `Nombre: ${nombre}`,
-      `Negocio: ${negocio}`,
-      `Contacto: ${contacto}`,
-      `Necesidad: ${necesidad || 'Por definir en la conversación'}`,
-      'Origen: chatbot del sitio',
+      `${t.nombre}: ${nombre}`,
+      `${t.negocio}: ${negocio}`,
+      `${t.contacto}: ${contacto}`,
+      `${t.necesidad}: ${necesidad || t.porDefinir}`,
+      t.origen,
     ].join('\n')
-    onEnviado('Gracias. Su solicitud quedó lista para que una persona de SoftRent le escriba en menos de un día hábil.')
+    onEnviado(t.gracias)
     window.location.href = `mailto:hola@softrent.dev?subject=${encodeURIComponent(
-      `Diagnóstico SoftRent - ${negocio || nombre}`,
+      `${t.asunto} - ${negocio || nombre}`,
     )}&body=${encodeURIComponent(brief)}`
   }
 
@@ -58,35 +117,35 @@ function LeadCapture({
       <p className="text-xs font-medium text-ink">Para que le escribamos:</p>
       <div className="grid grid-cols-2 gap-2.5">
         <Input
-          label="Su nombre"
+          label={t.suNombre}
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
           className="col-span-1"
         />
         <Input
-          label="Negocio"
+          label={t.negocio}
           value={negocio}
           onChange={(e) => setNegocio(e.target.value)}
         />
       </div>
       <Input
-        label="WhatsApp o correo"
+        label={t.whatsappCorreo}
         value={contacto}
         onChange={(e) => setContacto(e.target.value)}
       />
       <Input
-        label="Qué necesita, en una línea"
+        label={t.queNecesita}
         value={necesidad}
         onChange={(e) => setNecesidad(e.target.value)}
       />
       <Checkbox
-        label="Acepto que SoftRent use estos datos para escribirme."
+        label={t.acepto}
         checked={consentimiento}
         onChange={(e) => setConsentimiento(e.target.checked)}
       />
       {error && <p className="text-xs text-danger">{error}</p>}
       <Button size="sm" className="w-full" onClick={enviar}>
-        Enviar
+        {t.enviar}
       </Button>
     </div>
   )
@@ -95,7 +154,10 @@ function LeadCapture({
 /** Chatbot del sitio (sección 3.5): launcher flotante y ventana
  * de chat con módulo core + submódulo de demo activo. */
 export default function Chat() {
-  const chat = useChat()
+  const locale = useLocale()
+  const t = TEXTOS[locale]
+  const { nombreDemo, avisoPrivacidad } = locale === 'en' ? motorEn : motorEs
+  const chat = useChat(locale)
   const [texto, setTexto] = useState('')
   const [mostrarPrivacidad, setMostrarPrivacidad] = useState(true)
   const listaRef = useRef<HTMLDivElement>(null)
@@ -138,7 +200,7 @@ export default function Chat() {
           ref={(n) => { launcherRef.current = n; launcherAnimRef.current = n }}
           type="button"
           onClick={chat.abrir}
-          aria-label="Abrir el asistente de SoftRent"
+          aria-label={t.abrir}
           className="group pointer-events-auto flex h-[46px] items-center gap-2.5 rounded-full bg-surface/95 pr-5 pl-4 font-display text-lg text-ink italic shadow-[inset_0_0_0_1px_var(--border),var(--elev-sm)] outline-none transition-transform duration-200 ease-[var(--ease-out)] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
         >
           {/* Nota al margen: papel, cursiva y el punto de marca. El rojo
@@ -148,7 +210,7 @@ export default function Chat() {
             className="size-2 shrink-0 rounded-full bg-brand shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_18%,transparent)]"
           />
           <span className="relative after:absolute after:inset-x-0 after:bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-[var(--ease-out)] group-hover:after:scale-x-100 group-focus-visible:after:scale-x-100">
-            ¿Tiene una pregunta?
+            {t.pregunta}
           </span>
         </button>
       )}
@@ -156,7 +218,7 @@ export default function Chat() {
       {abierto && (
         <div
           role="dialog"
-          aria-label="Asistente de SoftRent"
+          aria-label={t.asistente}
           className={cn(
             'pointer-events-auto fixed flex flex-col overflow-hidden rounded-md border border-border bg-surface text-ink shadow-lg',
             'inset-x-3 bottom-3 top-14',
@@ -165,7 +227,7 @@ export default function Chat() {
         >
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <div className="min-w-0">
-              <p className="text-sm font-medium">Asistente SoftRent</p>
+              <p className="text-sm font-medium">{t.asistenteCorto}</p>
               {chat.moduloActivo && (
                 <ModuleChip modulo={nombreDemo(chat.moduloActivo)} />
               )}
@@ -173,7 +235,7 @@ export default function Chat() {
             <button
               type="button"
               onClick={chat.cerrar}
-              aria-label="Cerrar el chat"
+              aria-label={t.cerrar}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-ink-muted outline-none transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-focus"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -228,7 +290,7 @@ export default function Chat() {
 
           {chat.estado === 'enviado' && (
             <p className="border-t border-border px-4 py-3 text-xs text-ink-muted">
-              Solicitud enviada. Le respondemos en menos de un día hábil.
+              {t.enviada}
             </p>
           )}
 
@@ -240,7 +302,7 @@ export default function Chat() {
               <button
                 type="button"
                 onClick={() => setMostrarPrivacidad(false)}
-                aria-label="Cerrar el aviso de privacidad"
+                aria-label={t.cerrarAviso}
                 className="shrink-0 text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -261,12 +323,12 @@ export default function Chat() {
                 ref={inputRef}
                 value={texto}
                 onChange={(e) => setTexto(e.target.value)}
-                placeholder="Escriba su pregunta"
-                aria-label="Escriba su pregunta"
+                placeholder={t.escriba}
+                aria-label={t.escriba}
                 className="w-full rounded-sm border border-border-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-subtle outline-none transition-colors hover:border-ink-muted focus:border-focus focus:shadow-[0_0_0_1px_var(--focus-ring)]"
               />
               <Button type="submit" size="sm" className="shrink-0">
-                Enviar
+                {t.enviar}
               </Button>
             </form>
           )}
