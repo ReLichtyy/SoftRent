@@ -1,18 +1,36 @@
 import { Link } from '../../i18n/Link'
 import { Container } from '../../components/layout/Container'
 import { Section } from '../../components/layout/Section'
-import { articulosOrdenados, fechaLarga, minutosDeLectura } from '../../content/blog'
+import * as blogEs from '../../content/blog'
+import * as blogEn from '../../content/en/blog'
+import { minutosDeLectura } from '../../content/blog'
+import { useT } from '../../i18n/useLocale'
 import { PageIntro } from '../shared'
 
 /** /blog: las guías, de la más reciente a la más antigua
  * (content/blog.ts). */
+const textos = {
+  es: {
+    title: 'Guías para negocios de servicios',
+    description: 'Lo que aprendemos al montar sistemas para pymes de Costa Rica: reservas, cobros, WhatsApp y atención al cliente, explicado sin jerga.',
+    lectura: 'min de lectura',
+  },
+  en: {
+    title: 'Guides for service businesses',
+    description: 'What we learn building systems for small businesses in Costa Rica: bookings, payments, WhatsApp and customer service, explained without jargon.',
+    lectura: 'min read',
+  },
+}
+
 export function Blog() {
+  const t = useT(textos)
+  const { articulosOrdenados, fechaLarga } = useT({ es: blogEs, en: blogEn })
   return (
     <Section className="py-16 sm:py-24">
       <Container className="space-y-12 sm:space-y-16">
         <PageIntro
-          title="Guías para negocios de servicios"
-          description="Lo que aprendemos al montar sistemas para pymes de Costa Rica: reservas, cobros, WhatsApp y atención al cliente, explicado sin jerga."
+          title={t.title}
+          description={t.description}
         />
         <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {articulosOrdenados.map((a) => (
@@ -26,7 +44,7 @@ export function Blog() {
                   <h2 className="text-heading-lg text-ink group-hover:text-accent-text">{a.titulo}</h2>
                   <p className="text-sm leading-relaxed text-ink-muted">{a.descripcion}</p>
                   <p className="mt-auto pt-2 text-xs text-ink-muted">
-                    <time dateTime={a.publicado}>{fechaLarga(a.publicado)}</time> · {minutosDeLectura(a)} min de lectura
+                    <time dateTime={a.publicado}>{fechaLarga(a.publicado)}</time> · {minutosDeLectura(a)} {t.lectura}
                   </p>
                 </Link>
               </article>

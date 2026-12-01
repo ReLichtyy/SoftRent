@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from '../i18n/Link'
+import { useLocale } from '../i18n/useLocale'
 import type { PreguntaFrecuente } from '../content/types'
 import { Badge, type BadgeTone } from '../components/ui/Badge'
 import { Card } from '../components/ui/Card'
@@ -68,10 +69,11 @@ export function StatusList({ items }: { items: StatusItem[] }) {
 /** Migas de pan visibles. Repiten las del JSON-LD (src/seo/site.ts):
  * Google pide que el marcado describa lo que se ve. */
 export function Migas({ niveles, className }: { niveles: { nombre: string; to?: string }[]; className?: string }) {
+  const en = useLocale() === 'en'
   return (
-    <nav aria-label="Migas de pan" className={className}>
+    <nav aria-label={en ? 'Breadcrumb' : 'Migas de pan'} className={className}>
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
-        {[{ nombre: 'Inicio', to: '/' }, ...niveles].map((n, i, todos) => (
+        {[{ nombre: en ? 'Home' : 'Inicio', to: '/' }, ...niveles].map((n, i, todos) => (
           <li key={n.nombre} className="flex items-center gap-2">
             {n.to && i < todos.length - 1 ? (
               <Link to={n.to} className="transition-colors hover:text-ink">
@@ -94,13 +96,15 @@ export function Migas({ niveles, className }: { niveles: { nombre: string; to?: 
  * preguntas van al JSON-LD FAQPage de la página. */
 export function PreguntasLista({
   preguntas,
-  titulo = 'Preguntas frecuentes',
+  titulo,
   id = 'preguntas',
 }: {
   preguntas: PreguntaFrecuente[]
   titulo?: string
   id?: string
 }) {
+  const en = useLocale() === 'en'
+  titulo ??= en ? 'Frequently asked questions' : 'Preguntas frecuentes'
   return (
     <section id={id} aria-labelledby={`${id}-titulo`} className="max-w-2xl">
       <h2 id={`${id}-titulo`} className="font-display text-display-sm text-ink">
