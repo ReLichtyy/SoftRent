@@ -8,7 +8,7 @@ import * as faqEs from '../../content/faq'
 import * as faqEn from '../../content/en/faq'
 import * as planesEs from '../../content/planes'
 import * as planesEn from '../../content/en/planes'
-import { useT } from '../../i18n/useLocale'
+import { useLocale, useT } from '../../i18n/useLocale'
 import { PreguntasLista } from '../shared'
 import { planPrice, pricingMoney } from '../../lib/pricing'
 import { usePricingCurrency } from './usePricingCurrency'
@@ -222,6 +222,7 @@ function ServiceCatalog() {
 }
 
 export function Precios() {
+  const locale = useLocale()
   const t = useT(textos)
   const { planes, reglas } = useT({ es: planesEs, en: planesEn })
   const { faq } = useT({ es: faqEs, en: faqEn })
@@ -258,8 +259,8 @@ export function Precios() {
             return <article className={`plan plan-${count}`} key={plan.id} aria-labelledby={`plan-${plan.id}-title`}>
               <div className="plan-heading"><h3 id={`plan-${plan.id}-title`}>{plan.nombre}</h3>{plan.destacado && <span>{t.masElegido}</span>}</div>
               <p className="plan-description">{plan.paraQuien}</p>
-              <div className="price">{price ? pricingMoney(price.monthly, price.currency) : t.aCotizar}{price && <small>{t.porMes} · {price.currency}</small>}</div>
-              <p className="bill-note">{annual && price ? `${pricingMoney(price.yearly, price.currency)} ${price.currency} ${t.facturadosAlAnio}` : `${t.facturacionMensual} ${price?.currency ?? currency}`}
+              <div className="price">{price ? pricingMoney(price.monthly, price.currency, locale) : t.aCotizar}{price && <small>{t.porMes} · {price.currency}</small>}</div>
+              <p className="bill-note">{annual && price ? `${pricingMoney(price.yearly, price.currency, locale)} ${price.currency} ${t.facturadosAlAnio}` : `${t.facturacionMensual} ${price?.currency ?? currency}`}
                 {price?.currency !== currency && <><br />{rateStatus === 'loading' ? t.consultando : t.sinConversion}</>}
               </p>
               <div className="plan-art">
