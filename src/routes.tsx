@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router-dom'
+import { PAYMENT_RECEIVED_SEGMENT } from './lib/checkout-routes'
 import { PublicLayout } from './pages/_layouts/PublicLayout'
 import { Home } from './pages/public/Home'
 
@@ -27,6 +28,8 @@ export const routes: RouteObject[] = [
       { path: 'demos', lazy: () => import('./pages/public/Demos').then((m) => ({ Component: m.Demos })) },
       { path: 'privacidad', lazy: () => import('./pages/public/Privacidad').then((m) => ({ Component: m.Privacidad })) },
       { path: 'terminos', lazy: () => import('./pages/public/Terminos').then((m) => ({ Component: m.Terminos })) },
+      /* Regreso de Stripe Checkout (noindex, fuera del sitemap). */
+      { path: PAYMENT_RECEIVED_SEGMENT, lazy: () => import('./pages/public/PagoRecibido').then((m) => ({ Component: m.PagoRecibido })) },
       { path: '*', lazy: () => import('./pages/NotFound').then((m) => ({ Component: m.NotFound })) },
     ],
   },

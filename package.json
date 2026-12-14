@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --import ./src/server/node-ts-resolve.mjs --test tests/*.test.ts",
+    "stripe:setup": "node --env-file=.env.local --import ./src/server/node-ts-resolve.mjs scripts/stripe-setup.ts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
@@ -17,6 +19,7 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.4",
+    "stripe": "23.3.0",
     "tailwind-merge": "^3.7.0",
     "tailwindcss": "^4.3.3"
   },

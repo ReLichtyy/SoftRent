@@ -52,9 +52,19 @@ svg { display: block; }
 .bill-note { min-height: 20px; margin-top: 8px; font-size: 12px; color: var(--muted); }
 .button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 12px 16px; border: 1px solid #786057; border-radius: 8px; background: #302621; color: #f1eeea; font-weight: 600; font-size: 14px; transition: background .18s, border-color .18s; }
 .plan .button { margin-top: 24px; }
-.button:hover { background: #463129; border-color: #ffb09a; }
+.button:where(:not([aria-disabled=true])):hover { background: #463129; border-color: #ffb09a; }
 .plan-2 .button { background: var(--accent); border-color: var(--accent); color: white; }
-.plan-2 .button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.plan-2 .button:where(:not([aria-disabled=true])):hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+/* Pago con Stripe: estado cargando, error por plan, avisos. El error usa
+ * --danger y --danger-soft de src/styles/tokens.css (tema oscuro: la página
+ * lleva data-theme="dark"). Mientras un plan abre el pago, los otros botones
+ * llevan aria-disabled (no disabled, para no perder el foco). */
+.checkout-button { width: 100%; }
+.checkout-button[aria-busy=true] { cursor: progress; }
+.checkout-button[aria-disabled=true] { cursor: not-allowed; opacity: .45; }
+.checkout-error { order: 5; margin: -14px 0 24px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: 13px; line-height: 1.45; }
+.checkout-notice { margin: 0 10px 14px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: #28211e; color: var(--ink); font-size: 14px; }
+.checkout-note { margin: 14px 17px 8px; font-size: 13px; color: var(--muted); }
 .plan-heading { order: 0; }
 .plan-description { order: 1; }
 .price { order: 2; }

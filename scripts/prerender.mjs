@@ -40,8 +40,13 @@ const manifest = JSON.parse(readFileSync(join(dist, '.vite', 'manifest.json'), '
 function sourceFor(path) {
   if (path === '/') return null // el inicio va en el chunk de entrada
   if (path === '/404') return 'src/pages/NotFound.tsx'
-  const name = path.slice(1)
-  return `src/pages/public/${name[0].toUpperCase()}${name.slice(1)}.tsx`
+  // /pago-recibido -> src/pages/public/PagoRecibido.tsx
+  const name = path
+    .slice(1)
+    .split('-')
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join('')
+  return `src/pages/public/${name}.tsx`
 }
 
 function routeAssets(path) {
@@ -104,7 +109,8 @@ console.log('shell      app-shell.html')
 
 // Sin <lastmod>: una fecha que no refleja un cambio real de contenido hace
 // que Google descarte el campo para todo el archivo.
-const urls = PUBLIC_PAGES.filter((p) => !p.noindex)
+const indexable = PUBLIC_PAGES.filter((p) => !p.noindex)
+const urls = indexable
   .map((p) => `  <url><loc>${SITE_URL}${p.path === '/' ? '/' : p.path}</loc></url>`)
   .join('\n')
 write(
@@ -118,7 +124,7 @@ write(
   join(dist, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
 )
-console.log(`sitemap    ${PUBLIC_PAGES.length} URLs, robots.txt`)
+console.log(`sitemap    ${indexable.length} URLs, robots.txt`)
 
 rmSync(ssrDir, { recursive: true, force: true })
 // El manifest no se publica: solo servía al prerender.

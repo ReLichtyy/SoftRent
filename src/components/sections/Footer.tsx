@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CreditCard,
+  IdentificationCard,
   MapPin,
   Moon,
   Receipt,
@@ -14,11 +15,15 @@ import { Container } from '../layout/Container'
 import { Select } from '../ui/Select'
 import { useTheme } from '../../lib/useTheme'
 import { cn } from '../../lib/cn'
+import { customerPortalUrl } from '../../lib/checkout'
 import { contacto } from '../../content/contacto'
 
 // El año se evalúa una sola vez al cargar el módulo,
 // no en cada render (función impura).
 const year = new Date().getFullYear()
+
+// Portal de clientes de Stripe; sin VITE_STRIPE_PORTAL_URL no se muestra.
+const portalUrl = customerPortalUrl()
 
 type Columna = {
   titulo: string
@@ -140,6 +145,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
               <Link className="hover:underline underline-offset-4" to="/nosotros">Nosotros</Link>
               <Link className="hover:underline underline-offset-4" to="/privacidad">Privacidad</Link>
               <Link className="hover:underline underline-offset-4" to="/terminos">Términos</Link>
+              {portalUrl && <a className="hover:underline underline-offset-4" href={portalUrl}>Administrar mi suscripción</a>}
             </nav>
             <span>Hecho en Costa Rica</span>
           </div>
@@ -180,6 +186,17 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                   {contacto.correoSoporte}
                 </a>
               </li>
+              {portalUrl && (
+                <li>
+                  <a
+                    href={portalUrl}
+                    className="inline-flex items-center gap-2 text-ink-inverse/70 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
+                  >
+                    <IdentificationCard className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Administrar mi suscripción
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
 

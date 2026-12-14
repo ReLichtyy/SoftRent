@@ -19,6 +19,7 @@
  */
 
 import { contacto } from '../content/contacto'
+import { PAYMENT_RECEIVED_PATH } from '../lib/checkout-routes'
 
 export const SITE_URL = 'https://www.softrent.dev'
 export const SITE_NAME = 'SoftRent'
@@ -78,9 +79,10 @@ function migas(path: string, nombre: string) {
   }
 }
 
-/** Páginas públicas indexables, en el orden del sitemap. Al agregar una
- * ruta pública en routes.tsx, agregarla aquí también o queda sin título
- * propio, sin prerender y fuera del sitemap. */
+/** Páginas públicas, en el orden del sitemap. Al agregar una ruta pública
+ * en routes.tsx, agregarla aquí también o queda sin título propio y sin
+ * prerender. Las que llevan noindex se prerenderizan pero quedan fuera del
+ * sitemap y sin migas de pan. */
 export const PUBLIC_PAGES: PageSeo[] = [
   {
     path: '/',
@@ -142,11 +144,18 @@ export const PUBLIC_PAGES: PageSeo[] = [
     title: 'Términos del servicio',
     description: 'Las reglas claras de cómo trabajamos con su negocio.',
   },
+  {
+    // Regreso de Stripe Checkout: no es una página para buscadores.
+    path: PAYMENT_RECEIVED_PATH,
+    title: 'Pago recibido',
+    description: 'Recibimos su pago. Le escribimos por WhatsApp para elegir sus servicios y arrancar.',
+    noindex: true,
+  },
 ]
 
 // Migas de pan en todas las páginas internas.
 for (const page of PUBLIC_PAGES) {
-  if (page.path === '/') continue
+  if (page.path === '/' || page.noindex) continue
   page.jsonLd = [...(page.jsonLd ?? []), migas(page.path, page.title.split(':')[0])]
 }
 

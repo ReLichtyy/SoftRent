@@ -1,9 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import symbol from '../../assets/brand/softrent-symbol.webp'
 import scene from '../../assets/precios/hero-ferrari-dark.webp'
 import sceneSm from '../../assets/precios/hero-ferrari-dark-800.webp'
+import { Spinner } from '../../components/ui/Spinner'
 import { planes } from '../../content/planes'
+import type { Plan } from '../../content/types'
+import { CHECKOUT_CLIENT_MESSAGES, CheckoutError, startCheckout } from '../../lib/checkout'
+import { CHECKOUT_CANCELLED_PARAM, CHECKOUT_CANCELLED_VALUE } from '../../lib/checkout-routes'
+import { isPaidPlanId, type PaidPlanId } from '../../lib/paid-plans'
 import { planPrice, pricingMoney } from '../../lib/pricing'
 import { usePricingCurrency } from './usePricingCurrency'
 import './precios.css'
@@ -79,10 +84,80 @@ function ServiceCatalog() {
   </section>
 }
 
+/* Planes que se pagan en línea con Stripe (los de 1, 2 y 3 servicios). */
+type PaidPlan = Plan & { id: PaidPlanId; servicios: number }
+const paidPlans = planes.filter((plan): plan is PaidPlan => isPaidPlanId(plan.id) && plan.servicios !== undefined)
+
+const sinSuscripcion = () => () => {}
+
+/**
+ * Aviso al volver de Stripe con «Volver» (cancel_url de src/server/checkout.ts,
+ * `?pago=cancelado#planes`). El prerender no conoce la query: el texto entra
+ * después de hidratar en una región live ya montada (vacía), así el lector
+ * de pantalla lo anuncia. Luego se quita la query de la URL (conservando
+ * #planes) para que recargar o compartir el enlace no repita el aviso; el
+ * aviso sigue visible porque la query se leyó al montar.
+ */
+function useCancelledNotice(): boolean {
+  const hydrated = useSyncExternalStore(sinSuscripcion, () => true, () => false)
+  const [search] = useState(() => (typeof window === 'undefined' ? '' : window.location.search))
+  const cancelled = hydrated && new URLSearchParams(search).get(CHECKOUT_CANCELLED_PARAM) === CHECKOUT_CANCELLED_VALUE
+  useEffect(() => {
+    if (!cancelled) return
+    const url = new URL(window.location.href)
+    url.searchParams.delete(CHECKOUT_CANCELLED_PARAM)
+    // history.state es del router (react-router): se conserva tal cual.
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+  }, [cancelled])
+  return cancelled
+}
+
+/** Pago con Stripe Checkout: un plan a la vez, error por plan, sin doble clic. */
+function useCheckout() {
+  const [pending, setPending] = useState<PaidPlanId | null>(null)
+  const [error, setError] = useState<{ plan: PaidPlanId; message: string } | null>(null)
+  const busy = useRef(false)
+
+  // Al volver de Stripe con el botón Atrás el navegador puede restaurar la
+  // página tal como quedó (bfcache), con el botón aún cargando.
+  useEffect(() => {
+    function restore(event: PageTransitionEvent) {
+      if (!event.persisted) return
+      busy.current = false
+      setPending(null)
+    }
+    window.addEventListener('pageshow', restore)
+    return () => window.removeEventListener('pageshow', restore)
+  }, [])
+
+  async function checkout(plan: PaidPlanId, annual: boolean) {
+    if (busy.current) return
+    busy.current = true
+    setPending(plan)
+    setError(null)
+    try {
+      const url = await startCheckout({ plan, ciclo: annual ? 'anual' : 'mensual' })
+      window.location.assign(url)
+    } catch (caught) {
+      console.error('[checkout]', caught)
+      const message = caught instanceof CheckoutError ? caught.message : CHECKOUT_CLIENT_MESSAGES.unexpected
+      busy.current = false
+      setPending(null)
+      setError({ plan, message })
+    }
+  }
+
+  return { pending, error, checkout }
+}
+
 export function Precios() {
   const [annual, setAnnual] = useState(false)
   const { currency, chooseCurrency, rate, rateStatus } = usePricingCurrency()
-  return <div className="pricing-page">
+  const { pending, error, checkout } = useCheckout()
+  const cancelled = useCancelledNotice()
+  // data-theme: la página es oscura aunque el visitante tenga el tema claro;
+  // así --danger y --danger-soft (tokens.css) son los del tema oscuro.
+  return <div className="pricing-page" data-theme="dark">
     <div className="pricing-scene" aria-hidden="true">
       <img src={scene} srcSet={`${sceneSm} 800w, ${scene} 1672w`} sizes="100vw" alt="" width="1672" height="941" fetchPriority="high" />
       <div className="scene-light scene-light-red" /><div className="scene-light scene-light-amber" />
@@ -106,10 +181,16 @@ export function Precios() {
             </div>
           </div>
         </div>
+        <div role="status">{cancelled && <p className="checkout-notice">Pago cancelado: no se hizo ningún cobro. Puede elegir un plan cuando quiera.</p>}</div>
         <div className="plan-grid">
-          {planes.filter(plan => plan.servicios !== undefined).map(plan => {
+          {paidPlans.map(plan => {
             const price = planPrice(plan, currency, annual, rate)
-            const count = plan.servicios!
+            const count = plan.servicios
+            const loading = pending === plan.id
+            // Otro plan abriendo el pago: este botón no hace nada (useCheckout
+            // ignora el clic) y se ve deshabilitado, pero sigue enfocable.
+            const blocked = pending !== null && !loading
+            const planError = error?.plan === plan.id ? error.message : null
             return <article className={`plan plan-${count}`} key={plan.id} aria-labelledby={`plan-${plan.id}-title`}>
               <div className="plan-heading"><h3 id={`plan-${plan.id}-title`}>{plan.nombre}</h3>{plan.destacado && <span>Más elegido</span>}</div>
               <p className="plan-description">{plan.paraQuien}</p>
@@ -124,12 +205,25 @@ export function Precios() {
                 </ul>
                 <a className="catalog-link" href="#servicios">Ver servicios disponibles <span aria-hidden="true">↓</span></a>
               </div>
-              <Link className="button" to={plan.ctaRuta}>{plan.cta}<span aria-hidden="true">↗</span></Link>
+              <button
+                type="button"
+                className="button checkout-button"
+                aria-busy={loading || undefined}
+                aria-disabled={blocked || undefined}
+                aria-describedby={planError ? `plan-${plan.id}-error` : undefined}
+                onClick={() => void checkout(plan.id, annual)}
+              >
+                {loading
+                  ? <>Abriendo el pago…<Spinner /></>
+                  : <>Contratar {count} {count === 1 ? 'servicio' : 'servicios'}<span aria-hidden="true">↗</span></>}
+              </button>
+              {planError && <p className="checkout-error" id={`plan-${plan.id}-error`} role="alert">{planError}</p>}
               <p className="includes">Lo que incluye su plan</p>
               <ul className="features">{plan.incluye.map(feature => <li key={feature}><svg viewBox="0 0 16 18" aria-hidden="true"><path d="m2 9 4 4 8-9" /></svg><span>{feature}</span></li>)}</ul>
             </article>
           })}
         </div>
+        <p className="checkout-note">Se cobra en dólares (US$) con tarjeta. Pago seguro con Stripe.</p>
         <p className="sr-only" role="status">Pago {annual ? 'anual' : 'mensual'}. {currency === 'CRC' && rateStatus !== 'ready' ? 'Primer plan en dólares; otros planes en colones.' : `Precios en ${currency === 'CRC' ? 'colones' : 'dólares'}.`}</p>
       </section>
       <section className="custom" aria-labelledby="custom-title">
