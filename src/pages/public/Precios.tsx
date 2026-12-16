@@ -67,8 +67,7 @@ const textos = {
     aceptaPoliticas: 'Al contratar acepta los',
     contratar: (n: number) => `Contratar ${n} ${n === 1 ? 'servicio' : 'servicios'}`,
     abriendoPago: 'Abriendo el pago…',
-    seCobra: (monto: string, annual: boolean) => `Se cobra ${monto} ${annual ? 'al año' : 'al mes'} con tarjeta.`,
-    pagoSeguro: 'Se cobra en dólares (US$) con tarjeta. Pago seguro con Stripe.',
+    pagoStripe: 'Pago con tarjeta en US$ vía Stripe.',
     pagoCancelado: 'Pago cancelado: no se hizo ningún cobro. Puede elegir un plan cuando quiera.',
     y: 'y la',
     condiciones: 'Condiciones de facturación y pagos',
@@ -78,11 +77,9 @@ const textos = {
     cobroRecurrente: 'La suscripción inicia al pagar en línea y se renueva cada mes o cada año hasta que la cancele.',
     metodos: 'Métodos de pago aceptados',
     cifrado: 'Cifrado HTTPS / PCI-DSS',
-    politicas: 'Políticas de facturación',
     terminos: 'Términos del servicio',
     reembolsos: 'Política de reembolsos',
     privacidad: 'Política de privacidad',
-    soporte: 'Soporte de facturación',
     verTerminos: 'Ver términos de facturación',
     verEntrega: 'Ver plazos y condiciones',
     verReembolsos: 'Ver política de reembolsos',
@@ -133,8 +130,7 @@ const textos = {
     aceptaPoliticas: 'By subscribing you accept the',
     contratar: (n: number) => `Subscribe to ${n} ${n === 1 ? 'service' : 'services'}`,
     abriendoPago: 'Opening checkout…',
-    seCobra: (monto: string, annual: boolean) => `Charged ${monto} ${annual ? 'per year' : 'per month'} by card.`,
-    pagoSeguro: 'Charged in US dollars (US$) by card. Secure payment with Stripe.',
+    pagoStripe: 'Card payment in US$ via Stripe.',
     pagoCancelado: 'Payment cancelled: you were not charged. You can choose a plan whenever you like.',
     y: 'and the',
     condiciones: 'Billing and payment terms',
@@ -144,11 +140,9 @@ const textos = {
     cobroRecurrente: 'Your subscription starts when you pay online and renews every month or year until you cancel it.',
     metodos: 'Accepted payment methods',
     cifrado: 'HTTPS encryption / PCI-DSS',
-    politicas: 'Billing policies',
     terminos: 'Terms of service',
     reembolsos: 'Refund policy',
     privacidad: 'Privacy policy',
-    soporte: 'Billing support',
     verTerminos: 'Read billing terms',
     verEntrega: 'Read delivery terms',
     verReembolsos: 'Read refund policy',
@@ -176,13 +170,11 @@ function GraphiteCard({ category, title, foot }: { category?: string; title?: Re
   </span>
 }
 
-/** Enlaces a las políticas junto a cada precio: lo que el cliente acepta
- * al contratar (Stripe pide que estén visibles donde se ve el precio). */
+/** Lo que el cliente acepta al contratar, una vez bajo los planes (Stripe
+ * pide que las políticas estén visibles donde se ve el precio). */
 function PoliticasPlan() {
   const t = useT(textos)
-  return <p className="plan-policies">
-    {t.aceptaPoliticas} <Link to="/terms">{t.terminos}</Link>, <Link to="/refunds">{t.reembolsos}</Link> {t.y} <Link to="/privacy">{t.privacidad}</Link>.
-  </p>
+  return <>{t.aceptaPoliticas} <Link to="/terms">{t.terminos}</Link>, <Link to="/refunds">{t.reembolsos}</Link> {t.y} <Link to="/privacy">{t.privacidad}</Link>.</>
 }
 
 function ServiceCatalog() {
@@ -259,12 +251,6 @@ function BillingTerms() {
           <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v8M1 5h8" /></svg>
         </button>)}
       </div>
-      <nav aria-label={t.politicas} className="policy-links-bar">
-        <Link to="/terms">{t.terminos}</Link>
-        <Link to="/refunds">{t.reembolsos}</Link>
-        <Link to="/privacy">{t.privacidad}</Link>
-        <Link to="/contact">{t.soporte}</Link>
-      </nav>
     </div>
     <div className="billing-detail" id="billing-detail" role="region" aria-live="polite" data-open={open !== null} aria-labelledby={open !== null ? `billing-toggle-${open}` : undefined}>
       <div>{open !== null && <p>{items[open].body}<Link to={items[open].to}>{items[open].cta} ↗</Link></p>}</div>
@@ -374,10 +360,6 @@ export function Precios() {
           {planes.filter(isPaidPlan).map(plan => {
             const price = planPrice(plan, currency, annual, rate)
             const count = plan.servicios
-            // Checkout cobra siempre en USD: si el precio se ve en colones,
-            // el monto real va escrito junto al botón.
-            const usd = planPrice(plan, 'USD', annual, null)
-            const charge = usd && price?.currency !== 'USD' ? pricingMoney(annual ? usd.yearly : usd.monthly, 'USD', locale) : null
             const loading = pending === plan.id
             // Otro plan abriendo el pago: este botón no hace nada (useCheckout
             // ignora el clic) y se ve deshabilitado, pero sigue enfocable.
@@ -410,19 +392,17 @@ export function Precios() {
                   : <>{t.contratar(count)}<span aria-hidden="true">↗</span></>}
               </button>
               {planError && <p className="checkout-error" id={`plan-${plan.id}-error`} role="alert">{planError}</p>}
-              {charge && <p className="checkout-charge">{t.seCobra(charge, annual)}</p>}
-              <PoliticasPlan />
               <p className="includes">{t.incluye}</p>
               <ul className="features">{plan.incluye.map(feature => <li key={feature}><svg viewBox="0 0 16 18" aria-hidden="true"><path d="m2 9 4 4 8-9" /></svg><span>{feature}</span></li>)}</ul>
             </article>
           })}
         </div>
-        <p className="checkout-note">{t.pagoSeguro}</p>
+        <p className="checkout-note">{t.pagoStripe} <PoliticasPlan /></p>
         <BillingTerms />
         <p className="sr-only" role="status">{t.estado(annual, currency, currency === 'CRC' && rateStatus !== 'ready')}</p>
       </section>
       <section className="custom" aria-labelledby="custom-title">
-        <div className="custom-copy"><span className="custom-type">{t.customType}</span><h2 id="custom-title">{t.customTitle}</h2><p>{t.customText}</p><Link className="button proposal-button" to="/get-started?plan=medida">{t.customCta} <span aria-hidden="true">↗</span></Link><PoliticasPlan /></div>
+        <div className="custom-copy"><span className="custom-type">{t.customType}</span><h2 id="custom-title">{t.customTitle}</h2><p>{t.customText}</p><Link className="button proposal-button" to="/get-started?plan=medida">{t.customCta} <span aria-hidden="true">↗</span></Link></div>
         <div className="premium-art" aria-hidden="true"><div className="premium-card">
           <span className="premium-brand">SoftRent <span>Premium</span></span>
           <img src={symbol} width="80" height="80" alt="" />
