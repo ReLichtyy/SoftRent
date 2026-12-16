@@ -2,7 +2,7 @@
  * Cliente del cobro en línea con Stripe.
  *
  *  - startCheckout: pide a POST /api/checkout (src/server/checkout.ts) la URL
- *    de Stripe Checkout para un plan y un ciclo. El servidor busca el precio;
+ *    de Stripe Checkout para un plan, un ciclo y los servicios elegidos. El servidor busca el precio;
  *    el navegador nunca manda montos.
  *  - customerPortalUrl: enlace público al portal de clientes de Stripe
  *    (VITE_STRIPE_PORTAL_URL). Sin la variable, no hay enlace que mostrar.
@@ -10,7 +10,7 @@
  * No importa nada de src/server: ese código no debe llegar al bundle.
  */
 import type { Locale } from '../i18n/locale'
-import type { Ciclo, PaidPlanId } from './paid-plans'
+import type { Ciclo, PaidPlanId, ServiceId } from './paid-plans'
 
 export const CHECKOUT_ENDPOINT = '/api/checkout'
 
@@ -38,7 +38,7 @@ export class CheckoutError extends Error {
   }
 }
 
-export type CheckoutRequest = { plan: PaidPlanId; ciclo: Ciclo; locale: Locale }
+export type CheckoutRequest = { plan: PaidPlanId; ciclo: Ciclo; locale: Locale; servicios: ServiceId[] }
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -63,7 +63,7 @@ export async function startCheckout(input: CheckoutRequest): Promise<string> {
     response = await fetch(CHECKOUT_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan: input.plan, ciclo: input.ciclo, locale: input.locale }),
+      body: JSON.stringify({ plan: input.plan, ciclo: input.ciclo, servicios: input.servicios, locale: input.locale }),
       signal: AbortSignal.timeout(CHECKOUT_TIMEOUT_MS),
     })
   } catch (error) {

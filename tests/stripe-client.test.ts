@@ -1,7 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type Stripe from 'stripe'
+import { planPorId } from '../src/content/planes.ts'
 import { CHECKOUT_TIMEOUT_MS } from '../src/lib/checkout.ts'
+import { SERVICE_IDS } from '../src/lib/paid-plans.ts'
 import { allPlanPrices } from '../src/server/billing.ts'
 import { handleCheckout, type CheckoutStripe } from '../src/server/checkout.ts'
 import { STRIPE_MAX_NETWORK_RETRIES, STRIPE_TIMEOUT_MS, createStripe } from '../src/server/stripe-client.ts'
@@ -33,7 +35,7 @@ async function checkoutStripeCalls(): Promise<number> {
     checkout: { sessions: { create: async () => (calls++, { url: 'https://checkout.stripe.test/c/pay/cs_1' }) } },
   }
   const res = await handleCheckout(
-    new Request('https://softrent.test/api/checkout', { method: 'POST', body: JSON.stringify({ plan: p.plan, ciclo: p.ciclo }) }),
+    new Request('https://softrent.test/api/checkout', { method: 'POST', body: JSON.stringify({ plan: p.plan, ciclo: p.ciclo, servicios: SERVICE_IDS.slice(0, planPorId(p.plan)?.servicios) }) }),
     { env: { STRIPE_SECRET_KEY: 'sk_test_x' }, stripe: () => stripe },
   )
   assert.equal(res.status, 200)

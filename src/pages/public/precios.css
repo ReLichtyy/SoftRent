@@ -66,6 +66,30 @@ svg { display: block; }
 .checkout-note { margin: 14px 17px 8px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .checkout-note a { color: inherit; text-decoration: underline; text-decoration-color: #ffffff38; text-underline-offset: 3px; }
 .checkout-note a:hover { color: var(--ink); text-decoration-color: #ffb09a; }
+
+/* Selector de servicios antes de Stripe (ServicePicker). */
+.service-picker { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid #ffffff1f; border-radius: var(--radius); background: #211b18; color: var(--ink); color-scheme: dark; }
+.service-picker::backdrop { background: #0009; backdrop-filter: blur(4px); }
+.service-picker form { display: flex; flex-direction: column; gap: 14px; padding: 24px; }
+.service-picker h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+.service-picker fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.picker-plan { margin: 0; color: var(--muted); font-size: 13px; }
+.picker-option { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
+.picker-option:hover { border-color: #786057; }
+.picker-option:has(input:checked) { border-color: var(--accent); background: #2c1d1a; }
+.picker-option:has(input:disabled) { cursor: not-allowed; opacity: .5; }
+.picker-option:has(input:focus-visible) { outline: 2px solid #ffb09a; outline-offset: 2px; }
+.picker-option input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
+.picker-option span { display: grid; gap: 3px; }
+.picker-option strong { font-size: 15px; }
+.picker-option small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.picker-count { margin: 0; color: var(--muted); font-size: 13px; }
+.picker-actions { display: flex; gap: 10px; }
+.picker-actions .checkout-button { flex: 1; background: var(--accent); border-color: var(--accent); color: white; }
+.picker-actions .checkout-button:where(:not([aria-disabled=true])):hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.picker-cancel { min-height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); font-weight: 600; font-size: 14px; }
+.picker-cancel:hover { border-color: #786057; }
+.service-picker .checkout-error { margin: 0; }
 .plan-heading { order: 0; }
 .plan-description { order: 1; }
 .price { order: 2; }
@@ -95,8 +119,6 @@ svg { display: block; }
   .service-stack:hover .service-card:first-child { transform: translate(-4px, -4px) rotate(-8deg); }
   .service-stack:hover .service-card:last-child:not(:first-child) { transform: translate(4px, 3px) rotate(5deg); }
 }
-.catalog-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-top: 9px; color: #e6b9a4; font-size: 12px; text-underline-offset: 4px; }
-.catalog-link:hover { text-decoration: underline; }
 .includes { padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; }
 /* Políticas bajo el botón de cada plan: términos, reembolsos y privacidad. */
 .custom-copy .plan-2 .includes { border-color: #ffffff26; }

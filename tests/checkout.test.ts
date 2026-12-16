@@ -21,6 +21,14 @@ import {
   parseCheckoutInput,
   type CheckoutStripe,
 } from '../src/server/checkout.ts'
+import type { PaidPlanId, ServiceId } from '../src/lib/paid-plans.ts'
+
+/** Servicios válidos para cada plan (tantos como `servicios` en planes.ts). */
+const PICK: Record<PaidPlanId, ServiceId[]> = {
+  arranque: ['web'],
+  crecimiento: ['web', 'booking'],
+  pro: ['web', 'booking', 'payments'],
+}
 
 const post = (body: unknown, url = 'https://softrent.test/api/checkout') =>
   new Request(url, {
@@ -77,9 +85,9 @@ test('catalog: six USD prices from planes.ts, annual charges ten months', () => 
 })
 
 test('input: accepts only paid plans and known cycles', () => {
-  assert.deepEqual(parseCheckoutInput({ plan: 'crecimiento', ciclo: 'anual' }), {
+  assert.deepEqual(parseCheckoutInput({ plan: 'crecimiento', ciclo: 'anual', servicios: PICK.crecimiento }), {
     ok: true,
-    value: { plan: 'crecimiento', ciclo: 'anual', locale: 'es' },
+    value: { plan: 'crecimiento', ciclo: 'anual', servicios: PICK.crecimiento, locale: 'es' },
   })
   const cases: Array<[unknown, string]> = [
     [null, CHECKOUT_MESSAGES.es.invalidBody],
@@ -89,15 +97,41 @@ test('input: accepts only paid plans and known cycles', () => {
     [{ plan: 'gratis', ciclo: 'mensual' }, CHECKOUT_MESSAGES.es.invalidPlan],
     [{ plan: 'toString', ciclo: 'mensual' }, CHECKOUT_MESSAGES.es.invalidPlan],
     [{ ciclo: 'mensual' }, CHECKOUT_MESSAGES.es.invalidPlan],
-    [{ plan: 'pro', ciclo: 'semanal' }, CHECKOUT_MESSAGES.es.invalidCiclo],
+    [{ plan: 'pro', ciclo: 'semanal', servicios: PICK.pro }, CHECKOUT_MESSAGES.es.invalidCiclo],
     [{ plan: 'pro' }, CHECKOUT_MESSAGES.es.invalidCiclo],
   ]
   for (const [body, error] of cases) assert.deepEqual(parseCheckoutInput(body), { ok: false, error })
 })
 
+test('input: services must be known, distinct and exactly as many as the plan includes', () => {
+  const ok = parseCheckoutInput({ plan: 'crecimiento', ciclo: 'mensual', servicios: ['invoicing', 'web'] })
+  assert.ok(ok.ok)
+  assert.deepEqual(ok.value.servicios, ['invoicing', 'web'])
+  for (const servicios of [
+    undefined,
+    'web,booking',
+    [],
+    ['web'],
+    ['web', 'booking', 'payments'],
+    ['web', 'web'],
+    ['web', 'chatbot'],
+    ['web', 1],
+  ]) {
+    assert.deepEqual(parseCheckoutInput({ plan: 'crecimiento', ciclo: 'mensual', servicios }), {
+      ok: false,
+      error: CHECKOUT_MESSAGES.es.invalidServices,
+    })
+  }
+  assert.deepEqual(parseCheckoutInput({ plan: 'arranque', ciclo: 'anual', servicios: ['web'], locale: 'en' }).ok, true)
+  assert.deepEqual(parseCheckoutInput({ plan: 'pro', ciclo: 'anual', servicios: ['web'], locale: 'en' }), {
+    ok: false,
+    error: CHECKOUT_MESSAGES.en.invalidServices,
+  })
+})
+
 test('input: locale is en only when the browser says en; anything else is es', () => {
   const localeOf = (locale: unknown) => {
-    const input = parseCheckoutInput({ plan: 'pro', ciclo: 'mensual', locale })
+    const input = parseCheckoutInput({ plan: 'pro', ciclo: 'mensual', servicios: PICK.pro, locale })
     assert.ok(input.ok)
     return input.value.locale
   }
@@ -115,6 +149,7 @@ test('session params: subscription with phone, business name, Spanish, return UR
   const params = buildCheckoutSessionParams({
     plan: 'pro',
     ciclo: 'mensual',
+    servicios: PICK.pro,
     priceId: 'price_abc',
     origin: 'https://softrent.test',
     locale: 'es',
@@ -136,14 +171,15 @@ test('session params: subscription with phone, business name, Spanish, return UR
   // Stripe accepts 1-255; it is stored in the subscription metadata (max 500) and shown in Discord.
   assert.equal(BUSINESS_NAME_MAX_LENGTH, 100)
   assert.match(BUSINESS_NAME_FIELD, /^[a-zA-Z0-9]+$/)
-  assert.deepEqual(params.subscription_data?.metadata, { plan: 'pro', ciclo: 'mensual' })
-  assert.deepEqual(params.metadata, { plan: 'pro', ciclo: 'mensual' })
+  assert.deepEqual(params.subscription_data?.metadata, { plan: 'pro', ciclo: 'mensual', servicios: 'web,booking,payments' })
+  assert.deepEqual(params.metadata, { plan: 'pro', ciclo: 'mensual', servicios: 'web,booking,payments' })
 })
 
 test('session params: English opens Checkout in English and returns under /en', () => {
   const params = buildCheckoutSessionParams({
     plan: 'crecimiento',
     ciclo: 'anual',
+    servicios: PICK.crecimiento,
     priceId: 'price_abc',
     origin: 'https://softrent.test',
     locale: 'en',
@@ -155,14 +191,15 @@ test('session params: English opens Checkout in English and returns under /en', 
   const submit = params.custom_text?.submit
   assert.ok(submit && typeof submit === 'object')
   assert.match(submit.message, /We’ll message you on WhatsApp/)
-  // The webhook reads only plan and cycle; the language does not change them.
-  assert.deepEqual(params.metadata, { plan: 'crecimiento', ciclo: 'anual' })
+  // The webhook reads plan, cycle and services; the language does not change them.
+  assert.deepEqual(params.metadata, { plan: 'crecimiento', ciclo: 'anual', servicios: 'web,booking' })
 })
 
 test('session params: Adaptive Pricing is off, so Checkout charges in USD as /pricing says', () => {
   const params = buildCheckoutSessionParams({
     plan: 'pro',
     ciclo: 'anual',
+    servicios: PICK.pro,
     priceId: 'price_abc',
     origin: 'https://softrent.test',
     locale: 'es',
@@ -175,6 +212,7 @@ test('session params: return URLs use the routes of src/lib/checkout-routes.ts t
   const params = buildCheckoutSessionParams({
     plan: 'pro',
     ciclo: 'mensual',
+    servicios: PICK.pro,
     priceId: 'price_abc',
     origin: 'https://softrent.test',
     locale: 'es',
@@ -225,6 +263,7 @@ test('session params: card only, no delayed payment methods', () => {
   const params = buildCheckoutSessionParams({
     plan: 'arranque',
     ciclo: 'anual',
+    servicios: PICK.arranque,
     priceId: 'price_abc',
     origin: 'https://softrent.test',
     locale: 'es',
@@ -235,7 +274,7 @@ test('session params: card only, no delayed payment methods', () => {
 test('handler: valid request looks up the price by lookup key and returns the Checkout url', async () => {
   const { stripe, calls } = fakeStripe()
   const keys: string[] = []
-  const res = await handleCheckout(post({ plan: 'arranque', ciclo: 'anual' }), {
+  const res = await handleCheckout(post({ plan: 'arranque', ciclo: 'anual', servicios: PICK.arranque }), {
     env: { STRIPE_SECRET_KEY: 'sk_test_x' },
     stripe: (key) => (keys.push(key), stripe),
   })
@@ -252,7 +291,7 @@ test('handler: valid request looks up the price by lookup key and returns the Ch
 
 test('handler: SITE_URL overrides the request origin', async () => {
   const { stripe, calls } = fakeStripe()
-  await handleCheckout(post({ plan: 'pro', ciclo: 'mensual' }, 'http://localhost:5174/api/checkout'), {
+  await handleCheckout(post({ plan: 'pro', ciclo: 'mensual', servicios: PICK.pro }, 'http://localhost:5174/api/checkout'), {
     env: { STRIPE_SECRET_KEY: 'sk_test_x', SITE_URL: 'https://softrent.example/' },
     stripe: () => stripe,
   })
@@ -260,13 +299,13 @@ test('handler: SITE_URL overrides the request origin', async () => {
 })
 
 test('handler: errors come back in the customer language', async () => {
-  const res = await handleCheckout(post({ plan: 'pro', ciclo: 'anual', locale: 'en' }), { env: {}, stripe: () => fakeStripe().stripe })
+  const res = await handleCheckout(post({ plan: 'pro', ciclo: 'anual', servicios: PICK.pro, locale: 'en' }), { env: {}, stripe: () => fakeStripe().stripe })
   assert.equal(res.status, 503)
   assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.en.unavailable })
 })
 
 test('handler: bad input is a 400 before touching Stripe', async () => {
-  for (const body of ['{not json', { plan: 'medida', ciclo: 'mensual' }, { plan: 'pro', ciclo: 'x' }]) {
+  for (const body of ['{not json', { plan: 'medida', ciclo: 'mensual' }, { plan: 'pro', ciclo: 'x', servicios: PICK.pro }]) {
     const res = await handleCheckout(post(body), {
       env: {},
       stripe: () => assert.fail('Stripe must not be created for invalid input'),
@@ -279,7 +318,7 @@ test('handler: bad input is a 400 before touching Stripe', async () => {
 test('handler: missing key, missing price or invalid SITE_URL is 503; Stripe failure is 502', async (t) => {
   t.mock.method(console, 'error', () => {})
   const run = (env: Record<string, string>, stripe: CheckoutStripe) =>
-    handleCheckout(post({ plan: 'pro', ciclo: 'anual' }), { env, stripe: () => stripe })
+    handleCheckout(post({ plan: 'pro', ciclo: 'anual', servicios: PICK.pro }), { env, stripe: () => stripe })
 
   const noKey = await run({}, fakeStripe().stripe)
   assert.equal(noKey.status, 503)
@@ -301,6 +340,7 @@ test('session params: the submit text says we will write by WhatsApp to the phon
   const params = buildCheckoutSessionParams({
     plan: 'crecimiento',
     ciclo: 'mensual',
+    servicios: PICK.crecimiento,
     priceId: 'price_abc',
     origin: 'https://softrent.test',
     locale: 'es',
@@ -316,7 +356,7 @@ test('handler: Stripe returning a Checkout Session without url is 502', async (t
     prices: { list: async () => ({ data: [stripePriceFor('softrent_pro_anual')] }) },
     checkout: { sessions: { create: async () => ({ url: null }) } },
   }
-  const res = await handleCheckout(post({ plan: 'pro', ciclo: 'anual' }), {
+  const res = await handleCheckout(post({ plan: 'pro', ciclo: 'anual', servicios: PICK.pro }), {
     env: { STRIPE_SECRET_KEY: 'sk_test_x' },
     stripe: () => noUrl,
   })
@@ -352,7 +392,7 @@ test('handler: a Stripe price that does not charge what planes.ts says is 503 an
   ]
   for (const [what, price] of wrong) {
     const { stripe, calls } = fakeStripe([price])
-    const res = await handleCheckout(post({ plan: 'pro', ciclo: 'anual' }), { env: { STRIPE_SECRET_KEY: 'sk_test_x' }, stripe: () => stripe })
+    const res = await handleCheckout(post({ plan: 'pro', ciclo: 'anual', servicios: PICK.pro }), { env: { STRIPE_SECRET_KEY: 'sk_test_x' }, stripe: () => stripe })
     assert.equal(res.status, 503, what)
     assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.es.unavailable }, what)
     assert.deepEqual(calls.create, [], `${what}: no Checkout Session`)
@@ -363,7 +403,7 @@ test('handler: a Stripe price that does not charge what planes.ts says is 503 an
   assert.match(firstLog, /price_123.*softrent_pro_anual.*25900 usd \/ 1 year.*259000 usd \/ 1 year/)
 
   // The matching price still opens Checkout.
-  const ok = await handleCheckout(post({ plan: 'pro', ciclo: 'anual' }), {
+  const ok = await handleCheckout(post({ plan: 'pro', ciclo: 'anual', servicios: PICK.pro }), {
     env: { STRIPE_SECRET_KEY: 'sk_test_x' },
     stripe: () => fakeStripe([right]).stripe,
   })
@@ -376,7 +416,7 @@ test('handler: a price that also has another currency option is 503, logged with
   const option = (unit_amount: number) => ({ unit_amount, tax_behavior: 'unspecified' }) as Stripe.Price.CurrencyOptions
   const multiCurrency = { ...right, currency_options: { usd: option(259000), eur: option(240000) } }
   const { stripe, calls } = fakeStripe([multiCurrency])
-  const res = await handleCheckout(post({ plan: 'pro', ciclo: 'anual' }), { env: { STRIPE_SECRET_KEY: 'sk_test_x' }, stripe: () => stripe })
+  const res = await handleCheckout(post({ plan: 'pro', ciclo: 'anual', servicios: PICK.pro }), { env: { STRIPE_SECRET_KEY: 'sk_test_x' }, stripe: () => stripe })
   assert.equal(res.status, 503)
   assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.es.unavailable })
   assert.deepEqual(calls.create, [])
@@ -385,6 +425,6 @@ test('handler: a price that also has another currency option is 503, logged with
 
   // Expanded with USD only (Stripe lists the default currency too): Checkout opens.
   const usdOnly = fakeStripe([{ ...right, currency_options: { usd: option(259000) } }])
-  const ok = await handleCheckout(post({ plan: 'pro', ciclo: 'anual' }), { env: { STRIPE_SECRET_KEY: 'sk_test_x' }, stripe: () => usdOnly.stripe })
+  const ok = await handleCheckout(post({ plan: 'pro', ciclo: 'anual', servicios: PICK.pro }), { env: { STRIPE_SECRET_KEY: 'sk_test_x' }, stripe: () => usdOnly.stripe })
   assert.equal(ok.status, 200)
 })

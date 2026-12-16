@@ -21,3 +21,15 @@ export function isPaidPlanId(value: unknown): value is PaidPlanId {
 export function isCiclo(value: unknown): value is Ciclo {
   return typeof value === 'string' && (CICLOS as readonly string[]).includes(value)
 }
+
+/**
+ * Servicios que el cliente elige al contratar (tantos como `servicios` de su
+ * plan en src/content/planes.ts). Los mismos ids del catálogo de /pricing;
+ * viajan a Stripe en la metadata `servicios` (separados por coma).
+ */
+export const SERVICE_IDS = ['web', 'booking', 'payments', 'invoicing'] as const
+export type ServiceId = (typeof SERVICE_IDS)[number]
+
+export function isServiceId(value: unknown): value is ServiceId {
+  return typeof value === 'string' && (SERVICE_IDS as readonly string[]).includes(value)
+}

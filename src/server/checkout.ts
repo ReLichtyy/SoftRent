@@ -1,7 +1,7 @@
 /*
  * POST /api/checkout: crea una sesión de Stripe Checkout para un plan.
  *
- * El navegador solo manda { plan, ciclo }. El precio se busca en Stripe por
+ * El navegador solo manda { plan, ciclo, servicios }. El precio se busca en Stripe por
  * su lookup key (creada con `npm run stripe:setup`); ningún monto viaja
  * desde el navegador ni se escribe aquí.
  *
@@ -21,13 +21,17 @@
 import type Stripe from 'stripe'
 import type { Locale } from '../i18n/locale.js'
 import { checkoutCancelledPath, paymentReceivedPath } from '../lib/checkout-routes.js'
-import { isCiclo, isPaidPlanId, type Ciclo, type PaidPlanId } from '../lib/paid-plans.js'
+import { planPorId } from '../content/planes.js'
+import { isCiclo, isPaidPlanId, isServiceId, type Ciclo, type PaidPlanId, type ServiceId } from '../lib/paid-plans.js'
 import { describePriceTerms, planPriceFor, priceMatchesPlan, type StripePriceTerms } from './billing.js'
 import { ConfigError, requireEnv, type Env } from './env.js'
 import { json, jsonError } from './http.js'
 
 /** Clave del custom field de Checkout (Stripe solo acepta alfanuméricos). */
 export const BUSINESS_NAME_FIELD = 'nombrenegocio'
+
+/** Clave de metadata (sesión y suscripción) con los servicios elegidos, p. ej. `web,booking`. */
+export const SERVICES_METADATA = 'servicios'
 
 /** Largo máximo del nombre del negocio en Checkout. */
 export const BUSINESS_NAME_MAX_LENGTH = 100
@@ -38,6 +42,7 @@ export const CHECKOUT_MESSAGES = {
     customPlan: 'El plan A la medida se cotiza con nosotros; no se paga en línea.',
     invalidPlan: 'Plan no válido. Elija 1, 2 o 3 servicios.',
     invalidCiclo: 'Ciclo de pago no válido. Elija mensual o anual.',
+    invalidServices: 'Elija tantos servicios como incluye su plan.',
     unavailable: 'El pago en línea no está disponible en este momento. Escríbanos y le ayudamos.',
     stripeFailed: 'No pudimos abrir la página de pago. Intente de nuevo en unos minutos.',
   },
@@ -46,6 +51,7 @@ export const CHECKOUT_MESSAGES = {
     customPlan: 'The Custom plan is quoted with us; it can’t be paid online.',
     invalidPlan: 'Invalid plan. Choose 1, 2 or 3 services.',
     invalidCiclo: 'Invalid billing cycle. Choose monthly or annual.',
+    invalidServices: 'Choose as many services as your plan includes.',
     unavailable: 'Online payment isn’t available right now. Write to us and we’ll help you.',
     stripeFailed: 'We couldn’t open the payment page. Please try again in a few minutes.',
   },
@@ -56,7 +62,18 @@ export function checkoutLocale(value: unknown): Locale {
   return value === 'en' ? 'en' : 'es'
 }
 
-export type CheckoutInput = { plan: PaidPlanId; ciclo: Ciclo; locale: Locale }
+export type CheckoutInput = { plan: PaidPlanId; ciclo: Ciclo; locale: Locale; servicios: ServiceId[] }
+
+/**
+ * Servicios elegidos en /pricing: ids conocidos, sin repetir y exactamente
+ * tantos como `servicios` del plan en src/content/planes.ts. null si no.
+ */
+export function parseServices(plan: PaidPlanId, value: unknown): ServiceId[] | null {
+  const count = planPorId(plan)?.servicios
+  if (!Array.isArray(value) || count === undefined || value.length !== count) return null
+  if (!value.every(isServiceId) || new Set(value).size !== value.length) return null
+  return value
+}
 
 export function parseCheckoutInput(
   body: unknown,
@@ -64,13 +81,15 @@ export function parseCheckoutInput(
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return { ok: false, error: CHECKOUT_MESSAGES.es.invalidBody }
   }
-  const { plan, ciclo, locale: rawLocale } = body as Record<string, unknown>
+  const { plan, ciclo, servicios: rawServices, locale: rawLocale } = body as Record<string, unknown>
   const locale = checkoutLocale(rawLocale)
   const t = CHECKOUT_MESSAGES[locale]
   if (plan === 'medida') return { ok: false, error: t.customPlan }
   if (!isPaidPlanId(plan)) return { ok: false, error: t.invalidPlan }
   if (!isCiclo(ciclo)) return { ok: false, error: t.invalidCiclo }
-  return { ok: true, value: { plan, ciclo, locale } }
+  const servicios = parseServices(plan, rawServices)
+  if (!servicios) return { ok: false, error: t.invalidServices }
+  return { ok: true, value: { plan, ciclo, locale, servicios } }
 }
 
 /** Origen del sitio para las URLs de regreso: SITE_URL si existe, si no el de la petición. */
@@ -100,8 +119,8 @@ export function buildCheckoutSessionParams(args: CheckoutInput & {
   priceId: string
   origin: string
 }): Stripe.Checkout.SessionCreateParams {
-  // Solo plan y ciclo: el webhook los lee de aquí (src/server/webhook.ts).
-  const metadata = { plan: args.plan, ciclo: args.ciclo }
+  // Plan, ciclo y servicios elegidos: el webhook los lee de aquí (src/server/webhook.ts).
+  const metadata = { plan: args.plan, ciclo: args.ciclo, [SERVICES_METADATA]: args.servicios.join(',') }
   return {
     mode: 'subscription',
     // Solo tarjeta: la copy de /pricing dice "con tarjeta" y /payment-received

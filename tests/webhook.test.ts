@@ -29,7 +29,7 @@ const sessionCompleted = {
       id: 'cs_1',
       object: 'checkout.session',
       payment_status: 'paid',
-      metadata: { plan: 'crecimiento', ciclo: 'mensual' },
+      metadata: { plan: 'crecimiento', ciclo: 'mensual', servicios: 'web,booking' },
       amount_total: 12900,
       currency: 'usd',
       subscription: 'sub_1',
@@ -53,7 +53,7 @@ const invoiceFromSdk = {
     type: 'subscription_details',
     subscription_details: {
       subscription: 'sub_2',
-      metadata: { plan: 'pro', ciclo: 'anual', [BUSINESS_NAME_METADATA]: 'Taller Luis' },
+      metadata: { plan: 'pro', ciclo: 'anual', servicios: 'web,booking,payments', [BUSINESS_NAME_METADATA]: 'Taller Luis' },
     },
   },
 }
@@ -89,14 +89,14 @@ const subscriptionDeleted = {
       object: 'subscription',
       customer: 'cus_3',
       currency: 'usd',
-      metadata: { plan: 'arranque', ciclo: 'anual', [BUSINESS_NAME_METADATA]: 'Panadería Sol' },
+      metadata: { plan: 'arranque', ciclo: 'anual', servicios: 'invoicing', [BUSINESS_NAME_METADATA]: 'Panadería Sol' },
       items: { data: [{ price: { unit_amount: 78000 } }] },
     },
   },
 }
 
 /** Metadata of subscription sub_2: Checkout's plan and cycle plus the business name saved on payment. */
-const SUB_2_METADATA = { plan: 'pro', ciclo: 'anual', [BUSINESS_NAME_METADATA]: 'Taller Luis' }
+const SUB_2_METADATA = { plan: 'pro', ciclo: 'anual', servicios: 'web,booking,payments', [BUSINESS_NAME_METADATA]: 'Taller Luis' }
 
 /** The subscription as `subscriptions.retrieve` returns it, with one item on the given price. */
 const subscriptionWithPrice = (lookupKey: string | null, id = 'sub_2', metadata: Record<string, string> = SUB_2_METADATA) =>
@@ -206,6 +206,7 @@ test('checkout.session.completed -> new payment, saves business name on the subs
     amountCents: 12900,
     currency: 'usd',
     businessName: 'Café @everyone',
+    services: 'web,booking',
     phone: '+50688887777',
     email: 'ana@example.com',
     invoice: null,
@@ -216,6 +217,7 @@ test('checkout.session.completed -> new payment, saves business name on the subs
     [
       '**Pago nuevo** · SoftRent',
       'Plan: crecimiento (mensual)',
+      'Servicios: web, booking',
       'Monto: 129.00 USD',
       'Negocio: Café @everyone',
       'WhatsApp: +50688887777',
@@ -238,6 +240,7 @@ test('invoice.payment_failed -> re-fetches the invoice and its subscription with
     [
       '**Cobro fallido** · SoftRent',
       'Plan: pro (anual)',
+      'Servicios: web, booking, payments',
       'Monto: 2590.00 USD',
       'Factura: `in_1` · Intento 1',
       'Negocio: Taller Luis',
@@ -263,9 +266,9 @@ test('invoice.payment_failed -> every Stripe retry is announced with its own att
     const res = await handleStripeWebhook(signedRequest(event), { env: ENV, stripe: () => stripe, fetch: fetchImpl })
     assert.equal(res.status, 200)
   }
-  const amountLines = sent.map((s) => (s.body as { content: string }).content.split('\n')[2])
+  const amountLines = sent.map((s) => (s.body as { content: string }).content.split('\n')[3])
   assert.deepEqual(amountLines, Array(3).fill('Monto: 2590.00 USD'), 'amount_due of the event, not of the re-fetched invoice')
-  const invoiceLines = sent.map((s) => (s.body as { content: string }).content.split('\n')[3])
+  const invoiceLines = sent.map((s) => (s.body as { content: string }).content.split('\n')[4])
   assert.deepEqual(invoiceLines, [
     'Factura: `in_1` · Intento 1',
     'Factura: `in_1` · Intento 2',
@@ -280,6 +283,7 @@ test('customer.subscription.deleted -> cancellation with contact from the custom
     [
       '**Suscripción cancelada** · SoftRent',
       'Plan: arranque (anual)',
+      'Servicios: invoicing',
       'Monto: 780.00 USD',
       'Negocio: Panadería Sol',
       'WhatsApp: +50611112222',
@@ -378,6 +382,7 @@ const sampleNotification: Notification = {
   amountCents: 25900,
   currency: 'usd',
   businessName: 'Café',
+  services: 'web',
   phone: null,
   email: null,
   invoice: null,
@@ -426,10 +431,10 @@ test('Discord: customer text cannot inject markdown, masked links or new lines',
     phone: '`+506` ||x|| ~~y~~ _z_ > q\n# Pague aquí\n-# <t:0>',
   })
   const lines = content.split('\n')
-  assert.equal(lines.length, 7, 'customer text must not add lines')
-  assert.equal(lines[3], 'Negocio: \\[Ver factura\\]\\(https\\://evil.test/pagar\\)')
-  assert.equal(lines[5], 'Correo: \\*\\*admin\\*\\*@evil.test')
-  assert.equal(lines[4], 'WhatsApp: \\`+506\\` \\|\\|x\\|\\| \\~\\~y\\~\\~ \\_z\\_ \\> q \\# Pague aquí \\-\\# \\<t\\:0\\>')
+  assert.equal(lines.length, 8, 'customer text must not add lines')
+  assert.equal(lines[4], 'Negocio: \\[Ver factura\\]\\(https\\://evil.test/pagar\\)')
+  assert.equal(lines[6], 'Correo: \\*\\*admin\\*\\*@evil.test')
+  assert.equal(lines[5], 'WhatsApp: \\`+506\\` \\|\\|x\\|\\| \\~\\~y\\~\\~ \\_z\\_ \\> q \\# Pague aquí \\-\\# \\<t\\:0\\>')
   assert.doesNotMatch(content, /[^\\]\]\(/, 'no unescaped masked link')
   assert.equal(escapeDiscordMarkdown('Taller Luis'), 'Taller Luis')
   assert.deepEqual(discordPayload(sampleNotification).allowed_mentions, { parse: [] })
@@ -467,9 +472,9 @@ test('Discord: bidi overrides and Unicode line/paragraph separators in customer 
     phone: '+506\u2028# Pague aquí\u2029-# x',
   })
   const lines = content.split(/\r\n|[\n\r\u2028\u2029\u0085]/)
-  assert.equal(lines.length, 7, 'customer text must not add lines')
-  assert.equal(lines[3], 'Negocio: Café etneilc ')
-  assert.equal(lines[4], 'WhatsApp: +506 \\# Pague aquí \\-\\# x')
+  assert.equal(lines.length, 8, 'customer text must not add lines')
+  assert.equal(lines[4], 'Negocio: Café etneilc ')
+  assert.equal(lines[5], 'WhatsApp: +506 \\# Pague aquí \\-\\# x')
   assert.doesNotMatch(content, /[\u202A-\u202E\u2066-\u2069\u2028\u2029]/)
 })
 
@@ -579,6 +584,7 @@ test('customer.subscription.deleted with a deleted customer -> notice with (sin 
     [
       '**Suscripción cancelada** · SoftRent',
       'Plan: arranque (anual)',
+      'Servicios: invoicing',
       'Monto: 780.00 USD',
       'Negocio: Panadería Sol',
       'WhatsApp: (sin dato)',
@@ -595,7 +601,7 @@ test('customer.subscription.deleted -> plan and cycle come from the price lookup
     data: {
       object: {
         ...subscriptionDeleted.data.object,
-        metadata: { plan: 'arranque', ciclo: 'anual', [BUSINESS_NAME_METADATA]: 'Panadería Sol' },
+        metadata: { plan: 'arranque', ciclo: 'anual', servicios: 'invoicing', [BUSINESS_NAME_METADATA]: 'Panadería Sol' },
         items: { data: [{ price: { unit_amount: 25900, lookup_key: 'softrent_pro_mensual' } }] },
       },
     },
@@ -625,7 +631,7 @@ test('invoice.payment_failed -> business name comes from the subscription metada
   const { stripe } = fakeStripe({ retrieveInvoice: async () => invoiceOf('sub_2', STALE_INVOICE_METADATA) })
   const n = await notificationForEvent(asEvent(invoiceFailed), stripe)
   assert.equal(n?.businessName, 'Taller Luis')
-  assert.equal(discordContent(n!).split('\n')[4], 'Negocio: Taller Luis')
+  assert.equal(discordContent(n!).split('\n')[5], 'Negocio: Taller Luis')
 })
 
 test('invoice.payment_failed -> an expanded subscription object in invoice.parent is read by its id', async () => {

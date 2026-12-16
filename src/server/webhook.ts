@@ -53,7 +53,7 @@
 import type Stripe from 'stripe'
 import { isPaidPlanId } from '../lib/paid-plans.js'
 import { parseLookupKey } from './billing.js'
-import { BUSINESS_NAME_FIELD } from './checkout.js'
+import { BUSINESS_NAME_FIELD, SERVICES_METADATA } from './checkout.js'
 import { requireEnv, type Env } from './env.js'
 import { json, jsonError } from './http.js'
 
@@ -71,6 +71,8 @@ export type Notification = {
   amountCents: number | null
   currency: string | null
   businessName: string | null
+  /** Servicios elegidos en /pricing (ids separados por coma, metadata `servicios`). */
+  services: string | null
   phone: string | null
   email: string | null
   /** Solo en cobro_fallido: la factura y el número de intento de cobro (attempt_count). */
@@ -196,6 +198,7 @@ export function discordContent(n: Notification): string {
   return fitDiscordLimit([
     `**${TITLES[n.kind]}** · SoftRent`,
     `Plan: ${field(n.plan)} (${field(n.ciclo)})`,
+    `Servicios: ${field(n.services?.split(',').join(', ') ?? null)}`,
     `Monto: ${formatAmount(n.amountCents, n.currency)}`,
     ...(n.invoice ? [`Factura: ${stripeId(n.invoice.id, INVOICE_ID)} · Intento ${formatAttempt(n.invoice.attempt)}`] : []),
     `Negocio: ${field(n.businessName)}`,
@@ -286,6 +289,7 @@ type SubscriptionPlan = PlanCiclo & {
   /** Precio actual de la suscripción, o null si no tiene items. */
   price: Stripe.Price | null
   businessName: string | null
+  services: string | null
 }
 
 /**
@@ -297,6 +301,7 @@ type SubscriptionPlan = PlanCiclo & {
  *   suscripción (pricingPagePlan).
  * - Nombre del negocio: la metadata de la suscripción, donde lo guarda
  *   checkout.session.completed.
+ * - Servicios: la metadata de la suscripción, donde los pone /api/checkout.
  * Es la suscripción actual, nunca la copia de su metadata en una factura.
  */
 function subscriptionPlan(
@@ -307,7 +312,12 @@ function subscriptionPlan(
   const price = subscription.items.data[0]?.price ?? null
   const planCiclo = pricingPagePlan(event, objectId, price?.lookup_key, subscription.metadata)
   if (!planCiclo) return null
-  return { ...planCiclo, price, businessName: meta(subscription.metadata, BUSINESS_NAME_METADATA) }
+  return {
+    ...planCiclo,
+    price,
+    businessName: meta(subscription.metadata, BUSINESS_NAME_METADATA),
+    services: meta(subscription.metadata, SERVICES_METADATA),
+  }
 }
 
 function ignored(event: Stripe.Event, objectId: string, reason: string): null {
@@ -350,6 +360,7 @@ export async function notificationForEvent(
         amountCents: session.amount_total,
         currency: session.currency,
         businessName,
+        services: meta(session.metadata, SERVICES_METADATA),
         phone: session.customer_details?.phone ?? null,
         email: session.customer_details?.email ?? null,
         invoice: null,
@@ -384,6 +395,7 @@ export async function notificationForEvent(
         amountCents: failed.amount_due,
         currency: failed.currency,
         businessName: plan.businessName,
+        services: plan.services,
         phone: failed.customer_phone,
         email: failed.customer_email,
         invoice: { id: failed.id, attempt: failed.attempt_count },
@@ -407,6 +419,7 @@ export async function notificationForEvent(
         amountCents: plan.price?.unit_amount ?? null,
         currency: subscription.currency,
         businessName: plan.businessName,
+        services: plan.services,
         // Customer borrado (deleted: true): sin teléfono ni correo, se avisa con (sin dato).
         phone: contact?.phone ?? null,
         email: contact?.email ?? null,

@@ -14,14 +14,14 @@ import type { Locale } from '../../i18n/locale'
 import { useLocale, useT } from '../../i18n/useLocale'
 import { CHECKOUT_CLIENT_MESSAGES, CheckoutError, startCheckout } from '../../lib/checkout'
 import { CHECKOUT_CANCELLED_PARAM, CHECKOUT_CANCELLED_VALUE } from '../../lib/checkout-routes'
-import { isPaidPlanId, type PaidPlanId } from '../../lib/paid-plans'
+import { isPaidPlanId, type PaidPlanId, type ServiceId } from '../../lib/paid-plans'
 import { PreguntasLista } from '../shared'
 import { planPrice, pricingMoney } from '../../lib/pricing'
 import { usePricingCurrency } from './usePricingCurrency'
 import './precios.css'
 
 type Servicio = {
-  id: string
+  id: ServiceId
   category: string
   cardTitle: ReactNode
   title: ReactNode
@@ -62,7 +62,11 @@ const textos = {
     combina: (n: number) => `Combine ${n} servicios a su elección`,
     aSuEleccion: (n: number) => `${n} ${n === 1 ? 'servicio' : 'servicios'} a su elección`,
     servicioN: (n: number) => `Servicio ${n} a su elección`,
-    verServicios: 'Ver servicios disponibles',
+    elegirTitulo: (n: number) => n === 1 ? 'Elija su servicio' : `Elija sus ${n} servicios`,
+    elegidos: (k: number, n: number) => `${k} de ${n} ${n === 1 ? 'elegido' : 'elegidos'}`,
+    nombres: { web: 'Página Web + Chatbot', booking: 'Reservas', payments: 'Cobros', invoicing: 'Facturación' } satisfies Record<ServiceId, string>,
+    continuarPago: 'Continuar al pago',
+    cancelar: 'Cancelar',
     incluye: 'Lo que incluye su plan',
     aceptaPoliticas: 'Al contratar acepta los',
     contratar: (n: number) => `Contratar ${n} ${n === 1 ? 'servicio' : 'servicios'}`,
@@ -125,7 +129,11 @@ const textos = {
     combina: (n: number) => `Combine any ${n} services`,
     aSuEleccion: (n: number) => `${n} ${n === 1 ? 'service' : 'services'} of your choice`,
     servicioN: (n: number) => `Service ${n} of your choice`,
-    verServicios: 'See available services',
+    elegirTitulo: (n: number) => n === 1 ? 'Choose your service' : `Choose your ${n} services`,
+    elegidos: (k: number, n: number) => `${k} of ${n} selected`,
+    nombres: { web: 'Website + Chatbot', booking: 'Bookings', payments: 'Payments', invoicing: 'Invoicing' } satisfies Record<ServiceId, string>,
+    continuarPago: 'Continue to payment',
+    cancelar: 'Cancel',
     incluye: 'What your plan includes',
     aceptaPoliticas: 'By subscribing you accept the',
     contratar: (n: number) => `Subscribe to ${n} ${n === 1 ? 'service' : 'services'}`,
@@ -262,6 +270,65 @@ function BillingTerms() {
 type PaidPlan = Plan & { id: PaidPlanId; servicios: number }
 const isPaidPlan = (plan: Plan): plan is PaidPlan => isPaidPlanId(plan.id) && plan.servicios !== undefined
 
+/**
+ * Paso antes de Stripe: el cliente marca los servicios de su plan (uno o
+ * varios). Diálogo nativo: foco atrapado y Esc para cerrar los da el navegador.
+ */
+function ServicePicker({ plan, pending, error, onConfirm, onClose }: {
+  plan: PaidPlan
+  pending: boolean
+  error: string | null
+  onConfirm: (servicios: ServiceId[]) => void
+  onClose: () => void
+}) {
+  const t = useT(textos)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [chosen, setChosen] = useState<ServiceId[]>([])
+  const n = plan.servicios
+  const ready = chosen.length === n
+  useEffect(() => { dialog.current?.showModal() }, [])
+  function toggle(id: ServiceId) {
+    setChosen(prev => prev.includes(id) ? prev.filter(x => x !== id) : n === 1 ? [id] : prev.length < n ? [...prev, id] : prev)
+  }
+  return <dialog
+    ref={dialog}
+    className="service-picker"
+    aria-labelledby="picker-title"
+    onClose={onClose}
+    onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}
+  >
+    <form onSubmit={event => { event.preventDefault(); if (ready && !pending) onConfirm(chosen) }}>
+      <p className="picker-plan">{plan.nombre}</p>
+      <h2 id="picker-title">{t.elegirTitulo(n)}</h2>
+      <fieldset>
+        <legend className="sr-only">{t.elegirTitulo(n)}</legend>
+        {t.services.map(service => {
+          const checked = chosen.includes(service.id)
+          return <label className="picker-option" key={service.id}>
+            <input
+              type={n === 1 ? 'radio' : 'checkbox'}
+              name="servicios"
+              value={service.id}
+              checked={checked}
+              disabled={!checked && n > 1 && chosen.length >= n}
+              onChange={() => toggle(service.id)}
+            />
+            <span><strong>{t.nombres[service.id]}</strong><small>{service.description}</small></span>
+          </label>
+        })}
+      </fieldset>
+      <p className="picker-count" aria-live="polite">{t.elegidos(chosen.length, n)}</p>
+      {error && <p className="checkout-error" role="alert">{error}</p>}
+      <div className="picker-actions">
+        <button type="button" className="picker-cancel" onClick={() => dialog.current?.close()}>{t.cancelar}</button>
+        <button type="submit" className="button checkout-button" aria-disabled={!ready || undefined} aria-busy={pending || undefined}>
+          {pending ? <>{t.abriendoPago}<Spinner /></> : <>{t.continuarPago}<span aria-hidden="true">↗</span></>}
+        </button>
+      </div>
+    </form>
+  </dialog>
+}
+
 const sinSuscripcion = () => () => {}
 
 /**
@@ -286,10 +353,10 @@ function useCancelledNotice(): boolean {
   return cancelled
 }
 
-/** Pago con Stripe Checkout: un plan a la vez, error por plan, sin doble clic. */
+/** Pago con Stripe Checkout: un plan a la vez, sin doble clic. */
 function useCheckout(locale: Locale) {
   const [pending, setPending] = useState<PaidPlanId | null>(null)
-  const [error, setError] = useState<{ plan: PaidPlanId; message: string } | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const busy = useRef(false)
 
   // Al volver de Stripe con el botón Atrás el navegador puede restaurar la
@@ -304,24 +371,24 @@ function useCheckout(locale: Locale) {
     return () => window.removeEventListener('pageshow', restore)
   }, [])
 
-  async function checkout(plan: PaidPlanId, annual: boolean) {
+  async function checkout(plan: PaidPlanId, annual: boolean, servicios: ServiceId[]) {
     if (busy.current) return
     busy.current = true
     setPending(plan)
     setError(null)
     try {
-      const url = await startCheckout({ plan, ciclo: annual ? 'anual' : 'mensual', locale })
+      const url = await startCheckout({ plan, ciclo: annual ? 'anual' : 'mensual', servicios, locale })
       window.location.assign(url)
     } catch (caught) {
       console.error('[checkout]', caught)
       const message = caught instanceof CheckoutError ? caught.message : CHECKOUT_CLIENT_MESSAGES[locale].unexpected
       busy.current = false
       setPending(null)
-      setError({ plan, message })
+      setError(message)
     }
   }
 
-  return { pending, error, checkout }
+  return { pending, error, checkout, clearError: () => setError(null) }
 }
 
 export function Precios() {
@@ -331,7 +398,8 @@ export function Precios() {
   const { faq } = useT({ es: faqEs, en: faqEn })
   const [annual, setAnnual] = useState(false)
   const { currency, rate, rateStatus } = usePricingCurrency(locale)
-  const { pending, error, checkout } = useCheckout(locale)
+  const { pending, error, checkout, clearError } = useCheckout(locale)
+  const [picking, setPicking] = useState<PaidPlan | null>(null)
   const cancelled = useCancelledNotice()
   // data-theme: la página es oscura aunque el visitante tenga el tema claro;
   // así --danger y --danger-soft (tokens.css) son los del tema oscuro.
@@ -360,11 +428,6 @@ export function Precios() {
           {planes.filter(isPaidPlan).map(plan => {
             const price = planPrice(plan, currency, annual, rate)
             const count = plan.servicios
-            const loading = pending === plan.id
-            // Otro plan abriendo el pago: este botón no hace nada (useCheckout
-            // ignora el clic) y se ve deshabilitado, pero sigue enfocable.
-            const blocked = pending !== null && !loading
-            const planError = error?.plan === plan.id ? error.message : null
             return <article className={`plan plan-${count}`} key={plan.id} aria-labelledby={`plan-${plan.id}-title`}>
               <div className="plan-heading"><h3 id={`plan-${plan.id}-title`}>{plan.nombre}</h3>{plan.destacado && <span>{t.masElegido}</span>}</div>
               <p className="plan-description">{plan.paraQuien}</p>
@@ -377,27 +440,24 @@ export function Precios() {
                 <ul className="service-stack" data-count={count} aria-label={t.aSuEleccion(count)}>
                   {Array.from({ length: count }, (_, index) => <li className="service-card choice-card" key={index}><span className="sr-only">{t.servicioN(index + 1)}</span><GraphiteCard /></li>)}
                 </ul>
-                <a className="catalog-link" href="#servicios">{t.verServicios} <span aria-hidden="true">↓</span></a>
               </div>
-              <button
-                type="button"
-                className="button checkout-button"
-                aria-busy={loading || undefined}
-                aria-disabled={blocked || undefined}
-                aria-describedby={planError ? `plan-${plan.id}-error` : undefined}
-                onClick={() => void checkout(plan.id, annual)}
-              >
-                {loading
-                  ? <>{t.abriendoPago}<Spinner /></>
-                  : <>{t.contratar(count)}<span aria-hidden="true">↗</span></>}
+              <button type="button" className="button checkout-button" aria-haspopup="dialog" onClick={() => { clearError(); setPicking(plan) }}>
+                {t.contratar(count)}<span aria-hidden="true">↗</span>
               </button>
-              {planError && <p className="checkout-error" id={`plan-${plan.id}-error`} role="alert">{planError}</p>}
               <p className="includes">{t.incluye}</p>
               <ul className="features">{plan.incluye.map(feature => <li key={feature}><svg viewBox="0 0 16 18" aria-hidden="true"><path d="m2 9 4 4 8-9" /></svg><span>{feature}</span></li>)}</ul>
             </article>
           })}
         </div>
         <p className="checkout-note">{t.pagoStripe} <PoliticasPlan /></p>
+        {picking && <ServicePicker
+          key={picking.id}
+          plan={picking}
+          pending={pending === picking.id}
+          error={error}
+          onConfirm={servicios => void checkout(picking.id, annual, servicios)}
+          onClose={() => setPicking(null)}
+        />}
         <BillingTerms />
         <p className="sr-only" role="status">{t.estado(annual, currency, currency === 'CRC' && rateStatus !== 'ready')}</p>
       </section>

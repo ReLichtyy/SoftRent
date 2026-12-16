@@ -25,20 +25,20 @@ test('client: posts plan and cycle as JSON and returns the Checkout url', async 
   const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
     jsonResponse({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' }),
   )
-  const url = await startCheckout({ plan: 'crecimiento', ciclo: 'anual', locale: 'es' })
+  const url = await startCheckout({ plan: 'crecimiento', ciclo: 'anual', servicios: ['web', 'booking'], locale: 'es' })
   assert.equal(url, 'https://checkout.stripe.com/c/pay/cs_test_1')
   assert.equal(fetchMock.mock.callCount(), 1)
   const [endpoint, init] = fetchMock.mock.calls[0].arguments as [string, RequestInit]
   assert.equal(endpoint, CHECKOUT_ENDPOINT)
   assert.equal(init.method, 'POST')
-  assert.deepEqual(JSON.parse(String(init.body)), { plan: 'crecimiento', ciclo: 'anual', locale: 'es' })
+  assert.deepEqual(JSON.parse(String(init.body)), { plan: 'crecimiento', ciclo: 'anual', servicios: ['web', 'booking'], locale: 'es' })
   assert.ok(init.signal instanceof AbortSignal)
 })
 
 test('client: server error message is shown as is, with its status', async (t) => {
   const message = 'El pago en línea no está disponible en este momento. Escríbanos y le ayudamos.'
   t.mock.method(globalThis, 'fetch', async () => jsonResponse({ error: message }, 503))
-  const error = await rejection(startCheckout({ plan: 'pro', ciclo: 'mensual', locale: 'es' }))
+  const error = await rejection(startCheckout({ plan: 'pro', ciclo: 'mensual', servicios: ['web', 'booking', 'payments'], locale: 'es' }))
   assert.equal(error.message, message)
   assert.equal(error.status, 503)
 })
@@ -51,7 +51,7 @@ test('client: non-JSON or empty error bodies fall back to the generic message', 
   ]
   t.mock.method(globalThis, 'fetch', async () => bodies.shift()!)
   for (const status of [502, 500, 400]) {
-    const error = await rejection(startCheckout({ plan: 'arranque', ciclo: 'mensual', locale: 'es' }))
+    const error = await rejection(startCheckout({ plan: 'arranque', ciclo: 'mensual', servicios: ['web'], locale: 'es' }))
     assert.equal(error.message, CHECKOUT_CLIENT_MESSAGES.es.unexpected)
     assert.equal(error.status, status)
   }
@@ -62,7 +62,7 @@ test('client: network failure or timeout gives the connection message and keeps 
   t.mock.method(globalThis, 'fetch', async () => {
     throw cause
   })
-  const error = await rejection(startCheckout({ plan: 'pro', ciclo: 'anual', locale: 'es' }))
+  const error = await rejection(startCheckout({ plan: 'pro', ciclo: 'anual', servicios: ['web', 'booking', 'payments'], locale: 'es' }))
   assert.equal(error.message, CHECKOUT_CLIENT_MESSAGES.es.network)
   assert.equal(error.status, null)
   assert.equal(error.cause, cause)
@@ -72,7 +72,7 @@ test('client: in English the fallback messages are in English', async (t) => {
   t.mock.method(globalThis, 'fetch', async () => {
     throw new TypeError('Failed to fetch')
   })
-  const error = await rejection(startCheckout({ plan: 'pro', ciclo: 'anual', locale: 'en' }))
+  const error = await rejection(startCheckout({ plan: 'pro', ciclo: 'anual', servicios: ['web', 'booking', 'payments'], locale: 'en' }))
   assert.equal(error.message, CHECKOUT_CLIENT_MESSAGES.en.network)
 })
 
@@ -80,7 +80,7 @@ test('client: a 200 without an https url is rejected instead of redirecting', as
   const bodies = [jsonResponse({}), jsonResponse({ url: 'javascript:alert(1)' }), jsonResponse({ url: 'not a url' })]
   t.mock.method(globalThis, 'fetch', async () => bodies.shift()!)
   for (let i = 0; i < 3; i++) {
-    const error = await rejection(startCheckout({ plan: 'pro', ciclo: 'anual', locale: 'es' }))
+    const error = await rejection(startCheckout({ plan: 'pro', ciclo: 'anual', servicios: ['web', 'booking', 'payments'], locale: 'es' }))
     assert.equal(error.message, CHECKOUT_CLIENT_MESSAGES.es.unexpected)
   }
 })
