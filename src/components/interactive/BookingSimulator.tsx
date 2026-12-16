@@ -349,7 +349,7 @@ export function BookingSimulator() {
                         </span>
                       </div>
                       <div className="rounded-lg bg-emerald-500/10 p-2 text-[10px] text-emerald-700 dark:text-emerald-400">
-                        Abono de garantía requerido: <strong>₡{(totalPrecio * 0.5).toLocaleString('es-CR')}</strong> (50% vía SINPE Móvil).
+                        Abono de garantía requerido: <strong>₡{(totalPrecio * 0.5).toLocaleString('es-CR')}</strong> (50% vía enlace de pago).
                       </div>
                     </div>
 
@@ -389,7 +389,7 @@ export function BookingSimulator() {
                     <p className="text-sm font-semibold text-ink">Barbería Don Luis</p>
                   </div>
                   <Badge tone="success" dot>
-                    SINPE Validado
+                    Pago Validado
                   </Badge>
                 </div>
 

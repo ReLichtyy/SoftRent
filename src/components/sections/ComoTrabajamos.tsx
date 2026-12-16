@@ -44,7 +44,7 @@ export default function ComoTrabajamos() {
         </ol>
 
         <div data-reveal className="mt-12">
-          <LinkButton to="/comenzar" size="lg">
+          <LinkButton to="/get-started" size="lg">
             Comenzar
           </LinkButton>
         </div>

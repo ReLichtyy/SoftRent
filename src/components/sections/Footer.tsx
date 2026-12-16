@@ -1,22 +1,21 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../../i18n/Link'
 import {
-  CreditCard,
+  EnvelopeSimple,
   IdentificationCard,
   MapPin,
   Moon,
-  Receipt,
+  Phone,
   Sun,
-  WhatsappLogo,
-  EnvelopeSimple,
 } from '@phosphor-icons/react'
-import { LogoSymbol, LogoWordmark } from '../brand/Logo'
+import { LogoWordmark } from '../brand/Logo'
 import { Container } from '../layout/Container'
-import { Select } from '../ui/Select'
 import { useTheme } from '../../lib/useTheme'
 import { cn } from '../../lib/cn'
 import { customerPortalUrl } from '../../lib/checkout'
-import { contacto } from '../../content/contacto'
+import * as contactoEs from '../../content/contacto'
+import * as contactoEn from '../../content/en/contacto'
+import { useT } from '../../i18n/useLocale'
+import { LanguageSwitch } from '../nav/LanguageSwitch'
 
 // El año se evalúa una sola vez al cargar el módulo,
 // no en cada render (función impura).
@@ -27,68 +26,123 @@ const portalUrl = customerPortalUrl()
 
 type Columna = {
   titulo: string
-  enlaces: { texto: string; href: string; externo?: boolean }[]
+  enlaces: { texto: string; href: string }[]
 }
 
-/* Columnas del footer (sección 3.4.11): soluciones, demos,
- * empresa, legal y contacto directo. */
-const columnas: Columna[] = [
-  {
-    titulo: 'Soluciones',
-    enlaces: [
-      { texto: 'Por dolor', href: '/soluciones' },
-      { texto: 'Industrias', href: '/industrias' },
-      { texto: 'Precios', href: '/precios' },
-      { texto: 'Comenzar', href: '/comenzar' },
-    ],
+/* Columnas del footer: soluciones, sistemas, empresa y legal. */
+const textos = {
+  es: {
+    columnas: [
+      {
+        titulo: 'Soluciones',
+        enlaces: [
+          { texto: 'Por dolor', href: '/solutions' },
+          { texto: 'Industrias', href: '/industries' },
+          { texto: 'Precios', href: '/pricing' },
+          { texto: 'Comenzar', href: '/get-started' },
+        ],
+      },
+      {
+        titulo: 'Sistemas',
+        enlaces: [
+          { texto: 'Demos en vivo', href: '/demos' },
+          { texto: 'SoftRent Citas', href: '/industries/appointments' },
+          { texto: 'SoftRent Pedidos', href: '/industries/orders' },
+          { texto: 'SoftRent Servicios', href: '/industries/services' },
+        ],
+      },
+      {
+        titulo: 'Empresa',
+        enlaces: [
+          { texto: 'Nosotros', href: '/about' },
+          { texto: 'Contacto y soporte', href: '/contact' },
+          { texto: 'Casos y resultados', href: '/case-studies' },
+          { texto: 'Blog', href: '/blog' },
+        ],
+      },
+      {
+        titulo: 'Legal',
+        enlaces: [
+          { texto: 'Términos del servicio', href: '/terms' },
+          { texto: 'Política de privacidad', href: '/privacy' },
+          { texto: 'Reembolsos y cancelaciones', href: '/refunds' },
+          { texto: 'Ley 8968', href: '/privacy#ley-8968' },
+        ],
+      },
+    ] satisfies Columna[],
+    pagos: 'Pagos',
+    portal: 'Administrar mi suscripción',
+    cifrado: 'HTTPS · PCI-DSS',
+    tema: 'Tema del sitio',
+    oscuro: 'Oscuro',
+    claro: 'Claro',
+    lema: 'Software B2B de reservas, atención digital, cobros y facturación con IA para negocios de servicios.',
+    derechos: 'Todos los derechos reservados.',
   },
-  {
-    titulo: 'Demos',
-    enlaces: [
-      { texto: 'Ver todas', href: '/demos' },
-      { texto: 'SoftRent Citas', href: '/demos' },
-      { texto: 'SoftRent Pedidos', href: '/demos' },
-      { texto: 'SoftRent Servicios', href: '/demos' },
-    ],
+  en: {
+    columnas: [
+      {
+        titulo: 'Solutions',
+        enlaces: [
+          { texto: 'By problem', href: '/solutions' },
+          { texto: 'Industries', href: '/industries' },
+          { texto: 'Pricing', href: '/pricing' },
+          { texto: 'Get started', href: '/get-started' },
+        ],
+      },
+      {
+        titulo: 'Systems',
+        enlaces: [
+          { texto: 'Live demos', href: '/demos' },
+          { texto: 'SoftRent Appointments', href: '/industries/appointments' },
+          { texto: 'SoftRent Orders', href: '/industries/orders' },
+          { texto: 'SoftRent Services', href: '/industries/services' },
+        ],
+      },
+      {
+        titulo: 'Company',
+        enlaces: [
+          { texto: 'About us', href: '/about' },
+          { texto: 'Contact and support', href: '/contact' },
+          { texto: 'Case studies', href: '/case-studies' },
+          { texto: 'Blog', href: '/blog' },
+        ],
+      },
+      {
+        titulo: 'Legal',
+        enlaces: [
+          { texto: 'Terms of service', href: '/terms' },
+          { texto: 'Privacy policy', href: '/privacy' },
+          { texto: 'Refunds and cancellations', href: '/refunds' },
+          { texto: 'Data protection', href: '/privacy#ley-8968' },
+        ],
+      },
+    ] satisfies Columna[],
+    pagos: 'Payments',
+    portal: 'Manage my subscription',
+    cifrado: 'HTTPS · PCI-DSS',
+    tema: 'Site theme',
+    oscuro: 'Dark',
+    claro: 'Light',
+    lema: 'B2B software with AI for bookings, customer service, payments and invoicing for service businesses.',
+    derechos: 'All rights reserved.',
   },
-  {
-    titulo: 'Empresa',
-    enlaces: [
-      { texto: 'Nosotros', href: '/nosotros' },
-      { texto: 'Casos y resultados', href: '/casos' },
-      { texto: 'Cómo funciona', href: '/#top' },
-    ],
-  },
-  {
-    titulo: 'Legal',
-    enlaces: [
-      { texto: 'Privacidad', href: '/privacidad' },
-      { texto: 'Términos', href: '/terminos' },
-      { texto: 'Ley 8968', href: '/privacidad#ley-8968' },
-    ],
-  },
-]
-
-/* Franja de confianza local: hechos que respaldan a una pyme CR. */
-const confianza = [
-  { icono: MapPin, texto: 'Hecho en Costa Rica' },
-  { icono: CreditCard, texto: 'SINPE Móvil' },
-  { icono: Receipt, texto: 'Facturación electrónica' },
-]
+}
 
 /** Selector de tema accesible: dos botones con aria-pressed
  * agrupados, sincronizados con el store del tema. */
 function SelectorTema() {
   const { theme, setTheme } = useTheme()
+  const t = useT(textos)
   const opciones: { id: 'dark' | 'light'; texto: string; Icono: typeof Moon }[] = [
-    { id: 'dark', texto: 'Oscuro', Icono: Moon },
-    { id: 'light', texto: 'Claro', Icono: Sun },
+    { id: 'dark', texto: t.oscuro, Icono: Moon },
+    { id: 'light', texto: t.claro, Icono: Sun },
   ]
   return (
     <div
       role="group"
-      aria-label="Tema del sitio"
-      className="inline-flex overflow-hidden rounded-sm border border-ink-inverse/20"
+      aria-label={t.tema}
+      className="inline-flex overflow-hidden rounded-sm border border-white/15"
     >
       {opciones.map(({ id, texto, Icono }) => (
         <button
@@ -99,8 +153,8 @@ function SelectorTema() {
           className={cn(
             'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus',
             theme === id
-              ? 'bg-ink-inverse/15 text-ink-inverse'
-              : 'text-ink-inverse/60 hover:text-ink-inverse',
+              ? 'bg-white/14 text-[#f3f0eb]'
+              : 'text-[#a8a098] hover:text-[#f3f0eb]',
           )}
         >
           <Icono className="h-3.5 w-3.5" aria-hidden="true" />
@@ -111,98 +165,81 @@ function SelectorTema() {
   )
 }
 
-/** Selector de idioma: Español activo; el selector queda listo
- * para cuando se agregue el inglés. */
-function SelectorIdioma() {
-  const [idioma, setIdioma] = useState('es')
-  return (
-    <Select
-      label="Idioma"
-      value={idioma}
-      onChange={(e) => setIdioma(e.target.value)}
-      className="w-36"
-    >
-      <option value="es">Español</option>
-      <option value="en" disabled>
-        English (próximamente)
-      </option>
-    </Select>
-  )
-}
-
-export default function Footer({ compact = false }: { compact?: boolean }) {
-  if (compact) {
-    return (
-      <footer className="bg-[#0f0e0d] text-[#aaa39b]">
-        <Container className="max-w-[1140px] px-6 sm:px-6 min-[1600px]:max-w-[1240px]">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5 border-t border-white/10 py-7 text-xs">
-            <Link to="/" className="inline-flex items-center gap-2.5 text-base font-semibold text-[#ded8d0]">
-              <LogoSymbol size={23} />SoftRent
-            </Link>
-            <nav aria-label="Enlaces del pie de página" className="flex flex-wrap gap-x-5 gap-y-3">
-              <Link className="hover:underline underline-offset-4" to="/soluciones">Soluciones</Link>
-              <Link className="hover:underline underline-offset-4" to="/precios">Precios</Link>
-              <Link className="hover:underline underline-offset-4" to="/nosotros">Nosotros</Link>
-              <Link className="hover:underline underline-offset-4" to="/privacidad">Privacidad</Link>
-              <Link className="hover:underline underline-offset-4" to="/terminos">Términos</Link>
-              {portalUrl && <a className="hover:underline underline-offset-4" href={portalUrl}>Administrar mi suscripción</a>}
-            </nav>
-            <span>Hecho en Costa Rica</span>
-          </div>
-        </Container>
-      </footer>
-    )
-  }
+export default function Footer() {
+  const t = useT(textos)
+  const { contacto, titularidadLegal } = useT({ es: contactoEs, en: contactoEn })
+  const columnas = t.columnas
+  const titular = titularidadLegal()
+  const ubicacion = contacto.direccionFisica || contacto.ubicacionGeneral
+  const legalLine = `© ${year} ${titular}${contacto.identificacionLegal ? ` · ${contacto.identificacionLegal}` : ''} · ${ubicacion}. ${t.derechos}`
+  const pagosLine = `${t.pagos}: ${contacto.metodosPago.join(' · ')} (CRC / USD) · ${t.cifrado}`
 
   return (
-    <footer className="bg-surface-inverse text-ink-inverse/60">
-      <Container className="py-12">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-          {/* Marca y contacto directo */}
+    <footer className="relative z-20 border-t border-white/10 bg-[#121110] text-[#a8a098]">
+      <Container className="py-14">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(4,1fr)]">
+          {/* Marca, dirección y contacto directo */}
           <div>
-            <LogoWordmark width={152} />
-            <p className="mt-3 max-w-xs text-sm leading-relaxed">
-              Sistemas de reservas, mensajes y cobros para negocios de
-              servicios en Costa Rica. Lo implementamos en días.
+            <LogoWordmark width={152} className="text-[#f3f0eb]" />
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#a8a098]">
+              {t.lema}
             </p>
-            <ul className="mt-5 space-y-2 text-sm">
-              <li>
-                <a
-                  href={`https://wa.me/${contacto.whatsapp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-ink-inverse/70 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
-                >
-                  <WhatsappLogo className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  WhatsApp directo
-                </a>
+            <ul className="mt-5 space-y-2.5 text-sm">
+              <li className="flex items-start gap-2 text-[#c7bfb6]">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
+                <span>{ubicacion}</span>
               </li>
               <li>
                 <a
                   href={`mailto:${contacto.correoSoporte}`}
-                  className="inline-flex items-center gap-2 text-ink-inverse/70 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
+                  className="inline-flex items-center gap-2 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
                 >
-                  <EnvelopeSimple className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <EnvelopeSimple className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
                   {contacto.correoSoporte}
                 </a>
               </li>
+              {contacto.correo !== contacto.correoSoporte && (
+                <li>
+                  <a
+                    href={`mailto:${contacto.correo}`}
+                    className="inline-flex items-center gap-2 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
+                  >
+                    <EnvelopeSimple className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
+                    {contacto.correo}
+                  </a>
+                </li>
+              )}
+              {contacto.telefono && (
+                <li>
+                  <a
+                    href={`tel:${contacto.telefono.replace(/[^\d+]/g, '')}`}
+                    className="inline-flex items-center gap-2 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
+                  >
+                    <Phone className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
+                    {contacto.telefono}
+                  </a>
+                </li>
+              )}
               {portalUrl && (
                 <li>
                   <a
                     href={portalUrl}
-                    className="inline-flex items-center gap-2 text-ink-inverse/70 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
+                    className="inline-flex items-center gap-2 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
                   >
-                    <IdentificationCard className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    Administrar mi suscripción
+                    <IdentificationCard className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
+                    {t.portal}
                   </a>
                 </li>
               )}
             </ul>
+            <p className="mt-4 text-xs leading-relaxed text-[#8d857c]">
+              {contacto.horarioAtencion}
+            </p>
           </div>
 
           {columnas.map((col) => (
             <nav key={col.titulo} aria-label={col.titulo}>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-inverse/50">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8d857c]">
                 {col.titulo}
               </p>
               <ul className="mt-4 space-y-2.5 text-sm">
@@ -210,7 +247,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
                   <li key={enlace.texto}>
                     <Link
                       to={enlace.href}
-                      className="text-ink-inverse/70 underline-offset-4 transition-colors hover:text-ink-inverse hover:underline"
+                      className="text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
                     >
                       {enlace.texto}
                     </Link>
@@ -222,32 +259,19 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
         </div>
       </Container>
 
-      {/* Franja de confianza local */}
-      <div className="border-t border-ink-inverse/15">
-        <Container>
-          <ul className="grid grid-cols-1 gap-3 py-5 sm:grid-cols-3">
-            {confianza.map((item) => (
-              <li
-                key={item.texto}
-                className="flex items-center gap-2.5 text-sm text-ink-inverse/70"
-              >
-                <item.icono className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {item.texto}
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </div>
-
-      {/* Barra inferior: derechos y selectores */}
-      <div className="border-t border-ink-inverse/15">
-        <Container className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-ink-inverse/50">
-            © {year} SoftRent. Sistemas a la medida para pymes de servicio.
-          </p>
-          <div className="flex flex-wrap items-center gap-4">
+      {/* Barra inferior: titularidad, pagos, botón de idioma y tema */}
+      <div className="border-t border-white/10">
+        <Container className="flex flex-col gap-4 py-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1 text-xs">
+            <p className="text-[#c7bfb6]">{legalLine}</p>
+            <p className="text-[#8d857c]">{pagosLine}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <LanguageSwitch
+              largo
+              className="rounded-sm border border-white/15 px-3 py-1.5 text-xs text-[#c7bfb6] transition-colors hover:border-white/30 hover:text-[#f3f0eb]"
+            />
             <SelectorTema />
-            <SelectorIdioma />
           </div>
         </Container>
       </div>

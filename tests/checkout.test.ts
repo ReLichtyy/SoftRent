@@ -9,6 +9,7 @@ import {
   CHECKOUT_CANCELLED_PARAM,
   CHECKOUT_CANCELLED_VALUE,
   PAYMENT_RECEIVED_PATH,
+  PRICING_PATH,
 } from '../src/lib/checkout-routes.ts'
 import { allPlanPrices, planPriceFor } from '../src/server/billing.ts'
 import {
@@ -78,20 +79,36 @@ test('catalog: six USD prices from planes.ts, annual charges ten months', () => 
 test('input: accepts only paid plans and known cycles', () => {
   assert.deepEqual(parseCheckoutInput({ plan: 'crecimiento', ciclo: 'anual' }), {
     ok: true,
-    value: { plan: 'crecimiento', ciclo: 'anual' },
+    value: { plan: 'crecimiento', ciclo: 'anual', locale: 'es' },
   })
   const cases: Array<[unknown, string]> = [
-    [null, CHECKOUT_MESSAGES.invalidBody],
-    [[], CHECKOUT_MESSAGES.invalidBody],
-    ['pro', CHECKOUT_MESSAGES.invalidBody],
-    [{ plan: 'medida', ciclo: 'mensual' }, CHECKOUT_MESSAGES.customPlan],
-    [{ plan: 'gratis', ciclo: 'mensual' }, CHECKOUT_MESSAGES.invalidPlan],
-    [{ plan: 'toString', ciclo: 'mensual' }, CHECKOUT_MESSAGES.invalidPlan],
-    [{ ciclo: 'mensual' }, CHECKOUT_MESSAGES.invalidPlan],
-    [{ plan: 'pro', ciclo: 'semanal' }, CHECKOUT_MESSAGES.invalidCiclo],
-    [{ plan: 'pro' }, CHECKOUT_MESSAGES.invalidCiclo],
+    [null, CHECKOUT_MESSAGES.es.invalidBody],
+    [[], CHECKOUT_MESSAGES.es.invalidBody],
+    ['pro', CHECKOUT_MESSAGES.es.invalidBody],
+    [{ plan: 'medida', ciclo: 'mensual' }, CHECKOUT_MESSAGES.es.customPlan],
+    [{ plan: 'gratis', ciclo: 'mensual' }, CHECKOUT_MESSAGES.es.invalidPlan],
+    [{ plan: 'toString', ciclo: 'mensual' }, CHECKOUT_MESSAGES.es.invalidPlan],
+    [{ ciclo: 'mensual' }, CHECKOUT_MESSAGES.es.invalidPlan],
+    [{ plan: 'pro', ciclo: 'semanal' }, CHECKOUT_MESSAGES.es.invalidCiclo],
+    [{ plan: 'pro' }, CHECKOUT_MESSAGES.es.invalidCiclo],
   ]
   for (const [body, error] of cases) assert.deepEqual(parseCheckoutInput(body), { ok: false, error })
+})
+
+test('input: locale is en only when the browser says en; anything else is es', () => {
+  const localeOf = (locale: unknown) => {
+    const input = parseCheckoutInput({ plan: 'pro', ciclo: 'mensual', locale })
+    assert.ok(input.ok)
+    return input.value.locale
+  }
+  assert.equal(localeOf('en'), 'en')
+  assert.equal(localeOf('es'), 'es')
+  assert.equal(localeOf(undefined), 'es')
+  assert.equal(localeOf('fr'), 'es')
+  assert.deepEqual(parseCheckoutInput({ plan: 'medida', ciclo: 'mensual', locale: 'en' }), {
+    ok: false,
+    error: CHECKOUT_MESSAGES.en.customPlan,
+  })
 })
 
 test('session params: subscription with phone, business name, Spanish, return URLs and metadata', () => {
@@ -100,11 +117,12 @@ test('session params: subscription with phone, business name, Spanish, return UR
     ciclo: 'mensual',
     priceId: 'price_abc',
     origin: 'https://softrent.test',
+    locale: 'es',
   })
   assert.equal(params.mode, 'subscription')
   assert.deepEqual(params.line_items, [{ price: 'price_abc', quantity: 1 }])
-  assert.equal(params.success_url, 'https://softrent.test/pago-recibido?session_id={CHECKOUT_SESSION_ID}')
-  assert.equal(params.cancel_url, 'https://softrent.test/precios?pago=cancelado#planes')
+  assert.equal(params.success_url, 'https://softrent.test/payment-received?session_id={CHECKOUT_SESSION_ID}')
+  assert.equal(params.cancel_url, 'https://softrent.test/pricing?checkout=cancelled#planes')
   assert.equal(params.locale, 'es')
   assert.deepEqual(params.phone_number_collection, { enabled: true })
   assert.deepEqual(params.custom_fields, [
@@ -122,12 +140,32 @@ test('session params: subscription with phone, business name, Spanish, return UR
   assert.deepEqual(params.metadata, { plan: 'pro', ciclo: 'mensual' })
 })
 
-test('session params: Adaptive Pricing is off, so Checkout charges in USD as /precios says', () => {
+test('session params: English opens Checkout in English and returns under /en', () => {
+  const params = buildCheckoutSessionParams({
+    plan: 'crecimiento',
+    ciclo: 'anual',
+    priceId: 'price_abc',
+    origin: 'https://softrent.test',
+    locale: 'en',
+  })
+  assert.equal(params.locale, 'en')
+  assert.equal(params.success_url, 'https://softrent.test/en/payment-received?session_id={CHECKOUT_SESSION_ID}')
+  assert.equal(params.cancel_url, 'https://softrent.test/en/pricing?checkout=cancelled#planes')
+  assert.equal(params.custom_fields?.[0].label.custom, 'Business name')
+  const submit = params.custom_text?.submit
+  assert.ok(submit && typeof submit === 'object')
+  assert.match(submit.message, /We’ll message you on WhatsApp/)
+  // The webhook reads only plan and cycle; the language does not change them.
+  assert.deepEqual(params.metadata, { plan: 'crecimiento', ciclo: 'anual' })
+})
+
+test('session params: Adaptive Pricing is off, so Checkout charges in USD as /pricing says', () => {
   const params = buildCheckoutSessionParams({
     plan: 'pro',
     ciclo: 'anual',
     priceId: 'price_abc',
     origin: 'https://softrent.test',
+    locale: 'es',
   })
   // Without it, Checkout follows the Dashboard setting and may offer the customer's local currency.
   assert.deepEqual(params.adaptive_pricing, { enabled: false })
@@ -139,11 +177,12 @@ test('session params: return URLs use the routes of src/lib/checkout-routes.ts t
     ciclo: 'mensual',
     priceId: 'price_abc',
     origin: 'https://softrent.test',
+    locale: 'es',
   })
   const success = new URL(params.success_url!)
   assert.equal(success.pathname, PAYMENT_RECEIVED_PATH)
   const cancel = new URL(params.cancel_url!)
-  assert.equal(cancel.pathname, '/precios')
+  assert.equal(cancel.pathname, PRICING_PATH)
   assert.equal(cancel.searchParams.get(CHECKOUT_CANCELLED_PARAM), CHECKOUT_CANCELLED_VALUE)
   assert.equal(cancel.hash, '#planes')
 })
@@ -158,7 +197,7 @@ function withoutComments(code: string): string {
 
 /** String literals in `code` that spell a Checkout return route instead of importing it. */
 function checkoutRouteLiterals(code: string): string[] {
-  const literal = /(['"`])[^'"`\n]*?(?:pago-recibido|pago=cancelado)[^'"`\n]*?\1/g
+  const literal = /(['"`])[^'"`\n]*?(?:payment-received|checkout=cancelled)[^'"`\n]*?\1/g
   return [...withoutComments(code).matchAll(literal)].map((m) => m[0])
 }
 
@@ -175,11 +214,11 @@ test('checkout return routes are written only in src/lib/checkout-routes.ts', ()
 })
 
 test('the route checker flags literals in code and ignores comments', () => {
-  assert.deepEqual(checkoutRouteLiterals("{ path: 'pago-recibido', lazy }"), ["'pago-recibido'"])
-  assert.deepEqual(checkoutRouteLiterals('cancel_url: `${o}/precios?pago=cancelado#planes`,'), ['`${o}/precios?pago=cancelado#planes`'])
-  // A bare 'cancelado' is ordinary Spanish (a subscription status, a label), not a route.
-  assert.deepEqual(checkoutRouteLiterals("const estado = 'cancelado'"), [])
-  assert.deepEqual(checkoutRouteLiterals("// /pago-recibido da el pago por hecho\n/* `?pago=cancelado#planes` */\nconst x = 'https://a.b'"), [])
+  assert.deepEqual(checkoutRouteLiterals("{ path: 'payment-received', lazy }"), ["'payment-received'"])
+  assert.deepEqual(checkoutRouteLiterals('cancel_url: `${o}/pricing?checkout=cancelled#planes`,'), ['`${o}/pricing?checkout=cancelled#planes`'])
+  // A bare 'cancelled' is an ordinary word (a subscription status, a label), not a route.
+  assert.deepEqual(checkoutRouteLiterals("const status = 'cancelled'"), [])
+  assert.deepEqual(checkoutRouteLiterals("// /payment-received da el pago por hecho\n/* `?checkout=cancelled#planes` */\nconst x = 'https://a.b'"), [])
 })
 
 test('session params: card only, no delayed payment methods', () => {
@@ -188,6 +227,7 @@ test('session params: card only, no delayed payment methods', () => {
     ciclo: 'anual',
     priceId: 'price_abc',
     origin: 'https://softrent.test',
+    locale: 'es',
   })
   assert.deepEqual(params.allowed_payment_method_types, ['card'])
 })
@@ -207,7 +247,7 @@ test('handler: valid request looks up the price by lookup key and returns the Ch
     { lookup_keys: ['softrent_arranque_anual'], active: true, limit: 1, expand: ['data.currency_options'] },
   ])
   assert.equal(calls.create[0].line_items?.[0].price, 'price_123')
-  assert.ok(calls.create[0].success_url?.startsWith('https://softrent.test/pago-recibido'))
+  assert.ok(calls.create[0].success_url?.startsWith('https://softrent.test/payment-received'))
 })
 
 test('handler: SITE_URL overrides the request origin', async () => {
@@ -216,7 +256,13 @@ test('handler: SITE_URL overrides the request origin', async () => {
     env: { STRIPE_SECRET_KEY: 'sk_test_x', SITE_URL: 'https://softrent.example/' },
     stripe: () => stripe,
   })
-  assert.equal(calls.create[0].cancel_url, 'https://softrent.example/precios?pago=cancelado#planes')
+  assert.equal(calls.create[0].cancel_url, 'https://softrent.example/pricing?checkout=cancelled#planes')
+})
+
+test('handler: errors come back in the customer language', async () => {
+  const res = await handleCheckout(post({ plan: 'pro', ciclo: 'anual', locale: 'en' }), { env: {}, stripe: () => fakeStripe().stripe })
+  assert.equal(res.status, 503)
+  assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.en.unavailable })
 })
 
 test('handler: bad input is a 400 before touching Stripe', async () => {
@@ -237,7 +283,7 @@ test('handler: missing key, missing price or invalid SITE_URL is 503; Stripe fai
 
   const noKey = await run({}, fakeStripe().stripe)
   assert.equal(noKey.status, 503)
-  assert.deepEqual(await noKey.json(), { error: CHECKOUT_MESSAGES.unavailable })
+  assert.deepEqual(await noKey.json(), { error: CHECKOUT_MESSAGES.es.unavailable })
 
   assert.equal((await run({ STRIPE_SECRET_KEY: 'sk_test_x' }, fakeStripe([]).stripe)).status, 503)
   assert.equal((await run({ STRIPE_SECRET_KEY: 'sk_test_x', SITE_URL: 'nope' }, fakeStripe().stripe)).status, 503)
@@ -248,7 +294,7 @@ test('handler: missing key, missing price or invalid SITE_URL is 503; Stripe fai
   }
   const res = await run({ STRIPE_SECRET_KEY: 'sk_test_x' }, failing)
   assert.equal(res.status, 502)
-  assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.stripeFailed })
+  assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.es.stripeFailed })
 })
 
 test('session params: the submit text says we will write by WhatsApp to the phone number', () => {
@@ -257,6 +303,7 @@ test('session params: the submit text says we will write by WhatsApp to the phon
     ciclo: 'mensual',
     priceId: 'price_abc',
     origin: 'https://softrent.test',
+    locale: 'es',
   })
   assert.deepEqual(params.custom_text, {
     submit: { message: 'Le escribiremos por WhatsApp a este número para coordinar sus servicios.' },
@@ -274,7 +321,7 @@ test('handler: Stripe returning a Checkout Session without url is 502', async (t
     stripe: () => noUrl,
   })
   assert.equal(res.status, 502)
-  assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.stripeFailed })
+  assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.es.stripeFailed })
   assert.equal(errors.mock.callCount(), 1)
   assert.match(String(errors.mock.calls[0].arguments[1]), /without url/)
 })
@@ -307,7 +354,7 @@ test('handler: a Stripe price that does not charge what planes.ts says is 503 an
     const { stripe, calls } = fakeStripe([price])
     const res = await handleCheckout(post({ plan: 'pro', ciclo: 'anual' }), { env: { STRIPE_SECRET_KEY: 'sk_test_x' }, stripe: () => stripe })
     assert.equal(res.status, 503, what)
-    assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.unavailable }, what)
+    assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.es.unavailable }, what)
     assert.deepEqual(calls.create, [], `${what}: no Checkout Session`)
   }
   // The log names the price, the lookup key and both terms; no customer data is involved.
@@ -331,7 +378,7 @@ test('handler: a price that also has another currency option is 503, logged with
   const { stripe, calls } = fakeStripe([multiCurrency])
   const res = await handleCheckout(post({ plan: 'pro', ciclo: 'anual' }), { env: { STRIPE_SECRET_KEY: 'sk_test_x' }, stripe: () => stripe })
   assert.equal(res.status, 503)
-  assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.unavailable })
+  assert.deepEqual(await res.json(), { error: CHECKOUT_MESSAGES.es.unavailable })
   assert.deepEqual(calls.create, [])
   assert.equal(errors.mock.callCount(), 1)
   assert.match(String(errors.mock.calls[0].arguments[1]), /price_123.*softrent_pro_anual.*also in eur \(currency_options\)/)

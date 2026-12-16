@@ -8,14 +8,19 @@
  * Antes de abrir Checkout se compara el precio encontrado con
  * src/content/planes.ts (monto, solo USD sin otras monedas, mensual o anual):
  * si no coincide, se responde 503 en vez de cobrar un monto o una moneda
- * distintos de los que muestra /precios.
+ * distintos de los que muestra /pricing.
+ *
+ * El navegador manda también su idioma (`locale`, es o en; sin él, es):
+ * Checkout se abre en ese idioma y vuelve a /payment-received o /pricing
+ * con el prefijo que corresponda (/en en inglés).
  *
  * Respuesta: 200 { url } con la URL de Checkout, o { error } con un mensaje
- * en español apto para mostrar (400 entrada inválida, 503 pago no
- * configurado, 502 Stripe falló).
+ * en el idioma del cliente apto para mostrar (400 entrada inválida, 503
+ * pago no configurado, 502 Stripe falló).
  */
 import type Stripe from 'stripe'
-import { CHECKOUT_CANCELLED_PARAM, CHECKOUT_CANCELLED_VALUE, PAYMENT_RECEIVED_PATH } from '../lib/checkout-routes.js'
+import type { Locale } from '../i18n/locale.js'
+import { checkoutCancelledPath, paymentReceivedPath } from '../lib/checkout-routes.js'
 import { isCiclo, isPaidPlanId, type Ciclo, type PaidPlanId } from '../lib/paid-plans.js'
 import { describePriceTerms, planPriceFor, priceMatchesPlan, type StripePriceTerms } from './billing.js'
 import { ConfigError, requireEnv, type Env } from './env.js'
@@ -28,27 +33,44 @@ export const BUSINESS_NAME_FIELD = 'nombrenegocio'
 export const BUSINESS_NAME_MAX_LENGTH = 100
 
 export const CHECKOUT_MESSAGES = {
-  invalidBody: 'Solicitud inválida: envíe el plan y el ciclo de pago.',
-  customPlan: 'El plan A la medida se cotiza con nosotros; no se paga en línea.',
-  invalidPlan: 'Plan no válido. Elija 1, 2 o 3 servicios.',
-  invalidCiclo: 'Ciclo de pago no válido. Elija mensual o anual.',
-  unavailable: 'El pago en línea no está disponible en este momento. Escríbanos y le ayudamos.',
-  stripeFailed: 'No pudimos abrir la página de pago. Intente de nuevo en unos minutos.',
-} as const
+  es: {
+    invalidBody: 'Solicitud inválida: envíe el plan y el ciclo de pago.',
+    customPlan: 'El plan A la medida se cotiza con nosotros; no se paga en línea.',
+    invalidPlan: 'Plan no válido. Elija 1, 2 o 3 servicios.',
+    invalidCiclo: 'Ciclo de pago no válido. Elija mensual o anual.',
+    unavailable: 'El pago en línea no está disponible en este momento. Escríbanos y le ayudamos.',
+    stripeFailed: 'No pudimos abrir la página de pago. Intente de nuevo en unos minutos.',
+  },
+  en: {
+    invalidBody: 'Invalid request: send the plan and the billing cycle.',
+    customPlan: 'The Custom plan is quoted with us; it can’t be paid online.',
+    invalidPlan: 'Invalid plan. Choose 1, 2 or 3 services.',
+    invalidCiclo: 'Invalid billing cycle. Choose monthly or annual.',
+    unavailable: 'Online payment isn’t available right now. Write to us and we’ll help you.',
+    stripeFailed: 'We couldn’t open the payment page. Please try again in a few minutes.',
+  },
+} as const satisfies Record<Locale, Record<string, string>>
 
-export type CheckoutInput = { plan: PaidPlanId; ciclo: Ciclo }
+/** Idioma del cliente; cualquier otro valor (o ninguno) es español. */
+export function checkoutLocale(value: unknown): Locale {
+  return value === 'en' ? 'en' : 'es'
+}
+
+export type CheckoutInput = { plan: PaidPlanId; ciclo: Ciclo; locale: Locale }
 
 export function parseCheckoutInput(
   body: unknown,
 ): { ok: true; value: CheckoutInput } | { ok: false; error: string } {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-    return { ok: false, error: CHECKOUT_MESSAGES.invalidBody }
+    return { ok: false, error: CHECKOUT_MESSAGES.es.invalidBody }
   }
-  const { plan, ciclo } = body as Record<string, unknown>
-  if (plan === 'medida') return { ok: false, error: CHECKOUT_MESSAGES.customPlan }
-  if (!isPaidPlanId(plan)) return { ok: false, error: CHECKOUT_MESSAGES.invalidPlan }
-  if (!isCiclo(ciclo)) return { ok: false, error: CHECKOUT_MESSAGES.invalidCiclo }
-  return { ok: true, value: { plan, ciclo } }
+  const { plan, ciclo, locale: rawLocale } = body as Record<string, unknown>
+  const locale = checkoutLocale(rawLocale)
+  const t = CHECKOUT_MESSAGES[locale]
+  if (plan === 'medida') return { ok: false, error: t.customPlan }
+  if (!isPaidPlanId(plan)) return { ok: false, error: t.invalidPlan }
+  if (!isCiclo(ciclo)) return { ok: false, error: t.invalidCiclo }
+  return { ok: true, value: { plan, ciclo, locale } }
 }
 
 /** Origen del sitio para las URLs de regreso: SITE_URL si existe, si no el de la petición. */
@@ -62,23 +84,36 @@ export function siteOrigin(request: Request, env: Env): string {
   }
 }
 
+/** Textos propios dentro de Checkout, en el idioma del cliente. */
+const SESSION_TEXT = {
+  es: {
+    submit: 'Le escribiremos por WhatsApp a este número para coordinar sus servicios.',
+    businessName: 'Nombre del negocio',
+  },
+  en: {
+    submit: 'We’ll message you on WhatsApp at this number to set up your services.',
+    businessName: 'Business name',
+  },
+} as const satisfies Record<Locale, Record<string, string>>
+
 export function buildCheckoutSessionParams(args: CheckoutInput & {
   priceId: string
   origin: string
 }): Stripe.Checkout.SessionCreateParams {
+  // Solo plan y ciclo: el webhook los lee de aquí (src/server/webhook.ts).
   const metadata = { plan: args.plan, ciclo: args.ciclo }
   return {
     mode: 'subscription',
-    // Solo tarjeta: la copy de /precios dice "con tarjeta" y /pago-recibido
+    // Solo tarjeta: la copy de /pricing dice "con tarjeta" y /payment-received
     // da el pago por hecho; un método diferido dejaría la sesión 'unpaid'.
     // Con la versión de API fijada por el SDK (stripe 23.x) el parámetro es
     // allowed_payment_method_types; payment_method_types ya no existe en Checkout.
     allowed_payment_method_types: ['card'],
     line_items: [{ price: args.priceId, quantity: 1 }],
-    success_url: `${args.origin}${PAYMENT_RECEIVED_PATH}?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${args.origin}/precios?${CHECKOUT_CANCELLED_PARAM}=${CHECKOUT_CANCELLED_VALUE}#planes`,
-    locale: 'es',
-    // /precios dice "Se cobra en dólares": sin Adaptive Pricing Checkout no
+    success_url: `${args.origin}${paymentReceivedPath(args.locale)}?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${args.origin}${checkoutCancelledPath(args.locale)}`,
+    locale: args.locale,
+    // /pricing dice "Se cobra en dólares": sin Adaptive Pricing Checkout no
     // ofrece pagar en la moneda local del cliente (por defecto sigue el
     // ajuste del Dashboard).
     adaptive_pricing: { enabled: false },
@@ -86,12 +121,12 @@ export function buildCheckoutSessionParams(args: CheckoutInput & {
     // dice para qué se usa.
     phone_number_collection: { enabled: true },
     custom_text: {
-      submit: { message: 'Le escribiremos por WhatsApp a este número para coordinar sus servicios.' },
+      submit: { message: SESSION_TEXT[args.locale].submit },
     },
     custom_fields: [
       {
         key: BUSINESS_NAME_FIELD,
-        label: { type: 'custom', custom: 'Nombre del negocio' },
+        label: { type: 'custom', custom: SESSION_TEXT[args.locale].businessName },
         type: 'text',
         // Va a la metadata de la suscripción (máx. 500) y al aviso de Discord.
         text: { maximum_length: BUSINESS_NAME_MAX_LENGTH },
@@ -124,10 +159,11 @@ export async function handleCheckout(request: Request, deps: CheckoutDeps): Prom
   try {
     body = await request.json()
   } catch {
-    return jsonError(400, CHECKOUT_MESSAGES.invalidBody)
+    return jsonError(400, CHECKOUT_MESSAGES.es.invalidBody)
   }
   const input = parseCheckoutInput(body)
   if (!input.ok) return jsonError(400, input.error)
+  const t = CHECKOUT_MESSAGES[input.value.locale]
 
   try {
     const stripe = deps.stripe(requireEnv(deps.env, 'STRIPE_SECRET_KEY'))
@@ -159,7 +195,7 @@ export async function handleCheckout(request: Request, deps: CheckoutDeps): Prom
   } catch (error) {
     console.error('[api/checkout]', error)
     return error instanceof ConfigError
-      ? jsonError(503, CHECKOUT_MESSAGES.unavailable)
-      : jsonError(502, CHECKOUT_MESSAGES.stripeFailed)
+      ? jsonError(503, t.unavailable)
+      : jsonError(502, t.stripeFailed)
   }
 }

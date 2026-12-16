@@ -1,7 +1,7 @@
 /*
  * Planes que se pagan en línea con Stripe y sus ciclos de cobro.
  *
- * Módulo puro y compartido: lo usan la página /precios (navegador) y
+ * Módulo puro y compartido: lo usan la página /pricing (navegador) y
  * src/server (funciones de api/ y scripts). Es el único dueño de estas
  * listas; src/server/billing.ts las importa de aquí. No debe importar nada
  * de src/server, para que ese código no llegue al bundle del navegador.

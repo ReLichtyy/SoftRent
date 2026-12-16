@@ -72,7 +72,7 @@ export type Flujo = {
 export const flujos: Flujo[] = [
   { id: 'fl1', nombre: 'Recordatorio de cita 24 h', estado: 'sano', detalle: '38 ejecuciones hoy', ultimaEjecucion: 'hace 4 minutos' },
   { id: 'fl2', nombre: 'Recordatorio de cita 2 h', estado: 'sano', detalle: '21 ejecuciones hoy', ultimaEjecucion: 'hace 12 minutos' },
-  { id: 'fl3', nombre: 'Aviso de cobro SINPE', estado: 'con-error', detalle: 'Fallo al leer un comprobante (imagen ilegible); quedó en revisión manual', ultimaEjecucion: 'hace 1 hora' },
+  { id: 'fl3', nombre: 'Aviso de cobro digital', estado: 'con-error', detalle: 'Fallo al leer un comprobante (imagen ilegible); quedó en revisión manual', ultimaEjecucion: 'hace 1 hora' },
   { id: 'fl4', nombre: 'Resumen semanal a dueños', estado: 'sano', detalle: 'Programado para lunes 7:00 a. m.', ultimaEjecucion: 'hace 2 días' },
 ]
 

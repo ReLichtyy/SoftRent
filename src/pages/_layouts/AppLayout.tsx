@@ -37,17 +37,17 @@ type NavItem = {
  * el resto vive en el panel "Más". */
 const primaryNav: NavItem[] = [
   { to: '/app', label: 'Inicio', icon: HouseSimple, end: true },
-  { to: '/app/bandeja', label: 'Bandeja', icon: ChatCircleDots },
-  { to: '/app/agenda', label: 'Agenda', icon: CalendarCheck },
+  { to: '/app/inbox', label: 'Bandeja', icon: ChatCircleDots },
+  { to: '/app/schedule', label: 'Agenda', icon: CalendarCheck },
 ]
 
 const moreNav: NavItem[] = [
-  { to: '/app/contactos', label: 'Contactos', icon: Users },
-  { to: '/app/cobros', label: 'Cobros', icon: Receipt },
-  { to: '/app/automatizaciones', label: 'Automatizaciones', icon: Lightning },
-  { to: '/app/asistente', label: 'Asistente', icon: Sparkle },
+  { to: '/app/contacts', label: 'Contactos', icon: Users },
+  { to: '/app/payments', label: 'Cobros', icon: Receipt },
+  { to: '/app/automations', label: 'Automatizaciones', icon: Lightning },
+  { to: '/app/assistant', label: 'Asistente', icon: Sparkle },
   { to: '/app/plan', label: 'Plan', icon: CrownSimple },
-  { to: '/app/ajustes', label: 'Ajustes', icon: GearSix },
+  { to: '/app/settings', label: 'Ajustes', icon: GearSix },
 ]
 
 const desktopNav = [...primaryNav, ...moreNav]

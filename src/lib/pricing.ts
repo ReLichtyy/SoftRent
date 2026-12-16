@@ -23,8 +23,10 @@ export function planPrice(plan: Plan, requested: Currency, annual: boolean, rate
   return { currency, monthly: Math.round(base * (annual ? 10 / 12 : 1)), yearly: Math.round(base * 10) }
 }
 
-export function pricingMoney(amount: number, currency: Currency) {
+/** Monto con su moneda. En español el colón usa punto de miles (₡64.900);
+ * en inglés, coma (₡64,900). */
+export function pricingMoney(amount: number, currency: Currency, locale: 'es' | 'en' = 'es') {
   return currency === 'USD'
     ? `US$${amount.toLocaleString('en-US')}`
-    : `₡${amount.toLocaleString('de-DE')}`
+    : `₡${amount.toLocaleString(locale === 'en' ? 'en-US' : 'de-DE')}`
 }

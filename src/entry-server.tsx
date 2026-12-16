@@ -13,11 +13,21 @@ import {
 import { routes } from './routes'
 import { renderHead, seoForPath } from './seo/site'
 
-export { PUBLIC_PAGES, SITE_URL, renderHead, seoForPath } from './seo/site'
+export {
+  NOT_FOUND,
+  PUBLIC_PAGES,
+  SITE_NAME,
+  SITE_URL,
+  LEGACY_REDIRECTS,
+  alternatesFor,
+  cardFile,
+  renderHead,
+  seoForPath,
+} from './seo/site'
 
 const handler = createStaticHandler(routes)
 
-export async function render(pathname: string): Promise<{ html: string; head: string }> {
+export async function render(pathname: string): Promise<{ html: string; head: string; lang: string }> {
   const request = new Request(`http://localhost${pathname}`)
   const context = await handler.query(request)
   if (context instanceof Response) {
@@ -35,5 +45,6 @@ export async function render(pathname: string): Promise<{ html: string; head: st
     </StrictMode>,
   )
   const html = await new Response(prelude).text()
-  return { html, head: renderHead(seoForPath(pathname)) }
+  const page = seoForPath(pathname)
+  return { html, head: renderHead(page), lang: page.locale }
 }

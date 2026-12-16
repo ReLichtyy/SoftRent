@@ -1,6 +1,6 @@
 # Stripe: paso a modo live
 
-Cobro en línea de /precios con Stripe Checkout y avisos a Discord.
+Cobro en línea de /pricing con Stripe Checkout y avisos a Discord.
 Código: `src/server/` (lógica), `api/` (Vercel Functions), `src/lib/checkout.ts`
 (navegador). Este archivo no lleva secretos: los valores van en Vercel y en
 `.env.local` (ignorado por git; plantilla en `.env.example`).
@@ -15,7 +15,7 @@ claves live; en **Preview** (y en `.env.local` para desarrollo) las de test.
 | `STRIPE_SECRET_KEY` | Clave secreta (`sk_live_...` en Production, `sk_test_...` en Preview) | `/api/checkout`, `/api/stripe-webhook` |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret del endpoint de webhook (`whsec_...`), uno por endpoint y modo | `/api/stripe-webhook` |
 | `DISCORD_WEBHOOK_URL` | Webhook del canal de Discord que recibe los avisos | `/api/stripe-webhook` |
-| `VITE_STRIPE_PORTAL_URL` | Enlace público al portal de clientes (paso 5) | Navegador (pie de página y `/pago-recibido`) |
+| `VITE_STRIPE_PORTAL_URL` | Enlace público al portal de clientes (paso 5) | Navegador (pie de página y `/payment-received`) |
 | `SITE_URL` | Opcional. Origen público para las URLs de regreso de Checkout (p. ej. `https://softrent.example`); sin ella se usa el de la petición | `/api/checkout` |
 
 - Las variables sin `VITE_` solo existen en el servidor y nunca llegan al bundle.
@@ -99,9 +99,9 @@ volver a desplegar. El portal de test tiene su propio enlace.
    `stripe listen --forward-to localhost:5174/api/stripe-webhook`
    y copiar el `whsec_...` que imprime a `STRIPE_WEBHOOK_SECRET` en
    `.env.local` (reiniciar `npm run dev`).
-4. Pagar un plan en `/precios` con la tarjeta de prueba `4242 4242 4242 4242`
+4. Pagar un plan en `/pricing` con la tarjeta de prueba `4242 4242 4242 4242`
    y ver el aviso en Discord. `stripe trigger` manda eventos sin el plan de
-   /precios en la metadata: el webhook los ignora (200, `handled:false`).
+   /pricing en la metadata: el webhook los ignora (200, `handled:false`).
 
 ## Pendiente
 

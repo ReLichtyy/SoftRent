@@ -69,7 +69,7 @@ export const conversaciones: Conversacion[] = [
     telefono: '+506 8456 2278',
     estado: 'cerrada',
     mensajes: [
-      { autor: 'cliente', texto: 'Ya le mandé el SINPE de la cita quincenal.', hora: '17:30' },
+      { autor: 'cliente', texto: 'Ya realicé el pago de la cita quincenal.', hora: '17:30' },
       { autor: 'bot', texto: 'Recibido, don Esteban. Su cita quedó pagada. ¡Nos vemos el viernes!', hora: '17:31' },
     ],
   },
@@ -158,7 +158,7 @@ export const automatizaciones: Automatizacion[] = [
   {
     id: 'm2',
     nombre: 'Aviso de cobro',
-    descripcion: 'Avisa al vencer, a los 3 y a los 7 días, con las instrucciones de SINPE.',
+    descripcion: 'Avisa al vencer, a los 3 y a los 7 días, con el enlace de pago.',
     activa: true,
     horasAhorradas: 1.2,
     ejecucionesMes: 14,
@@ -200,8 +200,8 @@ export const baseConocimiento: EntradaConocimiento[] = [
   },
   {
     id: 'k3',
-    pregunta: '¿Aceptan SINPE Móvil?',
-    respuesta: 'Sí, al confirmar la cita le enviamos las instrucciones de SINPE.',
+    pregunta: '¿Aceptan pagos en línea con tarjeta?',
+    respuesta: 'Sí, al confirmar la cita le enviamos el enlace de pago seguro.',
   },
   {
     id: 'k4',

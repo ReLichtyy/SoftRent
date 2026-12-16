@@ -21,7 +21,7 @@ export function lookupKey(plan: PaidPlanId, ciclo: Ciclo): string {
 }
 
 /**
- * Inverso de lookupKey: el plan y el ciclo de un precio de /precios, o null
+ * Inverso de lookupKey: el plan y el ciclo de un precio de /pricing, o null
  * si la lookup key no es de uno de los 6 precios (otro producto de la cuenta).
  */
 export function parseLookupKey(key: string | null | undefined): { plan: PaidPlanId; ciclo: Ciclo } | null {
@@ -56,7 +56,7 @@ export type PlanPrice = {
  *
  * Stripe cobra en centavos enteros y planPrice redondea a dólares enteros,
  * así que un precioUsd con centavos (78.5) se cobraría distinto de lo que
- * muestra /precios: se rechaza en vez de redondear en silencio.
+ * muestra /pricing: se rechaza en vez de redondear en silencio.
  * Los errores son ConfigError: /api/checkout responde 503 (pago no configurado).
  */
 export function planPriceFor(
@@ -113,7 +113,7 @@ function nonUsdCurrencyOptions(price: StripePriceTerms): string[] {
  * true si el precio de Stripe cobra lo que dice src/content/planes.ts:
  * mismo monto en centavos, solo en USD, cada 1 mes o 1 año. Un precio con
  * otras monedas en currency_options no coincide: Checkout le cobraría al
- * cliente en su moneda local en vez de los dólares que muestra /precios.
+ * cliente en su moneda local en vez de los dólares que muestra /pricing.
  * No compara el producto: en modo live los precios se crean en el
  * Dashboard, con ids de producto generados por Stripe
  * (scripts/stripe-setup.ts sí lo compara).

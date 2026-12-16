@@ -26,13 +26,13 @@ export const areas: Record<SolucionArea, string> = {
 
 /** Categorías de cada área, en el orden en que se muestran. */
 export const categorias: { id: SolucionCategoria; area: SolucionArea; titulo: string }[] = [
-  { id: 'agenda', area: 'clientes', titulo: 'Agenda' },
-  { id: 'chat-y-web', area: 'clientes', titulo: 'Chat y web' },
-  { id: 'cobros-y-caja', area: 'administracion', titulo: 'Cobros y caja' },
-  { id: 'inventario-y-precios', area: 'administracion', titulo: 'Inventario y precios' },
-  { id: 'dia-a-dia', area: 'administracion', titulo: 'Día a día' },
-  { id: 'clientes-nuevos', area: 'ventas', titulo: 'Clientes nuevos' },
-  { id: 'clientes-que-vuelven', area: 'ventas', titulo: 'Clientes que vuelven' },
+  { id: 'scheduling', area: 'clientes', titulo: 'Agenda' },
+  { id: 'chat-and-web', area: 'clientes', titulo: 'Chat y web' },
+  { id: 'payments-and-cash', area: 'administracion', titulo: 'Cobros y caja' },
+  { id: 'inventory-and-pricing', area: 'administracion', titulo: 'Inventario y precios' },
+  { id: 'day-to-day', area: 'administracion', titulo: 'Día a día' },
+  { id: 'new-customers', area: 'ventas', titulo: 'Clientes nuevos' },
+  { id: 'repeat-customers', area: 'ventas', titulo: 'Clientes que vuelven' },
 ]
 
 /** Filtro por sistema, en el orden en que se muestra. */
@@ -54,9 +54,9 @@ export const tipos: Record<SolucionTipo, string> = {
 export const soluciones: Solucion[] = [
   /* Con tus clientes */
   {
-    id: 'mensajes-fuera-de-horario',
+    id: 'after-hours-messages',
     area: 'clientes',
-    categoria: 'agenda',
+    categoria: 'scheduling',
     tipo: 'pregunta',
     nichos: ['reservas', 'chatbot'],
     aplica: 'Para negocios con citas',
@@ -89,9 +89,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Agenda de mañana',
   },
   {
-    id: 'llamadas-sin-contestar',
+    id: 'missed-calls',
     area: 'clientes',
-    categoria: 'agenda',
+    categoria: 'scheduling',
     tipo: 'automatico',
     nichos: ['reservas', 'servicios'],
     aplica: 'Para negocios que reciben llamadas',
@@ -126,9 +126,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Llamada atendida',
   },
   {
-    id: 'recordatorios-sin-salida',
+    id: 'unsent-reminders',
     area: 'clientes',
-    categoria: 'agenda',
+    categoria: 'scheduling',
     tipo: 'pregunta',
     nichos: ['reservas', 'chatbot'],
     aplica: 'Para negocios con reservas',
@@ -159,21 +159,21 @@ export const soluciones: Solucion[] = [
     titulo: 'Cambio de cita',
   },
   {
-    id: 'pedidos-por-chat',
+    id: 'chat-orders',
     area: 'clientes',
-    categoria: 'chat-y-web',
+    categoria: 'chat-and-web',
     tipo: 'instruccion',
     nichos: ['supermercados', 'pedidos', 'chatbot'],
     aplica: 'Para comercios con ventas por chat',
     dolor: 'Los pedidos llegan por chat y alguien tiene que anotarlos, sumarlos y cobrarlos.',
     ejemplo:
-      'Doña Marta escribe al minisúper como siempre: dos leches, un arroz y «el café de siempre». La IA sabe cuál es, suma el total y le manda los datos del SINPE.',
+      'Doña Marta escribe al minisúper como siempre: dos leches, un arroz y «el café de siempre». La IA sabe cuál es, suma el total y le manda el enlace de pago.',
     friccion: ['Leer el mensaje', 'Anotar y sumar', 'Mandar el monto'],
     conversacion: [
       {
         pregunta: 'Quiero 2 leches, un arroz y el café de siempre, para recoger a las 5.',
         contestacion:
-          'Tu pedido queda apartado para las 5:00 p. m. Total: ₡6.850. Te envío los datos del SINPE.',
+          'Tu pedido queda apartado para las 5:00 p. m. Total: ₡6.850. Te envío el enlace de pago.',
         pieza: {
           tipo: 'ticket',
           filas: [
@@ -195,9 +195,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Pedido',
   },
   {
-    id: 'chatbot-limitado',
+    id: 'limited-chatbot',
     area: 'clientes',
-    categoria: 'chat-y-web',
+    categoria: 'chat-and-web',
     tipo: 'instruccion',
     nichos: ['chatbot', 'reservas', 'pedidos'],
     aplica: 'Para negocios que ya tienen un chatbot',
@@ -208,12 +208,12 @@ export const soluciones: Solucion[] = [
     conversacion: [
       {
         pregunta: 'Quiero pasar mi cita al viernes y pagar de una vez.',
-        contestacion: 'Listo: viernes a las 3:00 p. m. Te envío los datos para el SINPE.',
+        contestacion: 'Listo: viernes a las 3:00 p. m. Te envío el enlace de pago.',
         pieza: {
           tipo: 'cobro',
           concepto: 'Cita del viernes, 3:00 p. m.',
           monto: '₡10.000',
-          detalle: 'Pago por SINPE Móvil',
+          detalle: 'Enlace de pago con tarjeta',
         },
       },
     ],
@@ -226,9 +226,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Cobro enviado',
   },
   {
-    id: 'agente-web',
+    id: 'web-agent',
     area: 'clientes',
-    categoria: 'chat-y-web',
+    categoria: 'chat-and-web',
     tipo: 'pregunta',
     nichos: ['chatbot', 'servicios'],
     aplica: 'Para negocios con página web',
@@ -265,9 +265,9 @@ export const soluciones: Solucion[] = [
 
   /* En tu operación */
   {
-    id: 'correo-desordenado',
+    id: 'messy-inbox',
     area: 'administracion',
-    categoria: 'dia-a-dia',
+    categoria: 'day-to-day',
     tipo: 'automatico',
     nichos: ['servicios', 'pedidos'],
     aplica: 'Para negocios que viven en el correo',
@@ -302,9 +302,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Bandeja de entrada',
   },
   {
-    id: 'cobros-atrasados',
+    id: 'late-payments',
     area: 'administracion',
-    categoria: 'cobros-y-caja',
+    categoria: 'payments-and-cash',
     tipo: 'automatico',
     nichos: ['servicios', 'pedidos'],
     aplica: 'Para negocios que facturan a crédito',
@@ -338,9 +338,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Seguimiento de cobro',
   },
   {
-    id: 'herramientas-sueltas',
+    id: 'disconnected-tools',
     area: 'administracion',
-    categoria: 'cobros-y-caja',
+    categoria: 'payments-and-cash',
     tipo: 'instruccion',
     nichos: ['supermercados', 'pedidos', 'servicios'],
     aplica: 'Para negocios con citas o ventas',
@@ -401,27 +401,27 @@ export const soluciones: Solucion[] = [
     titulo: 'Conectado con lo que ya usas',
   },
   {
-    id: 'cierre-de-caja',
+    id: 'cash-closing',
     area: 'administracion',
-    categoria: 'cobros-y-caja',
+    categoria: 'payments-and-cash',
     tipo: 'instruccion',
     nichos: ['supermercados', 'pedidos'],
     aplica: 'Para comercios con caja',
-    dolor: 'Cerrar la caja es sumar tiquetes y cuadrar cada SINPE contra el efectivo.',
+    dolor: 'Cerrar la caja es sumar tiquetes y cuadrar cada transferencia contra el efectivo.',
     ejemplo:
       'A las 8:00 p. m., doña Marta escribe desde el celular «cierra la caja». Antes de apagar las luces del minisúper ya tiene el resumen del día en su WhatsApp.',
-    friccion: ['Contar el efectivo', 'Revisar cada SINPE', 'Pasar todo a la hoja'],
+    friccion: ['Contar el efectivo', 'Revisar cada transferencia', 'Pasar todo a la hoja'],
     conversacion: [
       {
         pregunta: 'Cierra la caja de hoy y mándame el resumen.',
         contestacion:
-          'Caja cerrada. Todo cuadra: el efectivo y los SINPE coinciden con las ventas.',
+          'Caja cerrada. Todo cuadra: el efectivo, las tarjetas y las transferencias coinciden con las ventas.',
         pieza: {
           tipo: 'proceso',
           pasos: [
             'Sumó las ventas del día',
-            'Cruzó cada SINPE con su venta',
-            'Separó efectivo, tarjeta y SINPE',
+            'Cruzó cada pago digital con su venta',
+            'Separó efectivo, tarjeta y transferencias',
             'Te envió el resumen por WhatsApp',
           ],
         },
@@ -437,9 +437,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Cierre de caja',
   },
   {
-    id: 'inventario-tarde',
+    id: 'late-inventory',
     area: 'administracion',
-    categoria: 'inventario-y-precios',
+    categoria: 'inventory-and-pricing',
     tipo: 'pregunta',
     nichos: ['supermercados', 'pedidos'],
     aplica: 'Para comercios con inventario',
@@ -491,9 +491,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Inventario y ventas de hoy',
   },
   {
-    id: 'reportes-sin-conclusion',
+    id: 'reports-without-answers',
     area: 'administracion',
-    categoria: 'dia-a-dia',
+    categoria: 'day-to-day',
     tipo: 'pregunta',
     nichos: ['supermercados', 'reservas', 'pedidos', 'servicios'],
     aplica: 'Para cualquier negocio con ventas',
@@ -527,9 +527,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Ingresos del mes por servicio',
   },
   {
-    id: 'precios-uno-por-uno',
+    id: 'one-by-one-pricing',
     area: 'administracion',
-    categoria: 'inventario-y-precios',
+    categoria: 'inventory-and-pricing',
     tipo: 'instruccion',
     nichos: ['supermercados', 'pedidos'],
     aplica: 'Para comercios con lista de precios',
@@ -562,9 +562,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Lista de precios',
   },
   {
-    id: 'cerrar-un-dia',
+    id: 'closing-a-day',
     area: 'administracion',
-    categoria: 'dia-a-dia',
+    categoria: 'day-to-day',
     tipo: 'instruccion',
     nichos: ['reservas', 'servicios'],
     aplica: 'Para negocios con agenda',
@@ -597,9 +597,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Agenda',
   },
   {
-    id: 'atado-a-la-computadora',
+    id: 'tied-to-the-computer',
     area: 'administracion',
-    categoria: 'dia-a-dia',
+    categoria: 'day-to-day',
     tipo: 'pregunta',
     nichos: ['supermercados', 'reservas', 'pedidos', 'servicios'],
     aplica: 'Para dueños que no están en el negocio',
@@ -611,13 +611,13 @@ export const soluciones: Solucion[] = [
       {
         pregunta: '¿Cómo va el día?',
         contestacion:
-          'Cuatro citas hoy y una por confirmar. Ya entraron dos pagos por SINPE.',
+          'Cuatro citas hoy y una por confirmar. Ya entraron dos pagos digitales.',
         pieza: {
           tipo: 'resumen',
           filas: [
             { etiqueta: 'Citas', valor: '4' },
             { etiqueta: 'Por confirmar', valor: '1' },
-            { etiqueta: 'Pagos SINPE', valor: '2' },
+            { etiqueta: 'Pagos recibidos', valor: '2' },
           ],
         },
       },
@@ -633,9 +633,9 @@ export const soluciones: Solucion[] = [
 
   /* Para vender más */
   {
-    id: 'respuesta-lenta',
+    id: 'slow-response',
     area: 'ventas',
-    categoria: 'clientes-nuevos',
+    categoria: 'new-customers',
     tipo: 'automatico',
     nichos: ['servicios', 'reservas'],
     aplica: 'Para negocios que reciben formularios o anuncios',
@@ -670,9 +670,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Nuevo interesado',
   },
   {
-    id: 'clientes-que-no-vuelven',
+    id: 'customers-who-dont-return',
     area: 'ventas',
-    categoria: 'clientes-que-vuelven',
+    categoria: 'repeat-customers',
     tipo: 'pregunta',
     nichos: ['reservas', 'servicios'],
     aplica: 'Para negocios con clientes recurrentes',
@@ -705,9 +705,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Clientes sin volver',
   },
   {
-    id: 'contactos-dormidos',
+    id: 'dormant-contacts',
     area: 'ventas',
-    categoria: 'clientes-que-vuelven',
+    categoria: 'repeat-customers',
     tipo: 'automatico',
     nichos: ['servicios', 'reservas'],
     aplica: 'Para negocios con contactos sin cerrar',
@@ -741,9 +741,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Respuestas de hoy',
   },
   {
-    id: 'promociones-a-mano',
+    id: 'manual-promotions',
     area: 'ventas',
-    categoria: 'clientes-que-vuelven',
+    categoria: 'repeat-customers',
     tipo: 'instruccion',
     nichos: ['supermercados', 'reservas', 'pedidos'],
     aplica: 'Para negocios con clientes frecuentes',
@@ -776,9 +776,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Promoción',
   },
   {
-    id: 'contenido-sin-tiempo',
+    id: 'no-time-for-content',
     area: 'ventas',
-    categoria: 'clientes-nuevos',
+    categoria: 'new-customers',
     tipo: 'automatico',
     nichos: ['servicios', 'reservas'],
     aplica: 'Para negocios que graban videos o en vivo',
@@ -813,9 +813,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Contenido listo',
   },
   {
-    id: 'prospeccion-en-frio',
+    id: 'cold-prospecting',
     area: 'ventas',
-    categoria: 'clientes-nuevos',
+    categoria: 'new-customers',
     tipo: 'instruccion',
     nichos: ['servicios'],
     aplica: 'Para negocios que venden a otras empresas',
@@ -849,9 +849,9 @@ export const soluciones: Solucion[] = [
     titulo: 'Campaña de prospección',
   },
   {
-    id: 'ventas-dispersas',
+    id: 'scattered-sales',
     area: 'ventas',
-    categoria: 'clientes-nuevos',
+    categoria: 'new-customers',
     tipo: 'automatico',
     nichos: ['servicios'],
     aplica: 'Para equipos de venta',
@@ -905,3 +905,4 @@ export const numeroCategoria = new Map(categorias.map((c, i) => [c.id, i + 1]))
 
 /** Número de cada solución en ese orden (01 a N). */
 export const numeroSolucion = new Map(solucionesOrdenadas.map((s, i) => [s.id, i + 1]))
+

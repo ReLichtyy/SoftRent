@@ -125,7 +125,7 @@ export function GalleryLightbox() {
                 : 'bg-surface-sunken hover:bg-ink/5 border border-ink/10 text-ink dark:border-white/10'
             }`}
           >
-            WhatsApp & SINPE (12)
+            WhatsApp & Pagos (12)
           </button>
           <button
             type="button"
@@ -305,7 +305,7 @@ export function GalleryLightbox() {
                     <ArrowSquareOut className="h-3.5 w-3.5" />
                   </a>
                   <a
-                    href="/comenzar"
+                    href="/get-started"
                     className="rounded-full bg-brand px-5 py-2 text-xs font-semibold text-white shadow-md hover:bg-brand-hover"
                   >
                     Implementar en mi Local

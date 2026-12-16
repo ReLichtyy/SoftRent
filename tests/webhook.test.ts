@@ -494,7 +494,7 @@ test('Discord: a well-formed event id goes in inline code; anything else is esca
   assert.equal(lastLine('cs_1'), '-# Evento cs\\_1')
 })
 
-test('handler: events whose metadata.plan is not a /precios plan are ignored with a warning', async (t) => {
+test('handler: events whose metadata.plan is not a /pricing plan are ignored with a warning', async (t) => {
   const warnings = t.mock.method(console, 'warn', () => {})
   const { fetchImpl, sent } = fakeFetch()
 
@@ -671,7 +671,7 @@ test('handler: Stripe failure reading the subscription of a failed invoice is 50
   assert.equal(errors.mock.callCount(), 1)
 })
 
-test('a price lookup key that is not a /precios price is ignored even if the metadata says a paid plan', async (t) => {
+test('a price lookup key that is not a /pricing price is ignored even if the metadata says a paid plan', async (t) => {
   const warnings = t.mock.method(console, 'warn', () => {})
   const foreignSub = {
     ...subscriptionDeleted,

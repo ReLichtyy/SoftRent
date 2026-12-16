@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink } from '../../i18n/Link'
 import { ArrowRight } from '@phosphor-icons/react'
 import { cn } from '../../lib/cn'
 

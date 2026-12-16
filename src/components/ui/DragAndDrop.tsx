@@ -7,6 +7,7 @@ import {
   UploadSimple,
 } from '@phosphor-icons/react'
 import { bytes } from '../../lib/format'
+import { useLocale } from '../../i18n/useLocale'
 import { cn } from '../../lib/cn'
 
 export type ArchivoContexto = {
@@ -72,9 +73,12 @@ export function DragAndDrop({
   maxArchivos = 5,
   maxBytes = 10 * 1024 * 1024,
   compacto = false,
-  textoBoton = 'Agregar archivo',
+  textoBoton,
   className,
 }: DragAndDropProps) {
+  const en = useLocale() === 'en'
+  textoBoton ??= en ? 'Add file' : 'Agregar archivo'
+  const subir = en ? 'Upload business context files' : 'Subir archivos de contexto del negocio'
   const inputRef = useRef<HTMLInputElement>(null)
   const [arrastrando, setArrastrando] = useState(false)
   const [error, setError] = useState('')
@@ -87,11 +91,11 @@ export function DragAndDrop({
     const fallos: string[] = []
     for (const file of Array.from(lista)) {
       if (!esValido(file.name)) {
-        fallos.push(`"${file.name}" no es un tipo permitido`)
+        fallos.push(en ? `"${file.name}" is not an allowed file type` : `"${file.name}" no es un tipo permitido`)
         continue
       }
       if (file.size > maxBytes) {
-        fallos.push(`"${file.name}" pesa más de ${bytes(maxBytes)}`)
+        fallos.push(en ? `"${file.name}" is larger than ${bytes(maxBytes)}` : `"${file.name}" pesa más de ${bytes(maxBytes)}`)
         continue
       }
       buenos.push({
@@ -103,7 +107,9 @@ export function DragAndDrop({
     }
     if (buenos.length > restantes) {
       fallos.push(
-        `Puede subir hasta ${maxArchivos} archivos; le quedan ${Math.max(restantes, 0)} espacios`,
+        en
+          ? `You can upload up to ${maxArchivos} files; ${Math.max(restantes, 0)} slots left`
+          : `Puede subir hasta ${maxArchivos} archivos; le quedan ${Math.max(restantes, 0)} espacios`,
       )
     }
     setError(fallos.join('. '))
@@ -148,7 +154,7 @@ export function DragAndDrop({
             multiple
             onChange={alElegir}
             className="sr-only"
-            aria-label="Subir archivos de contexto del negocio"
+            aria-label={subir}
           />
         </div>
       ) : (
@@ -176,11 +182,12 @@ export function DragAndDrop({
           weight="bold"
         />
         <p className="mt-2 text-sm text-ink">
-          Arrastre aquí su menú, catálogo o lista de precios
+          {en ? 'Drag your menu, catalog or price list here' : 'Arrastre aquí su menú, catálogo o lista de precios'}
         </p>
         <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-          PDF, imagen u hoja de cálculo. Hasta {maxArchivos} archivos de{' '}
-          {bytes(maxBytes)} cada uno.
+          {en
+            ? `PDF, image or spreadsheet. Up to ${maxArchivos} files of ${bytes(maxBytes)} each.`
+            : `PDF, imagen u hoja de cálculo. Hasta ${maxArchivos} archivos de ${bytes(maxBytes)} cada uno.`}
         </p>
         <button
           type="button"
@@ -188,7 +195,7 @@ export function DragAndDrop({
           disabled={restantes <= 0}
           className="mt-3 inline-flex h-9 items-center rounded-sm border border-border bg-surface px-4 text-sm font-medium text-ink outline-none transition-[color,background-color,border-color,transform] duration-200 ease-[var(--ease-out)] hover:bg-surface-sunken active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] disabled:pointer-events-none disabled:opacity-45"
         >
-          Elegir archivo
+          {en ? 'Choose file' : 'Elegir archivo'}
         </button>
         <input
           ref={inputRef}
@@ -198,7 +205,7 @@ export function DragAndDrop({
           multiple
           onChange={alElegir}
           className="sr-only"
-          aria-label="Subir archivos de contexto del negocio"
+          aria-label={subir}
         />
       </div>
       )}
@@ -230,7 +237,7 @@ export function DragAndDrop({
                 <button
                   type="button"
                   onClick={() => onQuitar(archivo.id)}
-                  aria-label={`Eliminar ${archivo.nombre}`}
+                  aria-label={en ? `Remove ${archivo.nombre}` : `Eliminar ${archivo.nombre}`}
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-ink-muted outline-none transition-colors hover:bg-danger-soft hover:text-danger focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   <TrashSimple className="h-4 w-4" aria-hidden="true" />

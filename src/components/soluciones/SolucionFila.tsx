@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { tipos } from '../../content/soluciones'
+import { tipos as tiposEs } from '../../content/soluciones'
+import { tipos as tiposEn } from '../../content/en/soluciones'
+import { useT } from '../../i18n/useLocale'
 import type { Solucion } from '../../content/types'
 import { ArtefactoSolucion } from './ArtefactoSolucion'
 import { FlechaSolucion } from './FlechaSolucion'
@@ -14,6 +16,7 @@ gsap.registerPlugin(ScrollTrigger)
  * artefacto aparece con sus barras y pasos; el texto nunca se oculta.
  * Estática con movimiento reducido. */
 export function SolucionFila({ item, imagen }: { item: Solucion; imagen?: { src: string; sm: string } }) {
+  const tipos = useT({ es: tiposEs, en: tiposEn })
   const fila = useRef<HTMLElement>(null)
 
   useEffect(() => {

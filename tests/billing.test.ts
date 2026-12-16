@@ -10,7 +10,7 @@ test('lookup keys: parseLookupKey is the inverse of lookupKey for every paid pla
   }
 })
 
-test('lookup keys: anything else is not a /precios price', () => {
+test('lookup keys: anything else is not a /pricing price', () => {
   for (const key of [null, undefined, '', 'softrent_medida_mensual', 'softrent_pro', 'softrent_pro_semanal', 'otro_pro_mensual', 'softrent_pro_mensual_v2', 'SOFTRENT_PRO_MENSUAL']) {
     assert.equal(parseLookupKey(key), null, String(key))
   }
@@ -47,7 +47,7 @@ test('priceMatchesPlan: a price that also charges in another currency does not m
   assert.equal(priceMatchesPlan(price(), p), true)
   // Expanded, Stripe lists the default currency too.
   assert.equal(priceMatchesPlan(price({ usd: option(p.unitAmountCents) }), p), true)
-  // Checkout would charge a customer in their local currency, not the USD that /precios shows.
+  // Checkout would charge a customer in their local currency, not the USD that /pricing shows.
   assert.equal(priceMatchesPlan(price({ usd: option(p.unitAmountCents), eur: option(240000) }), p), false)
   assert.equal(priceMatchesPlan(price({ crc: option(130000000) }), p), false)
   assert.equal(

@@ -14,10 +14,42 @@ import {
 } from '@phosphor-icons/react'
 import type { Solucion, SolucionPieza } from '../../content/types'
 import { cn } from '../../lib/cn'
+import { useT } from '../../i18n/useLocale'
+
+const textos = {
+  es: {
+    panel: 'Panel de SoftRent',
+    cliente: 'Tu cliente',
+    tu: 'Tú',
+    ia: 'IA de SoftRent',
+    producto: 'Producto',
+    enStock: 'En stock',
+    minimo: 'Mínimo',
+    ocupado: 'Ocupado',
+    libre: 'Libre',
+    datosEnviados: 'Datos enviados',
+    hizo: 'Lo que hizo el sistema',
+    total: 'Total',
+  },
+  en: {
+    panel: 'SoftRent dashboard',
+    cliente: 'Your customer',
+    tu: 'You',
+    ia: 'SoftRent AI',
+    producto: 'Product',
+    enStock: 'In stock',
+    minimo: 'Minimum',
+    ocupado: 'Taken',
+    libre: 'Free',
+    datosEnviados: 'Details sent',
+    hizo: 'What the system did',
+    total: 'Total',
+  },
+}
 
 const canales = {
   whatsapp: { icono: ChatCircleDots, etiqueta: 'WhatsApp' },
-  panel: { icono: Desktop, etiqueta: 'Panel de SoftRent' },
+  panel: { icono: Desktop, etiqueta: null },
 } as const
 
 const iconosNodo: Record<'factura' | 'contabilidad' | 'web', Icon> = {
@@ -32,8 +64,9 @@ const iconosNodo: Record<'factura' | 'contabilidad' | 'web', Icon> = {
  * [data-barra] crece desde la izquierda, [data-nodo] y [data-check]
  * entran en secuencia. */
 export function ArtefactoSolucion({ item }: { item: Solucion }) {
+  const t = useT(textos)
   const canal = canales[item.canal]
-  const habla = item.area === 'clientes' ? 'Tu cliente' : 'Tú'
+  const habla = item.area === 'clientes' ? t.cliente : t.tu
   const solo = item.tipo === 'automatico'
 
   return (
@@ -52,7 +85,7 @@ export function ArtefactoSolucion({ item }: { item: Solucion }) {
         <figcaption className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
           <span className="flex items-center gap-2 text-xs font-medium text-ink-muted">
             <canal.icono className="h-4 w-4" aria-hidden="true" />
-            {canal.etiqueta}
+            {canal.etiqueta ?? t.panel}
           </span>
           <span className="truncate text-xs text-ink-subtle">{item.titulo}</span>
         </figcaption>
@@ -78,7 +111,7 @@ export function ArtefactoSolucion({ item }: { item: Solucion }) {
               <div className="w-fit max-w-[90%]">
                 <div className="mb-1 flex items-center gap-1 text-[11px] text-ink-subtle">
                   <Sparkle className="h-3 w-3" weight="fill" aria-hidden="true" />
-                  IA de SoftRent
+                  {t.ia}
                 </div>
                 <div className="rounded-sm rounded-bl-xs bg-surface-sunken px-3 py-2 text-sm leading-relaxed text-ink">
                   {intercambio.contestacion}
@@ -105,6 +138,7 @@ const rotulo = 'text-[11px] font-medium uppercase tracking-[0.12em] text-ink-sub
 
 /** Pieza visual según su tipo. */
 function Pieza({ pieza }: { pieza: SolucionPieza }) {
+  const t = useT(textos)
   switch (pieza.tipo) {
     case 'barras':
       return (
@@ -173,9 +207,9 @@ function Pieza({ pieza }: { pieza: SolucionPieza }) {
         <div className="space-y-3">
           <div className="rounded-sm border border-border">
             <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 border-b border-border px-4 py-2 text-[11px] text-ink-subtle">
-              <span>Producto</span>
-              <span className="text-end">En stock</span>
-              <span className="text-end">Mínimo</span>
+              <span>{t.producto}</span>
+              <span className="text-end">{t.enStock}</span>
+              <span className="text-end">{t.minimo}</span>
             </div>
             <ul className="space-y-3 p-4">
               {pieza.filas.map((f) => {
@@ -309,7 +343,7 @@ function Pieza({ pieza }: { pieza: SolucionPieza }) {
                       'border border-dashed border-border-strong/50 text-ink-subtle line-through decoration-ink-subtle/60',
                   )}
                 >
-                  {s.etiqueta ?? (s.estado === 'ocupado' ? 'Ocupado' : 'Libre')}
+                  {s.etiqueta ?? (s.estado === 'ocupado' ? t.ocupado : t.libre)}
                 </span>
               </li>
             ))}
@@ -326,7 +360,7 @@ function Pieza({ pieza }: { pieza: SolucionPieza }) {
           </div>
           <div className="flex items-center justify-between border-t border-dashed border-border-strong/50 px-4 py-2.5 text-xs text-ink-muted">
             {pieza.detalle}
-            <span className="font-medium text-success">Datos enviados</span>
+            <span className="font-medium text-success">{t.datosEnviados}</span>
           </div>
         </div>
       )
@@ -334,7 +368,7 @@ function Pieza({ pieza }: { pieza: SolucionPieza }) {
     case 'proceso':
       return (
         <div className="rounded-sm border border-border p-4">
-          <div className={rotulo}>Lo que hizo el sistema</div>
+          <div className={rotulo}>{t.hizo}</div>
           <ol className="mt-3">
             {pieza.pasos.map((paso, i) => (
               <li key={paso} data-check className="relative flex gap-3 pb-3 last:pb-0">
@@ -369,7 +403,7 @@ function Pieza({ pieza }: { pieza: SolucionPieza }) {
           <div className="flex items-end justify-between border-t border-border-strong/50 px-4 py-3">
             <span className="text-xs text-ink-muted">{pieza.nota}</span>
             <span className="text-end">
-              <span className="block text-[11px] text-ink-subtle">Total</span>
+              <span className="block text-[11px] text-ink-subtle">{t.total}</span>
               <span className="text-2xl font-semibold tracking-tight tabular-nums text-ink">{pieza.total}</span>
             </span>
           </div>

@@ -96,10 +96,10 @@ export function AppInicio() {
           Cada ítem anterior tiene su pantalla para resolverlo en dos toques.
         </p>
         <div className="flex shrink-0 flex-wrap gap-3">
-          <LinkButton to="/app/agenda" variant="secondary" size="sm">
+          <LinkButton to="/app/schedule" variant="secondary" size="sm">
             Ir a la agenda
           </LinkButton>
-          <LinkButton to="/app/bandeja" size="sm">
+          <LinkButton to="/app/inbox" size="sm">
             Ir a la bandeja
           </LinkButton>
         </div>

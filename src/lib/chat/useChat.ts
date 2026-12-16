@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  activarSubmodulo,
-  bienvenida,
-  responder,
-  type AccionChat,
-} from '../../lib/chat/engine'
+import * as motorEs from './engine'
+import * as motorEn from './engine.en'
+import type { AccionChat } from './engine'
+import type { Locale } from '../../i18n/locale'
 import type { DemoId } from '../../content/types'
 import { track } from '../analytics'
 
@@ -16,8 +14,30 @@ export type MensajeChat = {
 
 export type EstadoChat = 'cerrado' | 'abierto' | 'escribiendo' | 'lead' | 'enviado'
 
-const HUMANO = 'Hablar con alguien'
-const DEMOS = 'Ver demos'
+/* Respuestas rápidas y textos propios del chat en cada idioma. El motor
+ * (engine.ts / engine.en.ts) da el resto de las respuestas. */
+const TEXTOS = {
+  es: {
+    HUMANO: 'Hablar con alguien',
+    DEMOS: 'Ver demos',
+    persona:
+      'Con gusto. Le dejo el formulario para que una persona de SoftRent le escriba; fuera de horario le respondemos al día hábil siguiente.',
+    demos:
+      'La demo de Citas está en vivo: sus clientes eligen horario, confirman y reciben recordatorios por WhatsApp. La encuentra en la página de Demos, o le cuento de ella aquí mismo.',
+    rapidas: ['Cuénteme de Citas', '¿Cuánto cuesta?'],
+    acepta: /(si|dale|cuenteme| cuentame|claro|ok)/,
+  },
+  en: {
+    HUMANO: motorEn.RESPUESTAS.humano,
+    DEMOS: motorEn.RESPUESTAS.demos,
+    persona:
+      'Of course. Here’s the form so a person from SoftRent can write to you; outside business hours we reply on the next business day.',
+    demos:
+      'The Appointments demo is live: your customers pick a time, confirm and get WhatsApp reminders. You’ll find it on the Demos page, or I can tell you about it right here.',
+    rapidas: [motorEn.RESPUESTAS.cuentemeCitas, motorEn.RESPUESTAS.precio],
+    acepta: /(yes|yeah|sure|tell me|ok|okay)/,
+  },
+}
 
 function id(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
@@ -25,7 +45,9 @@ function id(): string {
 
 /** Máquina de estados del chat (sección 3.5): mensajes,
  * submódulo activo, captura de lead y traspaso a humano. */
-export function useChat() {
+export function useChat(locale: Locale = 'es') {
+  const { activarSubmodulo, bienvenida, responder } = locale === 'en' ? motorEn : motorEs
+  const { HUMANO, DEMOS, persona, demos, rapidas, acepta } = TEXTOS[locale]
   const [estado, setEstado] = useState<EstadoChat>('cerrado')
   const [mensajes, setMensajes] = useState<MensajeChat[]>([])
   const [quickReplies, setQuickReplies] = useState<string[]>([])
@@ -52,7 +74,7 @@ export function useChat() {
           ?.opciones ?? [],
       )
     }
-  }, [mensajes.length])
+  }, [mensajes.length, bienvenida])
 
   const cerrar = useCallback(() => setEstado('cerrado'), [])
 
@@ -88,7 +110,7 @@ export function useChat() {
       // Aceptar el cambio de módulo propuesto (regla 3: propuesto, no forzado).
       if (
         moduloPropuesto &&
-        /(si|dale|cuenteme| cuentame|claro|ok)/.test(limpio.toLowerCase())
+        acepta.test(limpio.toLowerCase())
       ) {
         const descripcion = activarSubmodulo(moduloPropuesto)
         if (descripcion) {
@@ -115,7 +137,7 @@ export function useChat() {
           {
             id: id(),
             autor: 'bot',
-            texto: 'Con gusto. Le dejo el formulario para que una persona de SoftRent le escriba; fuera de horario le respondemos al día hábil siguiente.',
+            texto: persona,
           },
         ])
         return
@@ -127,10 +149,10 @@ export function useChat() {
           {
             id: id(),
             autor: 'bot',
-            texto: 'La demo de Citas está en vivo: sus clientes eligen horario, confirman y reciben recordatorios por WhatsApp. La encuentra en la página de Demos, o le cuento de ella aquí mismo.',
+            texto: demos,
           },
         ])
-        setQuickReplies(['Cuénteme de Citas', '¿Cuánto cuesta?'])
+        setQuickReplies(rapidas)
         return
       }
 
@@ -146,7 +168,7 @@ export function useChat() {
         aplicarAcciones(respuesta.acciones)
       }, delay)
     },
-    [aplicarAcciones, estado, mensajes, mensajesEnviados, moduloActivo, moduloPropuesto],
+    [aplicarAcciones, estado, mensajes, mensajesEnviados, moduloActivo, moduloPropuesto, activarSubmodulo, responder, HUMANO, DEMOS, persona, demos, rapidas, acepta],
   )
 
   const leadEnviado = useCallback((resumen: string) => {

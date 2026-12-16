@@ -207,7 +207,7 @@ export function StaffAgendaBoard() {
             <p className="mt-1 font-mono text-xl font-bold text-brand">
               ₡{totalFacturado.toLocaleString('es-CR')}
             </p>
-            <span className="text-[10px] text-ink-muted">SINPE + Efectivo</span>
+            <span className="text-[10px] text-ink-muted">Tarjeta + Efectivo</span>
           </div>
         </div>
 

@@ -31,7 +31,7 @@
  *
  * La cuenta de Stripe puede tener otros productos: un evento de esos tipos
  * cuyo precio (o, sin lookup key, metadata.plan) no es de un plan pago de
- * /precios se ignora (200, handled:false, console.warn), sin Discord ni
+ * /pricing se ignora (200, handled:false, console.warn), sin Discord ni
  * efectos. Igual un cobro fallido de una factura sin suscripción.
  *
  * Si Stripe o Discord fallan (o Discord tarda más de DISCORD_TIMEOUT_MS) se
@@ -257,7 +257,7 @@ function meta(metadata: Stripe.Metadata | null | undefined, key: string): string
 type PlanCiclo = { plan: string; ciclo: string | null }
 
 /**
- * Plan y ciclo del objeto si viene de /precios; si no, null y aviso en consola.
+ * Plan y ciclo del objeto si viene de /pricing; si no, null y aviso en consola.
  * Con lookup key manda el precio (src/server/billing.ts); sin ella, la metadata.
  */
 function pricingPagePlan(
@@ -270,14 +270,14 @@ function pricingPagePlan(
     const fromPrice = parseLookupKey(priceLookupKey)
     if (fromPrice) return fromPrice
     console.warn(
-      `[api/stripe-webhook] ignoring ${event.type} ${event.id} for ${objectId}: price lookup key ${priceLookupKey} is not a /precios price`,
+      `[api/stripe-webhook] ignoring ${event.type} ${event.id} for ${objectId}: price lookup key ${priceLookupKey} is not a /pricing price`,
     )
     return null
   }
   const plan = meta(metadata, 'plan')
   if (isPaidPlanId(plan)) return { plan, ciclo: meta(metadata, 'ciclo') }
   console.warn(
-    `[api/stripe-webhook] ignoring ${event.type} ${event.id} for ${objectId}: metadata.plan is not a /precios plan`,
+    `[api/stripe-webhook] ignoring ${event.type} ${event.id} for ${objectId}: metadata.plan is not a /pricing plan`,
   )
   return null
 }
@@ -290,7 +290,7 @@ type SubscriptionPlan = PlanCiclo & {
 
 /**
  * Lo que los avisos de cobro fallido y cancelación leen de la suscripción, o
- * null si no es de /precios (con aviso en consola, a nombre de `objectId`).
+ * null si no es de /pricing (con aviso en consola, a nombre de `objectId`).
  * - Precio: el de su único item (Checkout crea una línea; el portal la
  *   cambia de precio, no agrega otra).
  * - Plan y ciclo: la lookup key de ese precio; sin ella, la metadata de la
