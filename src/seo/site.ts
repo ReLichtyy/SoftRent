@@ -27,6 +27,7 @@
 
 import { articulosOrdenados as articulosEs, palabras, type Articulo } from '../content/blog'
 import { contacto } from '../content/contacto'
+import { PAYMENT_RECEIVED_PATH } from '../lib/checkout-routes'
 import { articulosOrdenados as articulosEn } from '../content/en/blog'
 import { faq as faqEn } from '../content/en/faq'
 import { industrias as industriasEn } from '../content/en/industrias'
@@ -196,6 +197,10 @@ const textos = {
       description:
         'Condiciones claras de reembolsos, cancelación de suscripciones mensuales y anuales, plazos de devolución y resolución de disputas en SoftRent.',
     },
+    paymentReceived: {
+      title: 'Pago recibido',
+      description: 'Recibimos su pago. Le escribimos por WhatsApp para elegir sus servicios y arrancar.',
+    },
     notFound: { title: 'Página no encontrada', description: 'La dirección no existe o cambió.' },
     panel: { title: 'Panel', description: 'Panel de SoftRent.' },
   },
@@ -279,6 +284,10 @@ const textos = {
       title: 'Refund and cancellation policy',
       description:
         'Clear terms for refunds, cancellation of monthly and annual subscriptions, refund timelines and dispute resolution at SoftRent.',
+    },
+    paymentReceived: {
+      title: 'Payment received',
+      description: 'We received your payment. We’ll message you on WhatsApp to choose your services and get started.',
     },
     notFound: { title: 'Page not found', description: 'This address doesn’t exist or has changed.' },
     panel: { title: 'Dashboard', description: 'SoftRent dashboard.' },
@@ -597,18 +606,22 @@ function paginasDe(locale: Locale): PageSeo[] {
     { path: r('/privacy'), locale, ...t.privacy, source: pub('Privacidad') },
     { path: r('/terms'), locale, ...t.terms, source: pub('Terminos') },
     { path: r('/refunds'), locale, ...t.refunds, source: pub('Reembolsos') },
+    // Regreso de Stripe Checkout: no es una página para buscadores (fuera
+    // del sitemap y de llms.txt, sin canonical ni hreflang).
+    { path: r(PAYMENT_RECEIVED_PATH), locale, ...t.paymentReceived, noindex: true, source: pub('PagoRecibido') },
   ]
 
   // Migas de pan de un nivel en las páginas que no declararon las suyas.
   for (const page of paginas) {
-    if (basePath(page.path) === '/') continue
+    if (basePath(page.path) === '/' || page.noindex) continue
     if (page.jsonLd?.some((b) => b['@type'] === 'BreadcrumbList')) continue
     page.jsonLd = [...(page.jsonLd ?? []), migas(locale, { nombre: page.title.split(':')[0], path: page.path })]
   }
   return paginas
 }
 
-/** Páginas públicas indexables, en el orden del sitemap: primero todas
+/** Páginas públicas, en el orden del sitemap (las noindex se prerenderizan
+ * pero quedan fuera del sitemap y sin migas de pan): primero todas
  * en español y luego todas en inglés. Al agregar una ruta pública en
  * routes.tsx, agregarla aquí también o queda sin título propio, sin
  * prerender y fuera del sitemap (el prerender falla si una página

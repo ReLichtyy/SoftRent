@@ -35,8 +35,8 @@ function TerminosEs() {
       <div id="entrega">
         <h2 className="text-heading-md text-ink">2. Plazos de implementación y entrega</h2>
         <p className="mt-2">
-          El servicio se entrega de forma 100% digital. Una vez aprobada la propuesta y
-          recibida la información operativa de su negocio (servicios, precios, horarios y
+          El servicio se entrega de forma 100% digital. Una vez confirmado el pago del plan (o
+          aprobada la propuesta, en proyectos a la medida) y recibida la información operativa de su negocio (servicios, precios, horarios y
           accesos requeridos), la implementación habitual toma entre 5 y 15 días hábiles. Los
           proyectos a la medida definen su cronograma e hitos de entrega dentro de la propuesta
           firmada.
@@ -52,10 +52,13 @@ function TerminosEs() {
           meses por adelantado (equivalente a 2 meses gratis).
         </p>
         <p className="mt-2">
-          El cobro recurrente solo inicia después de que usted aprueba su propuesta y autoriza
-          su método de pago. Aceptamos tarjetas de crédito y débito (Visa, Mastercard y
-          American Express) procesadas mediante pasarelas cifradas con estándar PCI-DSS, además
-          de transferencia bancaria. {legal} no almacena números
+          Los planes publicados de 1, 2 y 3 servicios se contratan en línea desde la página de
+          precios: se pagan con tarjeta de crédito o débito (Visa, Mastercard y American
+          Express) en dólares (USD) mediante Stripe, y la suscripción y su cobro recurrente
+          inician en el momento de ese pago. La implementación inicial y los planes a la medida
+          se cobran después de aprobar su propuesta, mediante factura, enlace de pago o
+          transferencia bancaria. Todos los pagos con tarjeta se procesan mediante pasarelas
+          cifradas con estándar PCI-DSS. {legal} no almacena números
           completos de tarjeta en sus servidores.
         </p>
         <p className="mt-2">
@@ -169,8 +172,9 @@ function TerminosEn() {
       <div id="entrega">
         <h2 className="text-heading-md text-ink">2. Implementation and delivery timelines</h2>
         <p className="mt-2">
-          The service is delivered 100% digitally. Once the proposal is approved and we receive
-          your business’s operating information (services, prices, hours and required
+          The service is delivered 100% digitally. Once your plan payment is confirmed (or the
+          proposal is approved, for custom projects) and we receive your business’s operating
+          information (services, prices, hours and required
           access), implementation usually takes 5 to 15 business days. Custom projects define
           their schedule and delivery milestones in the signed proposal.
         </p>
@@ -185,10 +189,12 @@ function TerminosEn() {
           (equivalent to 2 months free).
         </p>
         <p className="mt-2">
-          Recurring billing only starts after you approve your proposal and authorize your
-          payment method. We accept credit and debit cards (Visa, Mastercard and American
-          Express) processed through encrypted, PCI-DSS compliant payment gateways, plus bank
-          transfer. {legal} does not store full card numbers on its
+          The published 1, 2 and 3 service plans are purchased online from the pricing page:
+          they are paid by credit or debit card (Visa, Mastercard and American Express) in US
+          dollars (USD) through Stripe, and the subscription and its recurring billing start at
+          the moment of that payment. Initial implementation and custom plans are billed after
+          you approve your proposal, by invoice, payment link or bank transfer. All card
+          payments are processed through encrypted, PCI-DSS compliant payment gateways. {legal} does not store full card numbers on its
           servers.
         </p>
         <p className="mt-2">

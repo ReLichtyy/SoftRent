@@ -126,7 +126,7 @@ function reglasCore(texto: string): RespuestaChat | null {
 
   if (/(pago|pagar|tarjeta|visa|mastercard|amex|transferencia|factura|moneda|dolar|colon)/.test(t)) {
     return {
-      texto: 'Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) en CRC o USD mediante facturas y enlaces de pago cifrados, además de transferencia bancaria. Todo se acuerda primero en su propuesta.',
+      texto: 'Los planes de 1, 2 y 3 servicios se pagan en línea desde Precios con tarjeta de crédito o débito (Visa, Mastercard y American Express) en USD, con Stripe. La implementación y los planes a la medida se pagan con factura, enlace de pago o transferencia bancaria, según su propuesta.',
       acciones: [
         { tipo: 'ofrecerLead' },
         { tipo: 'quickReplies', opciones: ['¿Cuánto cuesta?', '¿Cómo funciona?'] },

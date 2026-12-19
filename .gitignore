@@ -30,3 +30,8 @@ tasks/report-*.json
 .vercel
 dist-ssr
 og-preview
+
+# Environment variables (secrets). Only the template is tracked.
+.env
+.env.*
+!.env.example

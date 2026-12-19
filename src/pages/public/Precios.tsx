@@ -1,21 +1,27 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link } from '../../i18n/Link'
 import symbol from '../../assets/brand/softrent-symbol.webp'
 import scene from '../../assets/precios/hero-ferrari-dark.webp'
 import sceneSm from '../../assets/precios/hero-ferrari-dark-800.webp'
+import { Spinner } from '../../components/ui/Spinner'
 import { contacto } from '../../content/contacto'
 import * as faqEs from '../../content/faq'
 import * as faqEn from '../../content/en/faq'
 import * as planesEs from '../../content/planes'
 import * as planesEn from '../../content/en/planes'
+import type { Plan } from '../../content/types'
+import type { Locale } from '../../i18n/locale'
 import { useLocale, useT } from '../../i18n/useLocale'
+import { CHECKOUT_CLIENT_MESSAGES, CheckoutError, startCheckout } from '../../lib/checkout'
+import { CHECKOUT_CANCELLED_PARAM, CHECKOUT_CANCELLED_VALUE } from '../../lib/checkout-routes'
+import { isPaidPlanId, type PaidPlanId, type ServiceId } from '../../lib/paid-plans'
 import { PreguntasLista } from '../shared'
 import { planPrice, pricingMoney } from '../../lib/pricing'
 import { usePricingCurrency } from './usePricingCurrency'
 import './precios.css'
 
 type Servicio = {
-  id: string
+  id: ServiceId
   category: string
   cardTitle: ReactNode
   title: ReactNode
@@ -56,22 +62,28 @@ const textos = {
     combina: (n: number) => `Combine ${n} servicios a su elección`,
     aSuEleccion: (n: number) => `${n} ${n === 1 ? 'servicio' : 'servicios'} a su elección`,
     servicioN: (n: number) => `Servicio ${n} a su elección`,
-    verServicios: 'Ver servicios disponibles',
+    elegirTitulo: (n: number) => n === 1 ? 'Elija su servicio' : `Elija sus ${n} servicios`,
+    elegidos: (k: number, n: number) => `${k} de ${n} ${n === 1 ? 'elegido' : 'elegidos'}`,
+    nombres: { web: 'Página Web + Chatbot', booking: 'Reservas', payments: 'Cobros', invoicing: 'Facturación' } satisfies Record<ServiceId, string>,
+    continuarPago: 'Continuar al pago',
+    cancelar: 'Cancelar',
     incluye: 'Lo que incluye su plan',
     aceptaPoliticas: 'Al contratar acepta los',
+    contratar: (n: number) => `Contratar ${n} ${n === 1 ? 'servicio' : 'servicios'}`,
+    abriendoPago: 'Abriendo el pago…',
+    pagoStripe: 'Pago con tarjeta en US$ vía Stripe.',
+    pagoCancelado: 'Pago cancelado: no se hizo ningún cobro. Puede elegir un plan cuando quiera.',
     y: 'y la',
     condiciones: 'Condiciones de facturación y pagos',
     impuestos: 'Impuestos e implementación',
     entregaPagos: 'Entrega y métodos de pago',
     cancelacion: 'Cancelación y reembolsos',
-    cobroRecurrente: 'El cobro recurrente solo inicia tras aprobar su propuesta.',
+    cobroRecurrente: 'La suscripción inicia al pagar en línea y se renueva cada mes o cada año hasta que la cancele.',
     metodos: 'Métodos de pago aceptados',
     cifrado: 'Cifrado HTTPS / PCI-DSS',
-    politicas: 'Políticas de facturación',
     terminos: 'Términos del servicio',
     reembolsos: 'Política de reembolsos',
     privacidad: 'Política de privacidad',
-    soporte: 'Soporte de facturación',
     verTerminos: 'Ver términos de facturación',
     verEntrega: 'Ver plazos y condiciones',
     verReembolsos: 'Ver política de reembolsos',
@@ -117,22 +129,28 @@ const textos = {
     combina: (n: number) => `Combine any ${n} services`,
     aSuEleccion: (n: number) => `${n} ${n === 1 ? 'service' : 'services'} of your choice`,
     servicioN: (n: number) => `Service ${n} of your choice`,
-    verServicios: 'See available services',
+    elegirTitulo: (n: number) => n === 1 ? 'Choose your service' : `Choose your ${n} services`,
+    elegidos: (k: number, n: number) => `${k} of ${n} selected`,
+    nombres: { web: 'Website + Chatbot', booking: 'Bookings', payments: 'Payments', invoicing: 'Invoicing' } satisfies Record<ServiceId, string>,
+    continuarPago: 'Continue to payment',
+    cancelar: 'Cancel',
     incluye: 'What your plan includes',
     aceptaPoliticas: 'By subscribing you accept the',
+    contratar: (n: number) => `Subscribe to ${n} ${n === 1 ? 'service' : 'services'}`,
+    abriendoPago: 'Opening checkout…',
+    pagoStripe: 'Card payment in US$ via Stripe.',
+    pagoCancelado: 'Payment cancelled: you were not charged. You can choose a plan whenever you like.',
     y: 'and the',
     condiciones: 'Billing and payment terms',
     impuestos: 'Taxes and implementation',
     entregaPagos: 'Delivery and payment methods',
     cancelacion: 'Cancellation and refunds',
-    cobroRecurrente: 'Recurring billing only starts after you approve your proposal.',
+    cobroRecurrente: 'Your subscription starts when you pay online and renews every month or year until you cancel it.',
     metodos: 'Accepted payment methods',
     cifrado: 'HTTPS encryption / PCI-DSS',
-    politicas: 'Billing policies',
     terminos: 'Terms of service',
     reembolsos: 'Refund policy',
     privacidad: 'Privacy policy',
-    soporte: 'Billing support',
     verTerminos: 'Read billing terms',
     verEntrega: 'Read delivery terms',
     verReembolsos: 'Read refund policy',
@@ -160,13 +178,11 @@ function GraphiteCard({ category, title, foot }: { category?: string; title?: Re
   </span>
 }
 
-/** Enlaces a las políticas junto a cada precio: lo que el cliente acepta
- * al contratar (Stripe pide que estén visibles donde se ve el precio). */
+/** Lo que el cliente acepta al contratar, una vez bajo los planes (Stripe
+ * pide que las políticas estén visibles donde se ve el precio). */
 function PoliticasPlan() {
   const t = useT(textos)
-  return <p className="plan-policies">
-    {t.aceptaPoliticas} <Link to="/terms">{t.terminos}</Link>, <Link to="/refunds">{t.reembolsos}</Link> {t.y} <Link to="/privacy">{t.privacidad}</Link>.
-  </p>
+  return <>{t.aceptaPoliticas} <Link to="/terms">{t.terminos}</Link>, <Link to="/refunds">{t.reembolsos}</Link> {t.y} <Link to="/privacy">{t.privacidad}</Link>.</>
 }
 
 function ServiceCatalog() {
@@ -243,12 +259,6 @@ function BillingTerms() {
           <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v8M1 5h8" /></svg>
         </button>)}
       </div>
-      <nav aria-label={t.politicas} className="policy-links-bar">
-        <Link to="/terms">{t.terminos}</Link>
-        <Link to="/refunds">{t.reembolsos}</Link>
-        <Link to="/privacy">{t.privacidad}</Link>
-        <Link to="/contact">{t.soporte}</Link>
-      </nav>
     </div>
     <div className="billing-detail" id="billing-detail" role="region" aria-live="polite" data-open={open !== null} aria-labelledby={open !== null ? `billing-toggle-${open}` : undefined}>
       <div>{open !== null && <p>{items[open].body}<Link to={items[open].to}>{items[open].cta} ↗</Link></p>}</div>
@@ -256,6 +266,131 @@ function BillingTerms() {
     <p className="payment-methods-line" aria-label={t.metodos}>{contacto.metodosPago.join(' · ')} · {t.cifrado}</p>
   </div>
 }
+/* Planes que se pagan en línea con Stripe (los de 1, 2 y 3 servicios). */
+type PaidPlan = Plan & { id: PaidPlanId; servicios: number }
+const isPaidPlan = (plan: Plan): plan is PaidPlan => isPaidPlanId(plan.id) && plan.servicios !== undefined
+
+/**
+ * Paso antes de Stripe: el cliente marca los servicios de su plan (uno o
+ * varios). Diálogo nativo: foco atrapado y Esc para cerrar los da el navegador.
+ */
+function ServicePicker({ plan, pending, error, onConfirm, onClose }: {
+  plan: PaidPlan
+  pending: boolean
+  error: string | null
+  onConfirm: (servicios: ServiceId[]) => void
+  onClose: () => void
+}) {
+  const t = useT(textos)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [chosen, setChosen] = useState<ServiceId[]>([])
+  const n = plan.servicios
+  const ready = chosen.length === n
+  useEffect(() => { dialog.current?.showModal() }, [])
+  function toggle(id: ServiceId) {
+    setChosen(prev => prev.includes(id) ? prev.filter(x => x !== id) : n === 1 ? [id] : prev.length < n ? [...prev, id] : prev)
+  }
+  return <dialog
+    ref={dialog}
+    className="service-picker"
+    aria-labelledby="picker-title"
+    onClose={onClose}
+    onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}
+  >
+    <form onSubmit={event => { event.preventDefault(); if (ready && !pending) onConfirm(chosen) }}>
+      <p className="picker-plan">{plan.nombre}</p>
+      <h2 id="picker-title">{t.elegirTitulo(n)}</h2>
+      <fieldset>
+        <legend className="sr-only">{t.elegirTitulo(n)}</legend>
+        {t.services.map(service => {
+          const checked = chosen.includes(service.id)
+          return <label className="picker-option" key={service.id}>
+            <input
+              type={n === 1 ? 'radio' : 'checkbox'}
+              name="servicios"
+              value={service.id}
+              checked={checked}
+              disabled={!checked && n > 1 && chosen.length >= n}
+              onChange={() => toggle(service.id)}
+            />
+            <span><strong>{t.nombres[service.id]}</strong><small>{service.description}</small></span>
+          </label>
+        })}
+      </fieldset>
+      <p className="picker-count" aria-live="polite">{t.elegidos(chosen.length, n)}</p>
+      {error && <p className="checkout-error" role="alert">{error}</p>}
+      <div className="picker-actions">
+        <button type="button" className="picker-cancel" onClick={() => dialog.current?.close()}>{t.cancelar}</button>
+        <button type="submit" className="button checkout-button" aria-disabled={!ready || undefined} aria-busy={pending || undefined}>
+          {pending ? <>{t.abriendoPago}<Spinner /></> : <>{t.continuarPago}<span aria-hidden="true">↗</span></>}
+        </button>
+      </div>
+    </form>
+  </dialog>
+}
+
+const sinSuscripcion = () => () => {}
+
+/**
+ * Aviso al volver de Stripe con «Volver» (cancel_url de src/server/checkout.ts,
+ * `?checkout=cancelled#planes`). El prerender no conoce la query: el texto
+ * entra después de hidratar en una región live ya montada (vacía), así el
+ * lector de pantalla lo anuncia. Luego se quita la query de la URL
+ * (conservando #planes) para que recargar o compartir el enlace no repita el
+ * aviso; el aviso sigue visible porque la query se leyó al montar.
+ */
+function useCancelledNotice(): boolean {
+  const hydrated = useSyncExternalStore(sinSuscripcion, () => true, () => false)
+  const [search] = useState(() => (typeof window === 'undefined' ? '' : window.location.search))
+  const cancelled = hydrated && new URLSearchParams(search).get(CHECKOUT_CANCELLED_PARAM) === CHECKOUT_CANCELLED_VALUE
+  useEffect(() => {
+    if (!cancelled) return
+    const url = new URL(window.location.href)
+    url.searchParams.delete(CHECKOUT_CANCELLED_PARAM)
+    // history.state es del router (react-router): se conserva tal cual.
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+  }, [cancelled])
+  return cancelled
+}
+
+/** Pago con Stripe Checkout: un plan a la vez, sin doble clic. */
+function useCheckout(locale: Locale) {
+  const [pending, setPending] = useState<PaidPlanId | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const busy = useRef(false)
+
+  // Al volver de Stripe con el botón Atrás el navegador puede restaurar la
+  // página tal como quedó (bfcache), con el botón aún cargando.
+  useEffect(() => {
+    function restore(event: PageTransitionEvent) {
+      if (!event.persisted) return
+      busy.current = false
+      setPending(null)
+    }
+    window.addEventListener('pageshow', restore)
+    return () => window.removeEventListener('pageshow', restore)
+  }, [])
+
+  async function checkout(plan: PaidPlanId, annual: boolean, servicios: ServiceId[]) {
+    if (busy.current) return
+    busy.current = true
+    setPending(plan)
+    setError(null)
+    try {
+      const url = await startCheckout({ plan, ciclo: annual ? 'anual' : 'mensual', servicios, locale })
+      window.location.assign(url)
+    } catch (caught) {
+      console.error('[checkout]', caught)
+      const message = caught instanceof CheckoutError ? caught.message : CHECKOUT_CLIENT_MESSAGES[locale].unexpected
+      busy.current = false
+      setPending(null)
+      setError(message)
+    }
+  }
+
+  return { pending, error, checkout, clearError: () => setError(null) }
+}
+
 export function Precios() {
   const locale = useLocale()
   const t = useT(textos)
@@ -263,7 +398,12 @@ export function Precios() {
   const { faq } = useT({ es: faqEs, en: faqEn })
   const [annual, setAnnual] = useState(false)
   const { currency, rate, rateStatus } = usePricingCurrency(locale)
-  return <div className="pricing-page">
+  const { pending, error, checkout, clearError } = useCheckout(locale)
+  const [picking, setPicking] = useState<PaidPlan | null>(null)
+  const cancelled = useCancelledNotice()
+  // data-theme: la página es oscura aunque el visitante tenga el tema claro;
+  // así --danger y --danger-soft (tokens.css) son los del tema oscuro.
+  return <div className="pricing-page" data-theme="dark">
     <div className="pricing-scene" aria-hidden="true">
       <img src={scene} srcSet={`${sceneSm} 800w, ${scene} 1672w`} sizes="100vw" alt="" width="1672" height="941" fetchPriority="high" />
       <div className="scene-light scene-light-red" /><div className="scene-light scene-light-amber" />
@@ -283,10 +423,11 @@ export function Precios() {
             </div>
           </div>
         </div>
+        <div role="status">{cancelled && <p className="checkout-notice">{t.pagoCancelado}</p>}</div>
         <div className="plan-grid">
-          {planes.filter(plan => plan.servicios !== undefined).map(plan => {
+          {planes.filter(isPaidPlan).map(plan => {
             const price = planPrice(plan, currency, annual, rate)
-            const count = plan.servicios!
+            const count = plan.servicios
             return <article className={`plan plan-${count}`} key={plan.id} aria-labelledby={`plan-${plan.id}-title`}>
               <div className="plan-heading"><h3 id={`plan-${plan.id}-title`}>{plan.nombre}</h3>{plan.destacado && <span>{t.masElegido}</span>}</div>
               <p className="plan-description">{plan.paraQuien}</p>
@@ -299,20 +440,29 @@ export function Precios() {
                 <ul className="service-stack" data-count={count} aria-label={t.aSuEleccion(count)}>
                   {Array.from({ length: count }, (_, index) => <li className="service-card choice-card" key={index}><span className="sr-only">{t.servicioN(index + 1)}</span><GraphiteCard /></li>)}
                 </ul>
-                <a className="catalog-link" href="#servicios">{t.verServicios} <span aria-hidden="true">↓</span></a>
               </div>
-              <Link className="button" to={plan.ctaRuta}>{plan.cta}<span aria-hidden="true">↗</span></Link>
-              <PoliticasPlan />
+              <button type="button" className="button checkout-button" aria-haspopup="dialog" onClick={() => { clearError(); setPicking(plan) }}>
+                {t.contratar(count)}<span aria-hidden="true">↗</span>
+              </button>
               <p className="includes">{t.incluye}</p>
               <ul className="features">{plan.incluye.map(feature => <li key={feature}><svg viewBox="0 0 16 18" aria-hidden="true"><path d="m2 9 4 4 8-9" /></svg><span>{feature}</span></li>)}</ul>
             </article>
           })}
         </div>
+        <p className="checkout-note">{t.pagoStripe} <PoliticasPlan /></p>
+        {picking && <ServicePicker
+          key={picking.id}
+          plan={picking}
+          pending={pending === picking.id}
+          error={error}
+          onConfirm={servicios => void checkout(picking.id, annual, servicios)}
+          onClose={() => setPicking(null)}
+        />}
         <BillingTerms />
         <p className="sr-only" role="status">{t.estado(annual, currency, currency === 'CRC' && rateStatus !== 'ready')}</p>
       </section>
       <section className="custom" aria-labelledby="custom-title">
-        <div className="custom-copy"><span className="custom-type">{t.customType}</span><h2 id="custom-title">{t.customTitle}</h2><p>{t.customText}</p><Link className="button proposal-button" to="/get-started?plan=medida">{t.customCta} <span aria-hidden="true">↗</span></Link><PoliticasPlan /></div>
+        <div className="custom-copy"><span className="custom-type">{t.customType}</span><h2 id="custom-title">{t.customTitle}</h2><p>{t.customText}</p><Link className="button proposal-button" to="/get-started?plan=medida">{t.customCta} <span aria-hidden="true">↗</span></Link></div>
         <div className="premium-art" aria-hidden="true"><div className="premium-card">
           <span className="premium-brand">SoftRent <span>Premium</span></span>
           <img src={symbol} width="80" height="80" alt="" />

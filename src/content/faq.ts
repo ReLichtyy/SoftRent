@@ -20,12 +20,12 @@ export const faq: PreguntaFrecuente[] = [
   {
     pregunta: '¿Cuánto tarda la implementación?',
     respuesta:
-      'Un sistema de citas, pedidos o servicios suele quedar en producción entre 5 y 15 días hábiles una vez aprobada la propuesta y recibida la información de su negocio. En la propuesta le confirmamos la fecha exacta.',
+      'Un sistema de citas, pedidos o servicios suele quedar en producción entre 5 y 15 días hábiles desde el pago del plan (o la aprobación de la propuesta, si es a la medida) y la entrega de la información de su negocio. Al arrancar le confirmamos la fecha exacta.',
   },
   {
     pregunta: '¿Cómo se pagan los planes y qué métodos aceptan?',
     respuesta:
-      'Una vez que aprueba su propuesta, emitimos una factura o enlace de pago seguro en CRC o USD. Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) con procesamiento cifrado, además de transferencia bancaria.',
+      'Los planes de 1, 2 y 3 servicios se contratan en línea desde esta página: paga con tarjeta de crédito o débito (Visa, Mastercard y American Express) en USD, con pago seguro de Stripe, y la suscripción inicia en ese momento. La implementación y los planes a la medida se pagan después de aprobar su propuesta, con factura, enlace de pago o transferencia bancaria.',
   },
   {
     pregunta: '¿Los precios incluyen IVA?',

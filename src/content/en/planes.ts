@@ -48,10 +48,10 @@ export const reglas = {
   implementacionUnica:
     'Initial implementation is a one-time payment defined by the scope approved in your written proposal, with the option to spread it over 3 months.',
   entrega:
-    'Delivery and implementation usually take 5 to 15 business days from proposal approval and receipt of your business information.',
+    'Delivery and implementation usually take 5 to 15 business days from your plan payment (or proposal approval, for custom projects) and receipt of your business information.',
   anual: 'Annual billing: equal to 10 months billed in advance (2 months free on every plan).',
   pagos:
-    'We accept credit and debit cards (Visa, Mastercard and American Express) through invoices and encrypted payment links, plus bank transfer.',
+    'Published plans are paid online by credit or debit card (Visa, Mastercard and American Express) in USD, with secure payment by Stripe. Implementation and custom plans are paid by invoice, payment link or bank transfer.',
   cancelacion:
     'You can cancel your subscription at any time before the next billing cycle with no penalty; your data is exported and delivered on request.',
   addOns: ['Additional automation', 'Additional WhatsApp number', 'Additional user'],

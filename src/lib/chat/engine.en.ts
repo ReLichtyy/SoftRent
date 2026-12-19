@@ -120,7 +120,7 @@ function reglasCore(texto: string): RespuestaChat | null {
   if (/(pay|payment|card|visa|mastercard|amex|transfer|invoice|currency|dollar|colon)/.test(t)) {
     return {
       texto:
-        'We accept credit and debit cards (Visa, Mastercard and American Express) in CRC or USD through invoices and encrypted payment links, plus bank transfer. Everything is agreed first in your proposal.',
+        'The 1, 2 and 3 service plans are paid online from Pricing by credit or debit card (Visa, Mastercard and American Express) in USD, with Stripe. Implementation and custom plans are paid by invoice, payment link or bank transfer, per your proposal.',
       acciones: [{ tipo: 'ofrecerLead' }, { tipo: 'quickReplies', opciones: [RESPUESTAS.precio, RESPUESTAS.comoFunciona] }],
     }
   }

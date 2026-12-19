@@ -55,10 +55,10 @@ export const reglas = {
   implementacionUnica:
     'La implementación inicial se paga una sola vez: de ₡90.000 a ₡350.000 CRC (o su equivalente en USD) según el alcance aprobado en su propuesta, con opción de prorrateo en 3 meses.',
   entrega:
-    'El plazo habitual de entrega e implementación es de 5 a 15 días hábiles desde la aprobación de la propuesta y la entrega de los datos del negocio.',
+    'El plazo habitual de entrega e implementación es de 5 a 15 días hábiles desde el pago del plan (o la aprobación de la propuesta, en proyectos a la medida) y la entrega de los datos del negocio.',
   anual: 'Pago anual: equivale a 10 meses facturados por adelantado (2 meses gratis en todos los planes).',
   pagos:
-    'Aceptamos tarjetas de crédito y débito (Visa, Mastercard y American Express) mediante facturas y enlaces de pago cifrados, además de transferencia bancaria.',
+    'Los planes publicados se pagan en línea con tarjeta de crédito o débito (Visa, Mastercard y American Express) en USD, con pago seguro de Stripe. La implementación y los planes a la medida se pagan con factura, enlace de pago o transferencia bancaria.',
   cancelacion:
     'Puede cancelar su suscripción en cualquier momento antes del siguiente ciclo de cobro sin penalidades; sus datos se exportan y entregan al solicitarlo.',
   addOns: [

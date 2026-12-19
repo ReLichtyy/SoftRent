@@ -1,6 +1,7 @@
 import { Link } from '../../i18n/Link'
 import {
   EnvelopeSimple,
+  IdentificationCard,
   MapPin,
   Moon,
   Phone,
@@ -10,6 +11,7 @@ import { LogoWordmark } from '../brand/Logo'
 import { Container } from '../layout/Container'
 import { useTheme } from '../../lib/useTheme'
 import { cn } from '../../lib/cn'
+import { customerPortalUrl } from '../../lib/checkout'
 import * as contactoEs from '../../content/contacto'
 import * as contactoEn from '../../content/en/contacto'
 import { useT } from '../../i18n/useLocale'
@@ -18,6 +20,9 @@ import { LanguageSwitch } from '../nav/LanguageSwitch'
 // El año se evalúa una sola vez al cargar el módulo,
 // no en cada render (función impura).
 const year = new Date().getFullYear()
+
+// Portal de clientes de Stripe; sin VITE_STRIPE_PORTAL_URL no se muestra.
+const portalUrl = customerPortalUrl()
 
 type Columna = {
   titulo: string
@@ -66,6 +71,7 @@ const textos = {
       },
     ] satisfies Columna[],
     pagos: 'Pagos',
+    portal: 'Administrar mi suscripción',
     cifrado: 'HTTPS · PCI-DSS',
     tema: 'Tema del sitio',
     oscuro: 'Oscuro',
@@ -113,6 +119,7 @@ const textos = {
       },
     ] satisfies Columna[],
     pagos: 'Payments',
+    portal: 'Manage my subscription',
     cifrado: 'HTTPS · PCI-DSS',
     tema: 'Site theme',
     oscuro: 'Dark',
@@ -210,6 +217,17 @@ export default function Footer() {
                   >
                     <Phone className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
                     {contacto.telefono}
+                  </a>
+                </li>
+              )}
+              {portalUrl && (
+                <li>
+                  <a
+                    href={portalUrl}
+                    className="inline-flex items-center gap-2 text-[#c7bfb6] underline-offset-4 transition-colors hover:text-[#f3f0eb] hover:underline"
+                  >
+                    <IdentificationCard className="h-4 w-4 shrink-0 text-[#9c948b]" aria-hidden="true" />
+                    {t.portal}
                   </a>
                 </li>
               )}

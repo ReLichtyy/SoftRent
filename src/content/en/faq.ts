@@ -16,12 +16,12 @@ export const faq: PreguntaFrecuente[] = [
   {
     pregunta: 'How long does implementation take?',
     respuesta:
-      'An appointments, orders or services system is usually live within 5 to 15 business days after the proposal is approved and we receive your business information. The exact date is confirmed in the proposal.',
+      'An appointments, orders or services system is usually live within 5 to 15 business days after your plan payment (or proposal approval, if custom) and receipt of your business information. We confirm the exact date when we start.',
   },
   {
     pregunta: 'How are plans paid and which payment methods do you accept?',
     respuesta:
-      'Once you approve your proposal, we issue an invoice or a secure payment link in CRC or USD. We accept credit and debit cards (Visa, Mastercard and American Express) with encrypted processing, plus bank transfer.',
+      'The 1, 2 and 3 service plans are purchased online from this page: you pay by credit or debit card (Visa, Mastercard and American Express) in USD, with secure payment by Stripe, and your subscription starts right away. Implementation and custom plans are paid after you approve your proposal, by invoice, payment link or bank transfer.',
   },
   {
     pregunta: 'Do prices include VAT?',
